@@ -1610,7 +1610,7 @@ function TRdjProCaptureManager.ResizeVideo(dRect: LPRECT): HRESULT;
 var
   rcpdest: LPRECT;
   rc: TRect;
-  hr: HResult;  // Debug purpose.
+  hr: HResult;
 
 begin
 
@@ -1618,26 +1618,31 @@ begin
 
   if Assigned(m_pVideoDisplay) then
     begin
-      // Stop repaint.
+
       SetRedraw();
-      // Set the destination rectangle.
-      // If dRect is empty; use the GetClientRect function.
-      if (dRect = Nil) then
-        begin
-          WinApi.Windows.GetClientRect(m_hwndVideo, rc);
-          CopyTRectToLPRect(rc, rcpdest);
-        end
-      else
-        rcpDest := dRect;
+      try
+        // A nil argument means use the current preview client rectangle.
+        // Point to local storage; copying through an uninitialized pointer
+        // raises an exception or writes to an invalid address.
+        if (dRect = nil) then
+          begin
 
-      hr := m_pVideoDisplay.SetVideoPosition(Nil, rcpdest);
+            if not WinApi.Windows.GetClientRect(m_hwndVideo,
+                                                rc) then
+              Exit(E_HANDLE);
+            rcpdest := @rc;
+          end
+        else
+          rcpdest := dRect;
 
-      if SUCCEEDED(hr) then
-        // Set aspect ratio in conjunction with SetVideoPosition.
-        hr := m_pVideoDisplay.SetAspectRatioMode(DWORD(MFVideoARMode_PreservePicture));
+        hr := m_pVideoDisplay.SetVideoPosition(nil,
+                                               rcpdest);
+        if SUCCEEDED(hr) then
+          hr := m_pVideoDisplay.SetAspectRatioMode(DWORD(MFVideoARMode_PreservePicture));
 
-      // Start repaint again.
-      SetRedraw();
+      finally
+        SetRedraw();
+      end;
     end;
   Result := hr;
 end;
