@@ -68,7 +68,6 @@ uses
   System.Classes,
   System.SysUtils,
   System.IniFiles,
-  Heos.Files,
   System.Generics.Collections,
   {Vcl}
   Vcl.Forms,
@@ -79,14 +78,17 @@ uses
   Vcl.Graphics,
   Vcl.Dialogs,
   Vcl.Imaging.jpeg,
-  {Application}
-  HEOSTransport,
-  Heos,
+  {HEOS}
+  Heos.Files,
+  Heos.Playback,
+  {AVR}
+  AVR.Transport,
+  AVR.Discovery,
   RDJ.HeosOutput,
-  HEOSDiscovery,
   // Controls
   HEOSButton,
-  HEOSTrackBar, MPxpButton;
+  HEOSTrackBar,
+  MPxpButton;
 
 type
 
@@ -172,6 +174,10 @@ type
     cbxAacChannels: TComboBox;
     Bevel4: TBevel;
     Label8: TLabel;
+    Bevel6: TBevel;
+    btnDynamicEQ: TDnButton;
+    Label9: TLabel;
+    Bevel8: TBevel;
 
     procedure AacSettingsChange(Sender: TObject);
 
@@ -193,6 +199,7 @@ type
     procedure PlayerClick(Sender: TObject);
     procedure tbVolumeDblClick(Sender: TObject);
     procedure ToneClick(Sender: TObject);
+    procedure DynamicEqClick(Sender: TObject);
     procedure ToneChange(Sender: TObject);
     procedure ToneDblClick(Sender: TObject);
     procedure MainCloseQuery(Sender: TObject; var CanClose: Boolean);
@@ -221,6 +228,11 @@ type
     FToneRequest: Boolean;
     FToneMode: string;
     FDynamicEq: Boolean;
+    FDynamicEqKnown: Boolean;
+    FDesiredDynamicEq: Boolean;
+    FDynamicEqPending: Boolean;
+    FDynamicEqRequest: Boolean;
+    FDynamicEqReplyReceived: Boolean;
     FPowerText: string;
     FZone2PowerText: string;
     FMainZonePending: Boolean;
@@ -275,7 +287,7 @@ type
     FMasterConfirmed: Boolean;
     FStreamStartedTick: UInt64;
     FOnVisibilityChanged: TNotifyEvent;
-    FHeos: THeosRequest;
+    FHeos: Heos.Playback.THeosRequest;
     FLastHeosAction: THeosAction;
     FStreamReceiver: string;
 
@@ -301,6 +313,7 @@ type
     procedure SetVolumeBusy(Busy: Boolean);
     procedure StartBalanceRequest();
     procedure StartToneRequest();
+    procedure StartDynamicEqRequest();
     procedure UpdateToneDisplay();
     procedure UpdateBalanceDisplay();
 
@@ -319,6 +332,7 @@ type
 
     procedure BindOutput(AOutput: TRdjHeosOutput);
     procedure LoadAudioSettings(const AFileName: string);
+
     property OnVisibilityChanged: TNotifyEvent read FOnVisibilityChanged write FOnVisibilityChanged;
   end;
 
@@ -341,7 +355,7 @@ uses
   {System}
   System.StrUtils,
   {Application}
-  HEOSSockets;
+  Heos.Sockets;
 
 const
 
@@ -408,6 +422,9 @@ begin
      not FDiscoveryComplete then
     Exit;
 
+  FDynamicEqKnown := False;
+  FDynamicEqPending := False;
+  UpdateToneDisplay();
   FReceiverCheckReadAll := ReadAll;
   FReceiverCheckDiscover := Discover;
   FReceiverCheck := TReceiverAvailabilityProbe.Create(Trim(edHost.Text));
@@ -457,6 +474,9 @@ begin
       FBassPending := False;
       FTreblePending := False;
       FToneReadPending := False;
+      FDynamicEqPending := False;
+      FDynamicEqKnown := False;
+      UpdateToneDisplay();
       VolumeTimer.Enabled := False;
 
       FStatus.Caption := 'Receiver unavailable at ' + Host + ':23. ' +
@@ -850,6 +870,19 @@ begin
                                'DIRECT') and not
                   FDynamicEq;
 
+    btnDynamicEQ.Checked := FDynamicEqKnown and FDynamicEq;
+    if FDynamicEqPending or FDynamicEqRequest then
+      btnDynamicEQ.Checked := FDesiredDynamicEq;
+    btnDynamicEQ.Enabled := (FPowerText = 'On') and FDynamicEqKnown and
+                           not ContainsText(FToneMode, 'DIRECT') and
+                           not FMainZonePending and
+                           not FDynamicEqPending and not FDynamicEqRequest;
+    if FDynamicEqKnown and FDynamicEq then
+      btnDynamicEQ.Hint := 'Disable Dynamic EQ to use Tone'
+    else
+      btnDynamicEQ.Hint := 'Enable Dynamic EQ';
+
+    Available := Available and not FDynamicEqPending and not FDynamicEqRequest;
     btnTone.Enabled := Available;
     tbBass.Enabled := Available and FToneEnabled and
                         not (FTonePending and not FDesiredToneEnabled);
@@ -876,6 +909,57 @@ begin
   finally
     FUpdatingTone := False;
   end;
+end;
+
+
+procedure TRdjHeosRemoteForm.DynamicEqClick(Sender: TObject);
+begin
+  if FUpdatingTone or not FVolumeReady or not btnDynamicEQ.Enabled then
+    Exit;
+
+  FDesiredDynamicEq := btnDynamicEQ.Checked;
+  FDynamicEqPending := True;
+  // Discard queued tone writes; refresh the receiver after changing Dynamic EQ.
+  FTonePending := False;
+  FBassPending := False;
+  FTreblePending := False;
+  UpdateToneDisplay();
+  VolumeTimer.Enabled := True;
+end;
+
+
+procedure TRdjHeosRemoteForm.StartDynamicEqRequest();
+var
+  Command: string;
+begin
+  FDynamicEqPending := False;
+  if (FPowerText <> 'On') or FMainZonePending or not FDynamicEqKnown or
+     ContainsText(FToneMode, 'DIRECT') then
+    begin
+      UpdateToneDisplay();
+      Exit;
+    end;
+
+  if FDesiredDynamicEq then
+    Command := 'PSDYNEQ ON'
+  else
+    Command := 'PSDYNEQ OFF';
+
+  FreeAndNil(FWorker);
+  FExpectedPowerReply := '';
+  FDynamicEqReplyReceived := False;
+  FDynamicEqRequest := True;
+  FWorker := TDenonRequest.Create(Trim(edHost.Text),
+                                 [Command, 'PSDYNEQ ?'],
+                                 23, False, False, False, True);
+  FWorker.OnTerminate := RequestFinished;
+  memFLog.Lines.Add('> ' + Command);
+  memFLog.Lines.Add('> PSDYNEQ ?');
+  FStatus.Caption := 'Updating receiver Dynamic EQ ...';
+  UpdateToneDisplay();
+  SetVolumeBusy(True);
+  VolumeTimer.Enabled := ReceiverActionsPending();
+  FWorker.Start();
 end;
 
 
@@ -1093,7 +1177,7 @@ begin
             FTonePending or
             FBassPending or
             FTreblePending or
-            FToneReadPending;
+            FToneReadPending or FDynamicEqPending;
 end;
 
 
@@ -1275,6 +1359,9 @@ begin
       FBassPending := False;
       FTreblePending := False;
       FToneReadPending := False;
+      FDynamicEqPending := False;
+      FDynamicEqKnown := False;
+      UpdateToneDisplay();
       UpdateZoneButtons();
       FStatus.Caption := 'Enter a valid receiver IPv4 address before setting volume.';
       Exit;
@@ -1288,7 +1375,9 @@ begin
 
   if not FVolumePending and not FVolumeReadPending then
     begin
-      if FBalancePending or FBalanceReadPending then
+      if FDynamicEqPending then
+        StartDynamicEqRequest()
+      else if FBalancePending or FBalanceReadPending then
         StartBalanceRequest()
       else
         StartToneRequest();
@@ -1435,6 +1524,33 @@ begin
     end;
 
   RetryStartupZoneRead();
+
+  if FDynamicEqRequest then
+    begin
+      FDynamicEqRequest := False;
+      if not FDynamicEqReplyReceived then
+        FDynamicEqKnown := False;
+
+      if (FWorker.ErrorText <> '') then
+        FStatus.Caption := 'Dynamic EQ: ' + FWorker.ErrorText
+      else if not FDynamicEqReplyReceived then
+        FStatus.Caption := 'Dynamic EQ: receiver did not confirm the setting.'
+      else if (FDynamicEq <> FDesiredDynamicEq) then
+        FStatus.Caption := 'Dynamic EQ: receiver did not accept the setting.'
+      else if FDynamicEq then
+        FStatus.Caption := 'Dynamic EQ is on.'
+      else
+        FStatus.Caption := 'Dynamic EQ is off.';
+      memFLog.Lines.Add(FStatus.Caption);
+
+      // Read back tone availability without repeating an uncertain setting write.
+      FToneKnown := False;
+      FToneReadPending := FPowerText = 'On';
+      UpdateToneDisplay();
+      SetVolumeBusy(False);
+      VolumeTimer.Enabled := ReceiverActionsPending();
+      Exit;
+    end;
 
   if FToneRequest then
     begin
@@ -1642,6 +1758,9 @@ begin
   if (Line = 'PSDYNEQ ON') or (Line = 'PSDYNEQ OFF') then
     begin
       FDynamicEq := Line = 'PSDYNEQ ON';
+      FDynamicEqKnown := True;
+      if FDynamicEqRequest then
+        FDynamicEqReplyReceived := True;
       UpdateToneDisplay();
       Exit;
     end;
@@ -1700,6 +1819,8 @@ begin
     if (Line = 'ZMOFF') then
       begin
         FPowerText := 'Standby';
+        FDynamicEqKnown := False;
+        FDynamicEqPending := False;
         UpdateToneDisplay();
       end;
 
@@ -1728,6 +1849,8 @@ begin
                              MaxInt)) then
         begin
           FToneKnown := False;
+          FDynamicEqKnown := False;
+          FDynamicEqPending := False;
           FTonePending := False;
           FBassPending := False;
           FTreblePending := False;
@@ -2110,7 +2233,7 @@ procedure TRdjHeosRemoteForm.SendHeos(Action: THeosAction; const Url: string);
 begin
 
   FLastHeosAction := Action;
-  FHeos := THeosRequest.Create(FStreamReceiver, Action, Url);
+  FHeos := Heos.Playback.THeosRequest.Create(FStreamReceiver, Action, Url);
 
   if (Action = haPlayUrl) then
     FMasterIssued := True;

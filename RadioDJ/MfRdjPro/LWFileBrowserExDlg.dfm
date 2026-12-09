@@ -49,8 +49,8 @@ object LWFileBrowserExDlg: TLWFileBrowserExDlg
     ParentDoubleBuffered = False
     TabOrder = 0
     object lblLocation: TLabel
-      Left = 10
-      Top = 7
+      Left = 12
+      Top = 6
       Width = 53
       Height = 17
       Caption = 'Location'
@@ -67,6 +67,19 @@ object LWFileBrowserExDlg: TLWFileBrowserExDlg
       Width = 77
       Height = 17
       Caption = 'IPv4 address'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWhite
+      Font.Height = -13
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+    object Label1: TLabel
+      Left = 290
+      Top = 6
+      Width = 52
+      Height = 17
+      Caption = 'Search...'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWhite
       Font.Height = -13
@@ -321,12 +334,11 @@ object LWFileBrowserExDlg: TLWFileBrowserExDlg
     Color = 4865081
     ParentBackground = False
     TabOrder = 2
-    object lbFolders: TListBox
+    object tvFolders: TTreeView
       Left = 0
       Top = 0
       Width = 270
       Height = 450
-      Style = lbOwnerDrawFixed
       Align = alClient
       Color = 9216
       Font.Charset = DEFAULT_CHARSET
@@ -334,11 +346,14 @@ object LWFileBrowserExDlg: TLWFileBrowserExDlg
       Font.Height = -13
       Font.Name = 'Segoe UI'
       Font.Style = []
-      ItemHeight = 21
+      HideSelection = False
+      Indent = 19
       ParentFont = False
+      ReadOnly = True
       TabOrder = 0
-      OnDblClick = lbFoldersDblClick
-      OnDrawItem = lbFoldersDrawItem
+      OnChange = FolderTreeChange
+      OnDeletion = FolderTreeDeletion
+      OnExpanding = FolderTreeExpanding
     end
   end
   object flbFiles: TFileListBox
@@ -374,7 +389,7 @@ object LWFileBrowserExDlg: TLWFileBrowserExDlg
     object lblPreview: TLabel
       Left = 0
       Top = 0
-      Width = 230
+      Width = 48
       Height = 17
       Align = alTop
       Alignment = taCenter
@@ -386,7 +401,6 @@ object LWFileBrowserExDlg: TLWFileBrowserExDlg
       Font.Style = [fsBold]
       ParentFont = False
       Layout = tlCenter
-      ExplicitWidth = 48
     end
     object imgPreview: TImage
       Left = 0
