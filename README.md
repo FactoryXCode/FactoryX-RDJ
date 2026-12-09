@@ -1,8 +1,7 @@
 ﻿# Radio DJ \& DJSuite  
   
-MfRDJ and MfRDJ Pro are Delphi projects containing source code and binaries.  
+RDJ and RDJ Pro are projects to build digital multi-channel mixers for Live music and/or broadcast studio's.  
 DJSuite is the installer for the precompiled binaries with the latest RDJ and RDJPro sourcecode versions.  
-The minimum supported compiler is Delphi XE7. Lower versions are not tested and require SQLite DLL's.
   
 ## MfRDJ  
   
@@ -71,7 +70,8 @@ Before opening the project in the IDE, make sure you have all needed components 
 ## Dependencies for Delphi development  
   
 * [**MfPack**](https://github.com/FactoryXCode/MfPack) Version 4.1.0 or higher.  
-* Minimum recommended version: Delphi XE7 up to and including Delphi 13.1.  
+* Minimum recommended version: Delphi XE7 up to and including Delphi 13.1.
+* Lower Delphi versions are not tested and require SQLite DLL's.
 * Windows 10 (22H2) or higher.
 
 **SQLite libraries**
