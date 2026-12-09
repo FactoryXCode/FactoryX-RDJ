@@ -52,9 +52,9 @@ An FxAlert App running on smartphones or pc's is provided to watch FxRecord and 
 The current decks configuration has been limited to:
 - 16 Channel decks;
 - 4 Loopback decks;
-- 16 Effects slots;
+- 16 Effects slots, with 3 in use by 3-band EQ, Flanger/Echo and Compressor/Limiter MFTs;
   
-The number of channel decks have been tested up to 24, without any memory and latency issues on a Core i7 9th gen, 16 Gb.  
+The number of channel decks have been tested up to 22, without memory and latency issues on a Core i7 9th gen, 16 Gb laptop.  
 Changing those fixed limits can be done in RDJ.Setup.pas:  
 ''const
   
