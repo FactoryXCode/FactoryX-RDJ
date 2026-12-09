@@ -2,7 +2,7 @@
   
 MfRDJ and MfRDJ Pro are Delphi projects containing source code and binaries.  
 DJSuite is the installer for the precompiled binaries with the latest RDJ and RDJPro sourcecode versions.  
-The minimum supported compiler is Delphi XE7.  
+The minimum supported compiler is Delphi XE7. Lower versions are not tested and require SQLite DLL's.
   
 ## MfRDJ  
   
