@@ -77,6 +77,11 @@ Before opening the project in the IDE, make sure you have all needed components 
 **SQLite libraries**
 When using Delphi XE7 and above there is no need to use the SQLite dll's alongside the application's exe. The application uses firedac instead.
   
+**DDNS \& routers**  
+  
+A brief explanation and a list of routers that supports DDNS is available [here](https://github.com/FactoryXCode/FactoryX-RDJ/blob/main/RadioDJ/Proxy%20Servers/DDNS-Routers.md)  
+  
+  
 **Important note:**  
 The latest Windows 11 versions do not support Dolby AC-3 and H.265 (hvec) encoders.  
 Those you can buy from Microsoft Store or download elsewhere.
