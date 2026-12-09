@@ -74,7 +74,8 @@ Before opening the project in the IDE, make sure you have all needed components 
 * Lower Delphi versions are not tested and require SQLite DLL's.
 * Windows 10 (22H2) or higher.
 
-**SQLite libraries**
+**SQLite libraries**  
+  
 When using Delphi XE7 and above there is no need to use the SQLite dll's alongside the application's exe. The application uses firedac instead.
   
 **DDNS \& routers**  
