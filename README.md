@@ -1,20 +1,19 @@
-﻿# Radio DJ \& DJSuite
-
+﻿# Radio DJ \& DJSuite  
+  
 MfRDJ and MfRDJ Pro are Delphi projects containing source code and binaries.  
-DJSuite is the installer for the precompiled binaries with the latest RDJ and RDJPro sourcecode versions.
-The minimum supported compiler is Delphi XE7.
-
+DJSuite is the installer for the precompiled binaries with the latest RDJ and RDJPro sourcecode versions.  
+The minimum supported compiler is Delphi XE7.  
+  
 ## MfRDJ  
-
+  
 ![](https://github.com/FactoryXCode/FactoryX-RDJ/blob/main/RadioDJ/Pic/RDJ_Interface_s.png)
   
 This application is a multi-channel audio mixer with effects.  
 The Mixer is fully adjustable for audio endpoint assignments, mixer decks and loopback decks.  
-This mixer is primarily intended for live music, but it's capable of internet broadcasting with Caddy/IceCast.
-
+This mixer is primarily intended for live music, but it's capable of internet broadcasting with Caddy/IceCast.  
+  
 **Important note:**  
 Before opening the project in the IDE, make sure you have all needed components installed (see instructions).
-  
   
   
 ## MfRDJ Pro  
@@ -22,35 +21,34 @@ MfRDJPro is the extended version of MfRDJ.
   
 ![](https://github.com/FactoryXCode/FactoryX-RDJ/blob/main/RadioDJ/Pic/RDJPro_Interface_s.png)
   
-Where MfRDJ mainly demonstrates DJ-style audio playback and mixing with MfPack,  
+Where MfRDJ mainly demonstrates DJ-style audio playback and mixing with MfPack,
 MfRDJ Pro adds a complete live broadcast layer around the mixer.  
-MfRDJ Pro still provides the familiar RDJ functions: channel decks,  
-loopback decks, microphone input, effects, PFL/cue monitoring, playlist editing,  
+MfRDJ Pro still provides the familiar RDJ functions: channel decks,
+loopback decks, microphone input, effects, PFL/cue monitoring, playlist editing,
 tag editing, and local recording.  
-
-    
+  
+  
 The Pro version expands this into an audio/video streaming application.  
 It can combine the live program audio with camera video or a static video source,  
-encode the result with Microsoft Media Foundation, and publish it as a browser-playable stream.
-
+encode the result with Microsoft Media Foundation, and publish it as a browser-playable stream.  
+  
 The main technical difference is the broadcast pipeline.  
-MfRDJ Pro uses Media Foundation Sink Writer and the MPEG-4 media sink to create fragmented MP4.
+MfRDJ Pro uses Media Foundation Sink Writer and the MPEG-4 media sink to create fragmented MP4.  
 MfRDJ Pro observes the generated MP4 byte stream, extracts and patches fMP4 fragments,
-writes a rolling live.json manifest, and serves the result through FxServe or an alternative proxy server like Caddy.
-Modern browsers can then play the stream using Media Source Extensions.
-MfRDJ Pro also writes now-playing metadata, artwork links, on-air state, and
-listener counts to JSON files for the web interface.
-
-It includes safeguards for long-running broadcasts, such as bounded queues,  
+writes a rolling live.json manifest, and serves the result through FxServe or an alternative proxy server like Caddy.  
+Modern browsers can then play the stream using Media Source Extensions.  
+MfRDJ Pro also writes now-playing metadata, artwork links, on-air state and
+listener counts to JSON files for the web interface.  
+  
+It includes safeguards for long-running broadcasts, such as bounded queues,
 fragment cleanup, FxServe mirroring, sleep prevention options, and clean shutdown handling.  
-MfRDJ Pro supports casting to Cromecast devices on your local network using the  
-MfPack Cast V2.2 protocols.
-
-An extra tool FxRecord is provided for broadcast stations that needs to record their broadcasts for a period by law.
-FxRecord is designed to run on a local pc or server as a Windows service.
-FxRecordAdmin is a tool that is able to control FxRecord within the local network.
-An FxAlert App running on smartphones or pc's is provided to watch FxRecord and alert admins of the recording/server status.
-
+MfRDJ Pro supports casting to Chromecast devices on your local network using the MfPack Cast V2.2 protocols and MfPack HEOS V1.1 for streaming to Denon and Marantz devices.  
+  
+An extra tool FxRecord is provided for broadcast stations that needs to record their broadcasts for a period by law.  
+FxRecord is designed to run on a local pc or server as a Windows service.  
+FxRecordAdmin is a tool that is able to control FxRecord within the local network.  
+An FxAlert App running on smartphones or pc's is provided to watch FxRecord and alert admins of the recording/server status.  
+  
   
 The current decks configuration has been limited to:
 - 16 Channel decks;
