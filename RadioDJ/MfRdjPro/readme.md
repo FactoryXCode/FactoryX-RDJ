@@ -20,9 +20,8 @@ What it does:
 Uses MDI adding channeldecks, loopbackdecks, a microphonedeck,  
 effectsdeck (mft's) and enddeck (pa \& pfl, recorder (saves to WAV or FLAC) and browser broadcasting support),  
 playlisteditor and a tag editor (currently mp3 only).  
-
-For the latest mixer and EQ changes, see the [4.0.0.6 update notes](Docs/RDJPro-4.0.0.6-Update.md).
-
+  
+  
 ## Next version: GUI refresh scheduling
 
 The main clock, audio recovery checks and listener refresh scheduling now use
@@ -49,9 +48,10 @@ See the [HEOS integration notes](HEOS-INTEGRATION.md) and
 
 ## Web server choice
 
-**FxServe** is the normal choice for a small RDJ Pro server. It serves the web
-application, artwork, metadata, and live fMP4 stream without Icecast. **Caddy**
-remains available when the server hosts more websites or needs extra routing and
+**FxServe** is the normal choice for a lightweight RDJ Pro server.  
+It serves the web application, artwork, metadata, and live fMP4 stream without needing Icecast.  
+  
+**Caddy** remains available when the server hosts more websites or needs extra routing and
 proxy features.
 
 For setup paths, router settings, and switching instructions, see
@@ -85,7 +85,7 @@ See [background AAC setup and technical notes](AUDIO-RADIO.md).
   
 ### Automatic receiver wake-up  
   
-All applications using the shared TMfCast controller try the normal Cast connection first.  
+All applications, using the shared TMfCast controller, try the normal Cast connection first.  
 After a retryable connection failure, a known receiver MAC address enables native Wake-on-LAN recovery,
 followed by bounded Cast connection retries.  
 Receivers that connect immediately, including always-available speakers, use the normal path without sending wake packets.  
@@ -111,7 +111,7 @@ Project location: https://github.com/FactoryXCode/MfPack
 https://sourceforge.net/projects/MFPack  
   
 First release date: 05-02-2026  
-Final release date: 22/06/2026  
+Final release date: 08/12/2026  
   
 Copyright (c) FactoryX. All rights reserved.  
 
