@@ -13,7 +13,7 @@ There are no visual layout changes and the form can still open before the new co
   
 To use the new component directly in other forms, rebuild/install the updated
 `Samples/MfComponents/MfComponents.dpk`; it appears on **MfPack Timer Samples**.
-See [component usage and lifetime rules](../../../MfComponents/MfGuiRefreshTimer.md).
+See [component usage](Docs/GUI-REFRESH-SCHEDULER.md).
 
 The component is not an audio timer.  
 Audio rendering, capture and encoding keep their existing worker threads.  
