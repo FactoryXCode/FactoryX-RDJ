@@ -47,6 +47,9 @@ An extra tool FxRecord is provided for broadcast stations that needs to record t
 FxRecord is designed to run on a local pc or server as a Windows service.  
 FxRecordAdmin is a tool that is able to control FxRecord within the local network.  
 An FxAlert App running on smartphones or pc's is provided to watch FxRecord and alert admins of the recording/server status.  
+
+**Live Sample**  
+For a live sample, you can connect with [FactoryXradio](https://factoryxradio.asuscomm.com) The camera is off and an artwork picture is shown, the audio is served by a playlist.  
   
   
 The current decks configuration has been limited to:
@@ -74,13 +77,13 @@ Before opening the project in the IDE, make sure you have all needed components 
 * Lower Delphi versions are not tested and require SQLite DLL's.
 * Windows 10 (22H2) or higher.
 
-**SQLite libraries**
+**SQLite libraries**  
+  
 When using Delphi XE7 and above there is no need to use the SQLite dll's alongside the application's exe. The application uses firedac instead.
   
-**Important note:**  
-The latest Windows 11 versions do not support Dolby AC-3 and H.265 (hvec) encoders.  
-Those you can buy from Microsoft Store or download elsewhere.
+**DDNS \& routers**  
   
+A brief explanation and a list of routers that supports DDNS is available [here](https://github.com/FactoryXCode/FactoryX-RDJ/blob/main/RadioDJ/Proxy%20Servers/DDNS-Routers.md)  
   
   
 # Binaries  
