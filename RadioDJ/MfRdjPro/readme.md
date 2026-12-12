@@ -22,11 +22,11 @@ effectsdeck (mft's) and enddeck (pa \& pfl, recorder (saves to WAV or FLAC) and 
 playlisteditor and a tag editor (currently mp3 only).  
   
   
-## Next version: GUI refresh scheduling
+## GUI refresh scheduling
 
 The main clock, audio recovery checks and listener refresh scheduling now use
 MfPack's shared threaded GUI refresh component. It avoids missed `WM_TIMER`
-refreshes when the message queue stays busy, and collapses pending updates.
+refreshes when the message queue stays busy and collapses pending updates.
 See [implementation and component notes](Docs/GUI-REFRESH-SCHEDULER.md).
 
 ## HEOS receiver output
