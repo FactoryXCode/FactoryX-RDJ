@@ -12,7 +12,7 @@ object frmMediaServer: TfrmMediaServer
   Caption = 'Media Server'
   ClientHeight = 683
   ClientWidth = 845
-  Color = 9216
+  Color = clWindow
   Ctl3D = False
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -59,8 +59,7 @@ object frmMediaServer: TfrmMediaServer
         Center = True
         Proportional = True
         Stretch = True
-        ExplicitTop = -2
-        ExplicitHeight = 213
+        ExplicitTop = 2
       end
     end
     object pnlBottom: TPanel
@@ -168,7 +167,6 @@ object frmMediaServer: TfrmMediaServer
         ParentBackground = False
         ShowCaption = False
         TabOrder = 2
-        ExplicitLeft = -1
         object Bevel1: TBevel
           Left = 11
           Top = 16
@@ -789,7 +787,6 @@ object frmMediaServer: TfrmMediaServer
         ParentBackground = False
         ShowCaption = False
         TabOrder = 0
-        ExplicitTop = 48
         object Bevel3: TBevel
           Left = 12
           Top = 12
@@ -803,7 +800,7 @@ object frmMediaServer: TfrmMediaServer
           Height = 56
         end
         object chkBroadcast: TMPxpButton
-          Left = 19
+          Left = 22
           Top = 20
           Width = 100
           Height = 40
@@ -922,7 +919,7 @@ object frmMediaServer: TfrmMediaServer
           OnClick = chkBroadcastClick
         end
         object chkRdjProCamera: TMPxpButton
-          Left = 148
+          Left = 145
           Top = 20
           Width = 100
           Height = 40
@@ -1040,7 +1037,7 @@ object frmMediaServer: TfrmMediaServer
           OnClick = chkRdjProCameraClick
         end
         object chkRdjProStaticImage: TMPxpButton
-          Left = 258
+          Left = 256
           Top = 20
           Width = 100
           Height = 40
@@ -1173,9 +1170,6 @@ object frmMediaServer: TfrmMediaServer
           ScrollBars = ssVertical
           TabOrder = 3
           OnChange = memLogChange
-          ExplicitLeft = 375
-          ExplicitTop = 10
-          ExplicitHeight = 97
         end
       end
       object pnlAudioEndPoints: TPanel
@@ -1311,7 +1305,7 @@ object frmMediaServer: TfrmMediaServer
           OnClick = chkServerCtrlClick
         end
         object chkRecorderCtrl: TMPxpButton
-          Left = 228
+          Left = 225
           Top = 4
           Width = 107
           Height = 38
@@ -1769,5 +1763,11 @@ object frmMediaServer: TfrmMediaServer
     OnTimer = tmrTimeTimer
     Left = 622
     Top = 694
+  end
+  object FileBrowser: TMfLWFileBrowser
+    FileFilter = fbxGraphics
+    Title = 'Select an artwork image'
+    Left = 432
+    Top = 100
   end
 end

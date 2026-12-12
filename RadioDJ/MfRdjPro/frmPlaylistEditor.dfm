@@ -1074,4 +1074,9 @@ object frmPlaylistEditor: TfrmPlaylistEditor
       OnClick = btnExitClick
     end
   end
+  object FileBrowser: TMfLWFileBrowser
+    FileFilter = fbxAudio
+    Left = 24
+    Top = 24
+  end
 end

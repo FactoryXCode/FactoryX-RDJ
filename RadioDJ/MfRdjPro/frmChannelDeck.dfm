@@ -409,11 +409,12 @@ object frmChannelDeck: TfrmChannelDeck
       Layout = tlCenter
     end
     object lblInputGainValue: TLabel
-      Left = 18
-      Top = 331
-      Width = 32
+      Left = 2
+      Top = 333
+      Width = 57
       Height = 15
       Alignment = taCenter
+      AutoSize = False
       Caption = '0.0 dB'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clAqua
@@ -2093,5 +2094,9 @@ object frmChannelDeck: TfrmChannelDeck
       Transparent = False
       ExplicitWidth = 287
     end
+  end
+  object FileBrowser: TMfLWFileBrowser
+    Left = 24
+    Top = 24
   end
 end

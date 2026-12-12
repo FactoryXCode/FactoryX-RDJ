@@ -66,6 +66,7 @@ interface
 
 uses
 
+  MfLWFileBrowser,
   {WinApi}
   WinApi.Windows,
   WinApi.Messages,
@@ -100,13 +101,13 @@ uses
   RDJ.PlaylistManager,
   RDJ.LibraryScanner,
   RDJ.LibraryScanThread,
-  LWFileBrowserExDlg,
   MPxpButton,
   frmTagEditor;
 
 type
 
   TfrmPlaylistEditor = class(TForm)
+    FileBrowser: TMfLWFileBrowser;
     pnlBottom: TPanel;
     lblStatus: TLabel;
     pnlClient: TPanel;
@@ -941,14 +942,11 @@ end;
 procedure TfrmPlaylistEditor.btnOpenFileClick(Sender: TObject);
 begin
 
-  DlgLWFileBrowserEx.FileFilter := fbxAudio;
-  DlgLWFileBrowserEx.ShowModal;
-
-  if (DlgLWFileBrowserEx.ModalResult = mrOk) then
+  if FileBrowser.Execute then
     begin
 
-      edFileName.Text := DlgLWFileBrowserEx.FileName;
-      edFileName.Hint := DlgLWFileBrowserEx.FileURI;
+      edFileName.Text := FileBrowser.FileName;
+      edFileName.Hint := FileBrowser.FileURI;
     end
   else
     begin

@@ -6,7 +6,7 @@ object frmMicrophoneDeck: TfrmMicrophoneDeck
   Caption = 'Microphone'
   ClientHeight = 987
   ClientWidth = 306
-  Color = clBlack
+  Color = clWindow
   Constraints.MaxHeight = 1538
   Constraints.MaxWidth = 479
   Font.Charset = DEFAULT_CHARSET
@@ -37,10 +37,16 @@ object frmMicrophoneDeck: TfrmMicrophoneDeck
     BevelOuter = bvNone
     Color = 5850948
     DoubleBuffered = False
+    Font.Charset = DEFAULT_CHARSET
+    Font.Color = clBlack
+    Font.Height = -12
+    Font.Name = 'Segoe UI'
+    Font.Style = []
     ParentBackground = False
     ParentDoubleBuffered = False
+    ParentFont = False
     TabOrder = 0
-    ExplicitTop = 36
+    ExplicitTop = 40
     object Bevel4: TBevel
       Left = 0
       Top = 511
@@ -226,7 +232,7 @@ object frmMicrophoneDeck: TfrmMicrophoneDeck
       Layout = tlCenter
     end
     object Label3: TLabel
-      Left = 144
+      Left = 145
       Top = 460
       Width = 23
       Height = 14
@@ -327,11 +333,12 @@ object frmMicrophoneDeck: TfrmMicrophoneDeck
       Layout = tlCenter
     end
     object lblInputGainValue: TLabel
-      Left = 17
-      Top = 324
-      Width = 32
-      Height = 15
+      Left = 1
+      Top = 333
+      Width = 61
+      Height = 16
       Alignment = taCenter
+      AutoSize = False
       Caption = '0.0 dB'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clAqua
@@ -344,11 +351,30 @@ object frmMicrophoneDeck: TfrmMicrophoneDeck
       WordWrap = True
     end
     object shpClip: TShape
-      Left = 14
-      Top = 37
+      Left = 13
+      Top = 34
       Width = 42
-      Height = 14
+      Height = 17
       Brush.Color = clMaroon
+    end
+    object Label1: TLabel
+      Left = 27
+      Top = 35
+      Width = 18
+      Height = 14
+      Margins.Left = 2
+      Margins.Top = 2
+      Margins.Right = 2
+      Margins.Bottom = 2
+      Alignment = taCenter
+      Caption = 'Clip'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clRed
+      Font.Height = -12
+      Font.Name = 'Tahoma'
+      Font.Style = []
+      ParentFont = False
+      Layout = tlCenter
     end
     object tbVolume: TMfTrackBar
       Left = 69
@@ -539,10 +565,10 @@ object frmMicrophoneDeck: TfrmMicrophoneDeck
       OnDblClick = tbEqGainDbDblClick
     end
     object tbInputGain: TMfTrackBar
-      Left = 10
-      Top = 342
+      Left = 9
+      Top = 347
       Width = 46
-      Height = 137
+      Height = 135
       Margins.Left = 0
       Margins.Top = 0
       Margins.Right = 0
@@ -702,7 +728,6 @@ object frmMicrophoneDeck: TfrmMicrophoneDeck
     Color = 4865081
     ParentBackground = False
     TabOrder = 1
-    ExplicitTop = 619
     object pnlCompEcho: TPanel
       Left = 0
       Top = 150
@@ -713,7 +738,7 @@ object frmMicrophoneDeck: TfrmMicrophoneDeck
       Color = 4865081
       ParentBackground = False
       ShowCaption = False
-      TabOrder = 2
+      TabOrder = 1
       object pnlEcho: TPanel
         Left = 0
         Top = 0
@@ -724,7 +749,6 @@ object frmMicrophoneDeck: TfrmMicrophoneDeck
         ParentBackground = False
         ShowCaption = False
         TabOrder = 1
-        ExplicitTop = 2
         object Label6: TLabel
           Left = 15
           Top = 188
@@ -1214,7 +1238,6 @@ object frmMicrophoneDeck: TfrmMicrophoneDeck
         ParentBackground = False
         ShowCaption = False
         TabOrder = 0
-        ExplicitHeight = 215
         object lblCompThresholdValue: TLabel
           Left = 15
           Top = 22

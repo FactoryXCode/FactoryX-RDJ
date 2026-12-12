@@ -10,7 +10,7 @@
 // Release date: 02-04-2023
 // Language: ENU
 //
-// Revision Version: 3.3.0
+// Revision Version: 4.1.0
 // Description: Media server dialog GUI - camera preview and MP4 recorder unit.
 //
 // Organisation: FactoryX
@@ -21,7 +21,7 @@
 // CHANGE LOG
 // Date       Person              Reason
 // ---------- ------------------- ----------------------------------------------
-// 24/08/2026 All                 Moby release  SDK 10.0.28000.2705 (Windows 11)
+// 24/08/2026 All                 Eels release  SDK 10.0.28000.2705 (Windows 11)
 //------------------------------------------------------------------------------
 //
 // Remarks: Requires Windows 10 or later.
@@ -65,9 +65,9 @@ interface
 uses
 
   {WinApi}
-  Winapi.Windows,
-  Winapi.Messages,
-  Winapi.ShlObj,
+  WinApi.Windows,
+  WinApi.Messages,
+  WinApi.ShlObj,
   WinApi.WinApiTypes,
   WinApi.WinError,
   {System}
@@ -79,9 +79,6 @@ uses
   System.Math,
   System.Diagnostics,
   System.TimeSpan,
-  RDJ.BroadcastUiTiming,
-  RDJ.BroadcastHeartbeat,
-  RDJ.BackgroundAudio,
   System.Services.Dbt,
   System.SyncObjs,
   {Vcl}
@@ -105,8 +102,12 @@ uses
   WinApi.MediaFoundationApi.MfUtils,
   {Application}
   MPxpButton,
+  MfTrackBar,
+  MfLWFileBrowser,
   RDJ_Common,
-  LWFileBrowserExDlg,
+  RDJ.BroadcastUiTiming,
+  RDJ.BroadcastHeartbeat,
+  RDJ.BackgroundAudio,
   RDJ.RdjPro.CaptureEngine,
   RDJ.RdjPro.Mp4Recorder,
   RDJ.RdjPro.BroadcastFmp4Recorder,
@@ -114,7 +115,7 @@ uses
   {Cast}
   MfCast,
   MfCastTypes,
-  MfCastWindowsSupport, MfTrackBar;
+  MfCastWindowsSupport;
 
 
 const
@@ -299,6 +300,7 @@ type
 
 
   TfrmMediaServer = class(TForm)
+    FileBrowser: TMfLWFileBrowser;
     pnlCaption: TPanel;
     shpOnAirCap: TShape;
     lblCaption: TLabel;
@@ -3035,6 +3037,9 @@ end;
 procedure TfrmMediaServer.FormCreate(Sender: TObject);
 begin
 
+  // Keep the designer background neutral for nonvisual component captions.
+  Color := TColor($00002400);
+
   FBroadcastRecoveryToken := TRdjBroadcastRecoveryLifetime.Create();
   FBroadcastRecoveryLifetime := FBroadcastRecoveryToken;
 
@@ -3791,14 +3796,8 @@ begin
 
   Result := '';
 
-  if not Assigned(DlgLWFileBrowserEx) then
-    DlgLWFileBrowserEx := TLWFileBrowserExDlg.Create(Self);
-
-  DlgLWFileBrowserEx.FileFilter := fbxGraphics;
-  DlgLWFileBrowserEx.ShowModal();
-
-  if (DlgLWFileBrowserEx.ModalResult = mrOk) then
-    Result := DlgLWFileBrowserEx.FileURI;
+  if FileBrowser.Execute then
+    Result := FileBrowser.FileURI;
 end;
 
 

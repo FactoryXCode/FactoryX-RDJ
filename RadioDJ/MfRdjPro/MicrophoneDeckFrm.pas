@@ -204,6 +204,7 @@ type
     chkNoiseGate: TMPxpButton;
     chkCrossFade: TMPxpButton;
     lblBalMaster: TLabel;
+    Label1: TLabel;
 
 
     procedure FormCreate(Sender: TObject);
@@ -289,7 +290,6 @@ type
     procedure ApplyEcho();
 
     procedure UpdateAllCaptions();
-    procedure UpdateInputGainCaption();
     procedure UpdateVolumeCaption();
     procedure UpdateCompCaptions();
     procedure UpdateEchoCaptions();
@@ -1242,13 +1242,24 @@ end;
 
 
 procedure TfrmMicrophoneDeck.ApplyInputGain();
+var
+  GainDb: Single;
+
 begin
 
   if not Assigned(FEngine) then
     Exit;
 
-  FEngine.SetInputGainDb(TrackToInputGainDb);
-  UpdateInputGainCaption();
+  GainDb := tbInputGain.Position / 10.0;
+
+  if (GainDb > 0) then
+    lblInputGainValue.Caption := '+' + FormatFloat('0.0',
+                                                   GainDb) + ' dB'
+  else
+    lblInputGainValue.Caption := FormatFloat('0.0',
+                                             GainDb) + ' dB';
+
+  FEngine.SetInputGainDb(GainDb);
 end;
 
 
@@ -1350,19 +1361,10 @@ end;
 procedure TfrmMicrophoneDeck.UpdateAllCaptions();
 begin
 
-  UpdateInputGainCaption();
   UpdateNoiseGateCaptions();
   UpdateVolumeCaption();
   UpdateCompCaptions();
   UpdateEchoCaptions();
-end;
-
-
-procedure TfrmMicrophoneDeck.UpdateInputGainCaption();
-begin
-
-  lblInputGainValue.Caption := Format('%+.1f dB',
-                                      [TrackToInputGainDb]);
 end;
 
 

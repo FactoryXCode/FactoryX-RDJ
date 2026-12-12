@@ -222,28 +222,28 @@ type
     lblLocalNetworkHint: TLabel;
     cbLocalIPv4: TComboBox;
     btnDiscoverNetwork: TMPxpButton;
-    btnUseLocalIPv4: TMPxpButton;
-    btnRemoveLocalIPv4: TMPxpButton;
-    pnlAudioRecorderSettings: TPanel;
-    Bevel3: TBevel;
-    Label2: TLabel;
-    Label3: TLabel;
-    lblAudioRecBufSize: TLabel;
-    Label6: TLabel;
-    lblSysLatency: TLabel;
-    lblAudioFormat: TLabel;
-    lblBufferDuration: TLabel;
-    tbRecCapBufferSize: TMfTrackBar;
-    tbSysLatency: TMfTrackBar;
-    chkDontOverWrite: TMPxpButton;
-    chkDisableMMCSS: TMPxpButton;
-    chkUsePCMFormat: TMPxpButton;
-    chkEnableStreamSwitchDetection: TMPxpButton;
-    cbxOutputFormat: TComboBox;
-    chkAudioRecorderSettings: TMPxpButton;
-    chkOverrideSleepMode: TMPxpButton;
-    Bevel12: TBevel;
-    Label9: TLabel;
+    btnUseLocalIPv4: TMPxpButton;
+    btnRemoveLocalIPv4: TMPxpButton;
+    pnlAudioRecorderSettings: TPanel;
+    Bevel3: TBevel;
+    Label2: TLabel;
+    Label3: TLabel;
+    lblAudioRecBufSize: TLabel;
+    Label6: TLabel;
+    lblSysLatency: TLabel;
+    lblAudioFormat: TLabel;
+    lblBufferDuration: TLabel;
+    tbRecCapBufferSize: TMfTrackBar;
+    tbSysLatency: TMfTrackBar;
+    chkDontOverWrite: TMPxpButton;
+    chkDisableMMCSS: TMPxpButton;
+    chkUsePCMFormat: TMPxpButton;
+    chkEnableStreamSwitchDetection: TMPxpButton;
+    cbxOutputFormat: TComboBox;
+    chkAudioRecorderSettings: TMPxpButton;
+    chkOverrideSleepMode: TMPxpButton;
+    Bevel12: TBevel;
+    Label9: TLabel;
 
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
@@ -300,11 +300,11 @@ type
     procedure PopulateLocalIPv4Addresses();
     function SelectedLocalIPv4Address(): string;
     procedure UpdateLocalNetworkUi();
-    function UpdateManagedCaddyLanAddress(const AConfigFileName,
-                                                ACaddyRoot,
-                                                ALanAddress: string;
-                                          out AErrorMessage,
-                                              AWarningMessage: string): Boolean;
+    function UpdateManagedCaddyLanAddress(const AConfigFileName: string;
+                                          const ACaddyRoot: string;
+                                          const ALanAddress: string;
+                                          out AErrorMessage: string;
+                                          out AWarningMessage: string): Boolean;
     function PickPath(ADirOnly: Boolean;
                       AFilter: PWideChar): string;
 
@@ -1065,11 +1065,11 @@ begin
 end;
 
 
-function TfrmSetup.UpdateManagedCaddyLanAddress(const AConfigFileName,
-                                                      ACaddyRoot,
-                                                      ALanAddress: string;
-                                                out AErrorMessage,
-                                                    AWarningMessage: string): Boolean;
+function TfrmSetup.UpdateManagedCaddyLanAddress(const AConfigFileName: string;
+                                                const ACaddyRoot: string;
+                                                const ALanAddress: string;
+                                                out AErrorMessage: string;
+                                                out AWarningMessage: string): Boolean;
 var
   AddressHeader: string;
   AddressToken: string;

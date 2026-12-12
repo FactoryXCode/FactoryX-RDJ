@@ -1,9 +1,11 @@
 object frmSetup: TfrmSetup
   Left = 0
   Top = 0
+  VertScrollBar.ButtonSize = 8
+  VertScrollBar.ThumbSize = 6
   BorderStyle = bsDialog
   Caption = 'RDJ Pro Setup'
-  ClientHeight = 816
+  ClientHeight = 808
   ClientWidth = 687
   Color = 5850948
   Font.Charset = DEFAULT_CHARSET
@@ -23,7 +25,7 @@ object frmSetup: TfrmSetup
     Left = 0
     Top = 41
     Width = 687
-    Height = 718
+    Height = 710
     Align = alClient
     BevelOuter = bvNone
     Color = 5850948
@@ -34,10 +36,10 @@ object frmSetup: TfrmSetup
     ParentBackground = False
     ShowCaption = False
     TabOrder = 3
-    ExplicitTop = 43
+    ExplicitHeight = 718
     DesignSize = (
       687
-      718)
+      710)
     object Bevel9: TBevel
       Left = 9
       Top = 16
@@ -927,11 +929,12 @@ object frmSetup: TfrmSetup
     Left = 0
     Top = 41
     Width = 687
-    Height = 718
+    Height = 710
     Align = alClient
     Color = 5850948
     ParentBackground = False
     TabOrder = 4
+    ExplicitHeight = 718
     object Bevel3: TBevel
       Left = 12
       Top = 22
@@ -1613,7 +1616,7 @@ object frmSetup: TfrmSetup
     Left = 0
     Top = 41
     Width = 687
-    Height = 718
+    Height = 710
     Align = alClient
     BevelOuter = bvNone
     Color = 5850948
@@ -1624,9 +1627,10 @@ object frmSetup: TfrmSetup
     ParentBackground = False
     ShowCaption = False
     TabOrder = 0
+    ExplicitHeight = 718
     object Bevel7: TBevel
       Left = 7
-      Top = 401
+      Top = 393
       Width = 669
       Height = 66
       ParentCustomHint = False
@@ -1635,13 +1639,13 @@ object frmSetup: TfrmSetup
     end
     object Bevel6: TBevel
       Left = 35
-      Top = 221
+      Top = 213
       Width = 520
       Height = 46
     end
     object Bevel5: TBevel
       Left = 8
-      Top = 489
+      Top = 481
       Width = 669
       Height = 142
       ParentCustomHint = False
@@ -1650,7 +1654,7 @@ object frmSetup: TfrmSetup
     end
     object Bevel2: TBevel
       Left = 8
-      Top = 205
+      Top = 196
       Width = 669
       Height = 158
       ParentCustomHint = False
@@ -1659,7 +1663,7 @@ object frmSetup: TfrmSetup
     end
     object lblAudioBufSize: TLabel
       Left = 14
-      Top = 291
+      Top = 283
       Width = 154
       Height = 22
       Hint = ' in milliseconds. Default is 60 ms'
@@ -1677,7 +1681,7 @@ object frmSetup: TfrmSetup
     end
     object Label4: TLabel
       Left = 18
-      Top = 335
+      Top = 327
       Width = 642
       Height = 22
       AutoSize = False
@@ -1694,7 +1698,7 @@ object frmSetup: TfrmSetup
     end
     object lblChannels: TLabel
       Left = 47
-      Top = 236
+      Top = 228
       Width = 121
       Height = 19
       Alignment = taRightJustify
@@ -1709,7 +1713,7 @@ object frmSetup: TfrmSetup
     end
     object lblBuffSize: TLabel
       Left = 509
-      Top = 291
+      Top = 283
       Width = 107
       Height = 16
       AutoSize = False
@@ -1723,7 +1727,7 @@ object frmSetup: TfrmSetup
     end
     object Label1: TLabel
       Left = 20
-      Top = 197
+      Top = 189
       Width = 75
       Height = 17
       Alignment = taCenter
@@ -1739,7 +1743,7 @@ object frmSetup: TfrmSetup
     end
     object Label5: TLabel
       Left = 19
-      Top = 479
+      Top = 471
       Width = 169
       Height = 17
       Alignment = taCenter
@@ -1755,7 +1759,7 @@ object frmSetup: TfrmSetup
     end
     object Label7: TLabel
       Left = 63
-      Top = 506
+      Top = 498
       Width = 128
       Height = 23
       Hint = 'The sub-directory where audio recordings are stored.'
@@ -1777,7 +1781,7 @@ object frmSetup: TfrmSetup
     end
     object lblLoopbackDecks: TLabel
       Left = 289
-      Top = 236
+      Top = 228
       Width = 121
       Height = 19
       Alignment = taRightJustify
@@ -1792,7 +1796,7 @@ object frmSetup: TfrmSetup
     end
     object Bevel1: TBevel
       Left = 9
-      Top = 27
+      Top = 19
       Width = 669
       Height = 155
       ParentCustomHint = False
@@ -1801,13 +1805,13 @@ object frmSetup: TfrmSetup
     end
     object Bevel4: TBevel
       Left = 19
-      Top = 91
+      Top = 83
       Width = 646
       Height = 63
     end
     object lblMainOut: TLabel
       Left = 26
-      Top = 40
+      Top = 32
       Width = 151
       Height = 16
       Alignment = taRightJustify
@@ -1821,7 +1825,7 @@ object frmSetup: TfrmSetup
     end
     object lblCueOut: TLabel
       Left = 35
-      Top = 124
+      Top = 116
       Width = 142
       Height = 16
       Alignment = taRightJustify
@@ -1835,7 +1839,7 @@ object frmSetup: TfrmSetup
     end
     object lblHint: TLabel
       Left = 18
-      Top = 158
+      Top = 150
       Width = 639
       Height = 23
       AutoSize = False
@@ -1852,7 +1856,7 @@ object frmSetup: TfrmSetup
     end
     object lblAudioRecorder: TLabel
       Left = 20
-      Top = 16
+      Top = 8
       Width = 143
       Height = 18
       Alignment = taCenter
@@ -1868,7 +1872,7 @@ object frmSetup: TfrmSetup
     end
     object lblMicIn: TLabel
       Left = 40
-      Top = 434
+      Top = 426
       Width = 128
       Height = 16
       Alignment = taRightJustify
@@ -1885,7 +1889,7 @@ object frmSetup: TfrmSetup
     end
     object Label19: TLabel
       Left = 63
-      Top = 566
+      Top = 558
       Width = 128
       Height = 23
       Hint = 'The sub-directory where the music database is stored.'
@@ -1907,7 +1911,7 @@ object frmSetup: TfrmSetup
     end
     object Label20: TLabel
       Left = 63
-      Top = 596
+      Top = 588
       Width = 128
       Height = 23
       Hint = 'The sub-directory where artworks are stored.'
@@ -1929,7 +1933,7 @@ object frmSetup: TfrmSetup
     end
     object Label23: TLabel
       Left = 63
-      Top = 536
+      Top = 528
       Width = 128
       Height = 23
       Hint = 'The sub-directory where video recordings are stored.'
@@ -1951,7 +1955,7 @@ object frmSetup: TfrmSetup
     end
     object Bevel12: TBevel
       Left = 8
-      Top = 644
+      Top = 636
       Width = 669
       Height = 73
       ParentCustomHint = False
@@ -1960,7 +1964,7 @@ object frmSetup: TfrmSetup
     end
     object Label9: TLabel
       Left = 19
-      Top = 636
+      Top = 628
       Width = 76
       Height = 17
       Alignment = taCenter
@@ -1976,7 +1980,7 @@ object frmSetup: TfrmSetup
     end
     object cbChannels: TComboBox
       Left = 179
-      Top = 233
+      Top = 225
       Width = 80
       Height = 22
       Style = csOwnerDrawFixed
@@ -1991,7 +1995,7 @@ object frmSetup: TfrmSetup
     end
     object tbAudioBufferDuration: TMfTrackBar
       Left = 179
-      Top = 283
+      Top = 275
       Width = 312
       Height = 34
       Hint = 'The default value for the audiobuffer is ~60 milliseconds.'
@@ -2025,7 +2029,7 @@ object frmSetup: TfrmSetup
     end
     object edAudioRecordingsDirName: TEdit
       Left = 199
-      Top = 503
+      Top = 495
       Width = 426
       Height = 26
       Hint = 'The sub-directory where recordings are stored.'
@@ -2052,7 +2056,7 @@ object frmSetup: TfrmSetup
     end
     object cbLoopbackDecks: TComboBox
       Left = 421
-      Top = 234
+      Top = 226
       Width = 80
       Height = 22
       Style = csOwnerDrawFixed
@@ -2067,7 +2071,7 @@ object frmSetup: TfrmSetup
     end
     object cbMainOut: TComboBox
       Left = 180
-      Top = 38
+      Top = 30
       Width = 480
       Height = 22
       Style = csOwnerDrawFixed
@@ -2076,7 +2080,7 @@ object frmSetup: TfrmSetup
     end
     object cbCueOut: TComboBox
       Left = 180
-      Top = 121
+      Top = 113
       Width = 480
       Height = 22
       Style = csOwnerDrawFixed
@@ -2085,7 +2089,7 @@ object frmSetup: TfrmSetup
     end
     object chkPfl: TMPxpButton
       Left = 30
-      Top = 72
+      Top = 64
       Width = 245
       Height = 40
       Alignment = taCenter
@@ -2201,7 +2205,7 @@ object frmSetup: TfrmSetup
     end
     object cbMicIn: TComboBox
       Left = 180
-      Top = 431
+      Top = 423
       Width = 480
       Height = 22
       Style = csOwnerDrawFixed
@@ -2212,7 +2216,7 @@ object frmSetup: TfrmSetup
     end
     object chkMicDeckEnabled: TMPxpButton
       Left = 19
-      Top = 381
+      Top = 373
       Width = 245
       Height = 40
       Alignment = taCenter
@@ -2328,7 +2332,7 @@ object frmSetup: TfrmSetup
     end
     object edDataBaseDirName: TEdit
       Left = 199
-      Top = 563
+      Top = 555
       Width = 426
       Height = 26
       Hint = 'The sub-directory where recordings are stored.'
@@ -2356,7 +2360,7 @@ object frmSetup: TfrmSetup
     end
     object btnAudioRecordingsDirName: TMPxpButton
       Left = 629
-      Top = 503
+      Top = 495
       Width = 40
       Height = 26
       Margins.Left = 2
@@ -2392,7 +2396,7 @@ object frmSetup: TfrmSetup
     end
     object btnDataBaseDirName: TMPxpButton
       Left = 629
-      Top = 563
+      Top = 555
       Width = 40
       Height = 26
       Margins.Left = 2
@@ -2428,7 +2432,7 @@ object frmSetup: TfrmSetup
     end
     object edArtworkDirName: TEdit
       Left = 199
-      Top = 593
+      Top = 585
       Width = 426
       Height = 26
       Hint = 'The sub-directory where covers are stored.'
@@ -2456,7 +2460,7 @@ object frmSetup: TfrmSetup
     end
     object btnArtworkDirName: TMPxpButton
       Left = 629
-      Top = 593
+      Top = 585
       Width = 40
       Height = 26
       Margins.Left = 2
@@ -2492,7 +2496,7 @@ object frmSetup: TfrmSetup
     end
     object edVideoRecordingsDirName: TEdit
       Left = 199
-      Top = 533
+      Top = 525
       Width = 426
       Height = 26
       Hint = 'The sub-directory where recordings are stored.'
@@ -2520,7 +2524,7 @@ object frmSetup: TfrmSetup
     end
     object btnVideoRecordingsDirName: TMPxpButton
       Left = 629
-      Top = 533
+      Top = 525
       Width = 40
       Height = 26
       Margins.Left = 2
@@ -2556,7 +2560,7 @@ object frmSetup: TfrmSetup
     end
     object chkOverrideSleepMode: TMPxpButton
       Left = 19
-      Top = 662
+      Top = 654
       Width = 200
       Height = 40
       Hint = 'Prevents the OS is going to sleep mode while RDJPro is running.'
@@ -2675,7 +2679,7 @@ object frmSetup: TfrmSetup
   end
   object pnlButtons: TPanel
     Left = 0
-    Top = 759
+    Top = 751
     Width = 687
     Height = 57
     Align = alBottom
@@ -2687,6 +2691,7 @@ object frmSetup: TfrmSetup
     Padding.Bottom = 8
     ParentBackground = False
     TabOrder = 1
+    ExplicitTop = 759
     object btnOk: TMPxpButton
       Left = 445
       Top = 7

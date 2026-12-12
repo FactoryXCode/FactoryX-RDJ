@@ -1,13 +1,19 @@
 program MfRdjJ;
 
-uses WinApi.ActiveX.ObjBase,
-WinApi.ComBaseApi,
-System.Win.ComObj,
-System.Math,
-System.SysUtils,
+uses
+
+
+  WinApi.ActiveX.ObjBase,
+  WinApi.ComBaseApi,
+
+  System.Win.ComObj,
+  System.Math,
+  System.SysUtils,
+
   Vcl.Forms,
   Vcl.Themes,
   Vcl.Styles,
+
   frmMasterDeck in 'frmMasterDeck.pas' {MasterDeckFrm},
   frmPlaylistEditor in 'frmPlaylistEditor.pas' {frmPlaylistEditor},
   frmSetup in 'frmSetup.pas' {frmSetup},
@@ -42,16 +48,14 @@ System.SysUtils,
   RDJ.FilenameParser in 'RDJ.FilenameParser.pas',
   dlgMediaServer in 'dlgMediaServer.pas' {frmMediaServer},
   dlgHeosRemote in 'dlgHeosRemote.pas' {HeosRemoteFrm},
-  Heos,
-  HEOSTransport,
-  HEOSSockets,
-  HEOSDiscovery,
+  Heos.Playback,
+  AVR.Transport,
+  Heos.Sockets,
+  AVR.Discovery,
   RDJ.HeosOutput in 'RDJ.HeosOutput.pas',
   RDJ.HeosAudioServer in 'RDJ.HeosAudioServer.pas',
   RDJ.HeosAacEncoder in 'RDJ.HeosAacEncoder.pas',
   dlgAudioDevices in 'dlgAudioDevices.pas' {AudioDevicesDlg},
-  LWFileBrowserExDlg in 'LWFileBrowserExDlg.pas' {LWFileBrowserExDlg},
-  RDJ_NetWorkStationsScanner in 'RDJ_NetWorkStationsScanner.pas',
   RDJ.RdjPro.Compositor in 'RDJ.RdjPro.Compositor.pas',
   RDJ.RdjPro.AudioQueue in 'RDJ.RdjPro.AudioQueue.pas',
   RDJ.RdjPro.CaptureEngine in 'RDJ.RdjPro.CaptureEngine.pas',
@@ -66,12 +70,16 @@ System.SysUtils,
 
 {$R *.res}
 
-var SavedMask:TFPUExceptionMask;
+var
+  SavedMask:TFPUExceptionMask;
+
 begin
+
  try
- SavedMask:=GetExceptionMask;
- SetExceptionMask([exInvalidOp,exDenormalized,exZeroDivide,exOverflow,exUnderflow,exPrecision]);
- OleCheck(CoInitializeEx(nil,COINIT_APARTMENTTHREADED));
+ SavedMask:= GetExceptionMask;
+ SetExceptionMask([exInvalidOp, exDenormalized, exZeroDivide, exOverflow, exUnderflow, exPrecision]);
+ OleCheck(CoInitializeEx(nil,
+                         COINIT_APARTMENTTHREADED));
  try
   RDJLogFmt('Application',
             'Process starting. Executable=%s Log=%s',
@@ -82,14 +90,21 @@ begin
       Application.Initialize;
       Application.MainFormOnTaskbar := True;
       Application.Title := 'RDJ Pro';
+
       Application.CreateForm(frmMainMDI.TMainMDIFrm,
                              frmMainMDI.MainMDIFrm);
-      // Autocreate these forms for less UI load during rendering in loopback.
-      Application.CreateForm(TLWFileBrowserExDlg, DlgLWFileBrowserEx);
+
+      // Autocreate the media server to reduce UI load during loopback rendering.
       Application.CreateForm(TfrmMediaServer, fMediaServer);
+
       RDJLog('Application',
              'Initialization complete; entering message loop.');
-      if ParamStr(1)='--smoke' then Application.ProcessMessages else Application.Run;
+
+      if ParamStr(1)='--smoke' then
+        Application.ProcessMessages
+      else
+        Application.Run;
+
       RDJLog('Application',
              'Message loop returned.');
     except
@@ -102,13 +117,23 @@ begin
           raise;
         end;
     end;
+
   finally
     RDJLog('Application',
            'Process main routine ending.');
   end;
+
  finally
-  FreeAndNil(fMediaServer);FreeAndNil(DlgLWFileBrowserEx);FreeAndNil(MainMDIFrm);
-  CoUninitialize;ClearExceptions(False);SetExceptionMask(SavedMask);
+   FreeAndNil(fMediaServer);
+   FreeAndNil(MainMDIFrm);
+   CoUninitialize;ClearExceptions(False);
+   SetExceptionMask(SavedMask);
  end;
- except on E:Exception do begin Writeln('FAIL: '+E.ClassName+': '+E.Message);Halt(1);end;end;
+
+ except on E:Exception do
+   begin
+     Writeln('FAIL: '+E.ClassName+': '+E.Message);Halt(1);
+   end;
+ end;
+
 end.

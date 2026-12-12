@@ -328,11 +328,12 @@ object frmLoopbackDeck: TfrmLoopbackDeck
       Layout = tlCenter
     end
     object lblInputGainValue: TLabel
-      Left = 19
-      Top = 324
-      Width = 32
+      Left = 0
+      Top = 333
+      Width = 67
       Height = 15
       Alignment = taCenter
+      AutoSize = False
       Caption = '0.0 dB'
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clAqua
@@ -629,7 +630,7 @@ object frmLoopbackDeck: TfrmLoopbackDeck
       OnDblClick = tbEqGainDbDblClick
     end
     object tbInputGain: TMfTrackBar
-      Left = 14
+      Left = 15
       Top = 345
       Width = 39
       Height = 135
@@ -812,7 +813,6 @@ object frmLoopbackDeck: TfrmLoopbackDeck
     Color = 4865081
     ParentBackground = False
     TabOrder = 3
-    ExplicitTop = 616
     object Bevel1: TBevel
       Left = 0
       Top = 222

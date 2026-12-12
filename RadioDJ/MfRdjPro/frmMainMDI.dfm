@@ -135,10 +135,10 @@ object MainMDIFrm: TMainMDIFrm
       OnMouseDown = pnlCaptionMouseDown
     end
     object lblAppTitle: TLabel
-      Left = 0
+      Left = -2
       Top = 0
       Width = 105
-      Height = 35
+      Height = 17
       Margins.Left = 0
       Margins.Top = 0
       Margins.Right = 0
@@ -151,7 +151,7 @@ object MainMDIFrm: TMainMDIFrm
       Color = clBlack
       Font.Charset = DEFAULT_CHARSET
       Font.Color = 9891585
-      Font.Height = -12
+      Font.Height = -11
       Font.Name = 'Segoe UI'
       Font.Style = [fsBold, fsItalic]
       ParentBiDiMode = False
@@ -213,7 +213,6 @@ object MainMDIFrm: TMainMDIFrm
       Style = bsModern
       Transparent = True
       OnClick = btnExitClick
-      ExplicitLeft = 1811
     end
     object btnSetup: TMPxpButton
       Left = 105
@@ -1228,7 +1227,12 @@ object MainMDIFrm: TMainMDIFrm
   object tmrClock: TTimer
     Enabled = False
     OnTimer = tmrClockTimer
-    Left = 1130
-    Top = 78
+    Left = 988
+    Top = 10
+  end
+  object FileBrowser: TMfLWFileBrowser
+    FileFilter = fbxGraphics
+    Left = 1132
+    Top = 740
   end
 end

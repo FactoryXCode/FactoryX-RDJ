@@ -775,7 +775,9 @@ var
 begin
 
   Result := 0;
-  SampleDuration := 0;
+  {$IFDEF  WIN32}
+  SampleDuration :=0;
+  {$ENDIF}
 
   if (Length(ABoxData) < 16) then
     Exit;
