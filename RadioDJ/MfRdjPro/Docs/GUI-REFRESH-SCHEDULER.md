@@ -11,10 +11,9 @@ Its designer interval supplies the interval of the runtime `FUiRefreshTimer`.
 The runtime component starts after UI initialization, stops when closing begins and is freed before the form's other services.  
 There are no visual layout changes and the form can still open before the new component package has been installed.
   
-To use the new component directly in other forms, rebuild/install the updated
-`Samples/MfComponents/MfComponents.dpk`; it appears on **MfPack Timer Samples**.
-See [component usage](Docs/GUI-REFRESH-SCHEDULER.md).
-
+To use the new component directly in other forms, rebuild/install the updated `Samples/MfComponents/MfComponents.dpk`; it appears on **MfPack Timer Samples**.  
+See [component usage](https://github.com/FactoryXCode/FactoryX-RDJ/blob/main/RadioDJ/MfRdjPro/Docs/GUI-REFRESH-SCHEDULER.md).  
+  
 The component is not an audio timer.  
 Audio rendering, capture and encoding keep their existing worker threads.  
 This change does not establish a higher safe simultaneous deck capacity or address a long audio-processing callback stall.  
