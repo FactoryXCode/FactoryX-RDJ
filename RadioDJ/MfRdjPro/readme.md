@@ -43,7 +43,7 @@ what you hear: lowering RDJ Master Volume lowers the stream, and setting it to
 zero sends silence even if receiver volume is raised. The sliders do not follow
 each other.
 
-See the [HEOS integration notes](HEOS-INTEGRATION.md) and
+See the [HEOS integration notes](<Docs/HEOS-INTEGRATION.md>) and
 [technical handout](<Docs/RDJPro TechStuff.md>) for signal flow and volume details.
 
 ## Web server choice
@@ -55,7 +55,7 @@ It serves the web application, artwork, metadata, and live fMP4 stream without n
 proxy features.
 
 For setup paths, router settings, and switching instructions, see
-[RDJ Web Server Setup](../../FxServe/RDJ-Web-Server-Setup.md).
+[RDJ Web Server Setup](<Docs/RDJ-Web-Server-Setup.md>).
   
 The aim of this sample project is: Combine all kinds of MfPack (coreAudio WASAPI ) challenges in a single project.  
 Now, the example has become pretty large for a sample but usefull for audio/video knights..  
@@ -67,13 +67,11 @@ NOTES:
 * The code is not suitable for starters and knowledge of audio manipulation/algo's is also required.
 * Before opening the project, install the MfRdjJ controls (..\\MfPack\\Samples\\MfRdjPro\\Controls\\RDJControls.dpk)
 and MfPack MfComponents (..\\MfPack\\Samples\\MfComponents\\MfComponents.dpk)
-Add "..\\MfPack\\Samples\\MfComponents", "..\\MfPack\\Samples\\MfRdjPro\\Controls" and
-"..\\MfPack\\src" to the RDJ Pro project search path.
+Add "..\\MfPack\\Samples\\MfComponents", "..\\MfPack\\Samples\\MfRdjPro\\Controls" and "..\\MfPack\\src" to the RDJ Pro project search path.
 
 For the HEOS window, also install `HEOSRemote\Controls\HEOSControls.dpk` before opening its form in the designer.  
 The project includes the embedded HEOS unit and control search paths.  
-Keep FactoryX-HEOS-CLI available at the location specified
-by the `HeosCliRoot` project property (see the [setup guide](<Docs/RDJPro Step-by-Step Setup.md>)).
+Keep FactoryX-HEOS-CLI available at the location specified by the `HeosCliRoot` project property (see the [setup guide](<Docs/RDJPro Step-by-Step Setup.md>)).
   
   
 ## Background AAC audio  
@@ -81,7 +79,7 @@ by the `HeosCliRoot` project property (see the [setup guide](<Docs/RDJPro Step-b
 The public broadcast automatically supplies a separate AAC stream for audio-only listeners, with no extra controls.  
 Browser/PWA playback continues using MP4 fragments.  
 AAC follows broadcast start/stop and Master volume/balance, stays independent of private HEOS output and retries failures without stopping MP4.  
-See [background AAC setup and technical notes](AUDIO-RADIO.md).  
+See [background AAC setup and technical notes](<Docs/AUDIO-RADIO.md>).  
   
 ### Automatic receiver wake-up  
   
