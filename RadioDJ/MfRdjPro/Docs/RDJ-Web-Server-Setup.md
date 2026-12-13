@@ -19,7 +19,7 @@ Note that both applications need their own folder
 | RDJPro | `C:\FxServe\www\Stream` |
 | MfWebCamStreamer | `C:\FxServe\www\WebCam` |
   
-Note that any drive letter on your remote server can be used if made accessible.  
+Note that any drive letter or path on your remote server can be used if made accessible.  
   
 ### Use Caddy when  
   
