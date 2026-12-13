@@ -112,11 +112,8 @@ The applications include **32-bit and 64-bit releases**. Bundled Caddy and Iceca
 check the [Caddy](https://caddyserver.com/download) and [Icecast](https://www.icecast.org/download/) sites for compatible downloadsand install them separately.
   
   
-  
-Setup lets users choose components, application and data folders, recording
-locations, network access and optional service registration. Existing settings,
-customized website files and recordings are preserved.  
-  
+Setup lets users choose components, application and data folders, recording locations, network access and optional service registration.  
+Existing settings, customized website files and recordings are preserved.    
 See the user guide for installation instructions.  
   
 # Download the Windows Installer [here](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.0.6-Setup.exe)
