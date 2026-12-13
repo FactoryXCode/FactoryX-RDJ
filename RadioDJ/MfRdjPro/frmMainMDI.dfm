@@ -1224,11 +1224,11 @@ object MainMDIFrm: TMainMDIFrm
       end
     end
   end
-  object tmrClock: TTimer
+  object tmrUiRefresh: TMfGuiRefreshTimer
     Enabled = False
-    OnTimer = tmrClockTimer
-    Left = 988
-    Top = 10
+    OnTimer = RefreshUi
+    Left = 946
+    Top = 8
   end
   object FileBrowser: TMfLWFileBrowser
     FileFilter = fbxGraphics

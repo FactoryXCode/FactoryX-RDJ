@@ -174,6 +174,7 @@ type
   end;
 
   TMainMDIFrm = class(TForm)
+    tmrUiRefresh: TMfGuiRefreshTimer;
     FileBrowser: TMfLWFileBrowser;
     pnlCaption: TPanel;
     btnExit: TMPxpButton;
@@ -181,7 +182,6 @@ type
     btnPlaylist: TMPxpButton;
     btnMinimize: TMPxpButton;
     btnMaxNormal: TMPxpButton;
-    tmrClock: TTimer;
     lblLocalTime: TLabel;
     imgLogo: TImage;
     lblAppTitle: TLabel;
@@ -211,7 +211,7 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure FormResize(Sender: TObject);
-    procedure tmrClockTimer(Sender: TObject);
+    procedure RefreshUi(Sender: TObject);
     procedure btnExitClick(Sender: TObject);
     procedure btnMaxNormalClick(Sender: TObject);
     procedure btnSetupClick(Sender: TObject);
@@ -284,7 +284,6 @@ type
 
     // FX ----------------------------------------------------------------------
     FMasterLowMidHighEq: TMfLowMidHighEqEffect;
-    FUiRefreshTimer: TMfGuiRefreshTimer;
     FMasterFlangerEcho: TMfFlangerEchoEffect;
     FMasterCompLim: TMfCompressorLimiterEffect;
     FfrmMasterFxRack: TfrmMasterFxRack;
@@ -754,9 +753,8 @@ begin
 
   RDJLog('Shutdown',
          'Disabling main timer and restoring lid policy.');
-  tmrClock.Enabled:= False;
-  if Assigned(FUiRefreshTimer) then
-    FUiRefreshTimer.Enabled := False;
+  if Assigned(tmrUiRefresh) then
+    tmrUiRefresh.Enabled := False;
   RestoreLidClosePolicyOverride();
 
   lblLocalTime.Caption := 'Closing RDJ Pro, please wait...';
@@ -1116,13 +1114,6 @@ begin
 
   RDJLog('Lifecycle',
          'Main form created.');
-  // Keep the existing DFM timer as a designer interval/event reference.
-  // Runtime refreshes use the shared posted-message scheduler.
-  tmrClock.Enabled := False;
-  FUiRefreshTimer := TMfGuiRefreshTimer.Create(Self);
-  FUiRefreshTimer.Enabled := False;
-  FUiRefreshTimer.Interval := tmrClock.Interval;
-  FUiRefreshTimer.OnTimer := tmrClockTimer;
 
   FHeosOutput := TRdjHeosOutput.Create();
   FBackgroundAudio := TRdjBackgroundAudio.Create(ChangeFileExt(Application.ExeName, '.ini'));
@@ -1154,7 +1145,8 @@ var
 
 begin
 
-  FreeAndNil(FUiRefreshTimer);
+  if Assigned(tmrUiRefresh) then
+    tmrUiRefresh.Enabled := False;
 
   // The worker owns only an immutable path, not this form or its controls.
   // Cancel any pending synchronous server read before releasing it.
@@ -1441,7 +1433,7 @@ begin
                         True);
 
   FUiInitialized := True;
-  FUiRefreshTimer.Enabled := True;
+  tmrUiRefresh.Enabled := True;
 end;
 
 
@@ -3207,7 +3199,7 @@ begin
 end;
 
 
-procedure TMainMDIFrm.tmrClockTimer(Sender: TObject);
+procedure TMainMDIFrm.RefreshUi(Sender: TObject);
 begin
 
   if FAppClosing or not FUiInitialized then
@@ -3227,6 +3219,7 @@ begin
 
   try
     FMasterDeck := TMasterDeckFrm.Create(Self);
+
   except
     on E: EReadError do
     begin
@@ -3262,6 +3255,7 @@ begin
 
   if (Count < 1) then
     Count := 1;
+
   if (Count > MAX_CHANNELS) then
     Count := MAX_CHANNELS;
 

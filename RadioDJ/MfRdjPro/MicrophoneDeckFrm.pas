@@ -298,7 +298,6 @@ type
     procedure SetSignalLamp(const ALive: Boolean);
     procedure SetClipLamp(const AActive: Boolean);
 
-    function TrackToInputGainDb(): Single;
     function TrackToVolumeLinear(): Single;
     function TrackToBalance(): Single;
 
@@ -1472,13 +1471,6 @@ begin
     shpClip.Brush.Color := clRed
   else
     shpClip.Brush.Color := clDkGray;
-end;
-
-
-function TfrmMicrophoneDeck.TrackToInputGainDb(): Single;
-begin
-
-  Result := tbInputGain.Position / 10.0;
 end;
 
 
