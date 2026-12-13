@@ -49,7 +49,8 @@ FxRecordAdmin is a tool that is able to control FxRecord within the local networ
 An FxAlert App running on smartphones or pc's is provided to watch FxRecord and alert admins of the recording/server status.  
 
 **Live Sample**  
-For a live sample, listen and watch [FactoryXradio](https://factoryxradio.asuscomm.com) The camera is off and an artwork picture is shown, the audio is served by a playlist.  
+For a live sample, listen and watch [FactoryXradio](https://factoryxradio.asuscomm.com)  
+The camera is off and an artwork picture is shown, the audio is served by a playlist, FxServe is the proxy server being used.  
   
   
 The current decks configuration has been limited to:
