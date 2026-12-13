@@ -19,6 +19,11 @@ Note that both applications need their own folder
 | RDJPro | `C:\FxServe\www\Stream` |
 | MfWebCamStreamer | `C:\FxServe\www\WebCam` |
 | OtherApp | `C:\FxServe\www\OtherApp` |
+
+For example:  
+The webcam player is available at WebCam/webcam_stream.html, while the existing radio PWA continues serving RDJPro.  
+Both share FxServe’s HTTPS connection and certificate.  
+Don’t publish both into the same folder: Each publisher manages its own live.json, init.mp4 and fragment files.  
   
 Note that any drive letter or path on your remote server can be used if made accessible.  
   
