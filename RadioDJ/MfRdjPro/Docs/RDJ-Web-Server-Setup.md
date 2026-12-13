@@ -16,20 +16,22 @@ FxServe is the normal choice for a new RDJ and/or MfWebCamStreamer installation.
 Note that both applications need their own folder
 | Application | Folder on YourRemoteServerName |
 |---|---|
-| RDJPro | `\\YourRemoteServerName\FxServe\www\Stream` |
-| MfWebCamStreamer | `\\YourRemoteServerName\FxServe\www\WebCam` |
-
-### Use Caddy when
-
+| RDJPro | `C:\FxServe\www\Stream` |
+| MfWebCamStreamer | `C:\FxServe\www\WebCam` |
+  
+Note that any drive letter on your remote server can be used if made accessible.  
+  
+### Use Caddy when  
+  
 - Caddy is already installed and working.
 - The server hosts other websites or services.
 - You need more routing or proxy options.
 - You often change the web-server configuration.
-
-Caddy has more features, but it is larger than needed for a basic RDJ stream.
-
+  
+Caddy has more features, but it is larger than needed for a basic RDJ stream.  
+  
 ## RDJ with FxServe
-
+  
 1. Copy the FxServe package to your your remote server:
 
    ```text
@@ -74,11 +76,10 @@ Caddy has more features, but it is larger than needed for a basic RDJ stream.
    https://yourradio.yourhost.com/
    ```
 
-FxServe handles the complete HTTPS certificate lifecycle internally. There is
-no certificate script or separate binding utility to run. Public TCP port 80
-must remain forwarded to FxServe so its in-memory ACME HTTP-01 response can be
-validated during initial issue and later renewals.
-
+FxServe handles the complete HTTPS certificate lifecycle internally.  
+There is no certificate script or separate binding utility to run.  
+Public TCP port 80 must remain forwarded to FxServe so its in-memory ACME HTTP-01 response can be validated during initial issue and later renewals.  
+  
 ## RDJ Pro with Caddy
 
 1. Copy the Caddy files and radio website to:
@@ -129,25 +130,25 @@ Streaming folder:    \\YourRemoteServeName\Caddy_RDJ\stream
 ## Router setup
 
 The router settings are the same for Caddy and FxServe:
-
+  
 | Service | Protocol | External port | Internal port | Destination |
 | --- | --- | ---: | ---: | --- |
 | FactoryX Radio HTTP | TCP | 80 | 80 | Server IP address |
 | FactoryX Radio HTTPS | TCP | 443 | 443 | Server IP address |
-
+  
 Leave **Source IP** empty.
-
-Do not forward public port 8080. FxServe uses port 8080 only for the local
-network.
-
+  
+Do not forward public port 8080. FxServe uses port 8080 only for the local network.
+  
 ## Changing between FxServe and Caddy
-
+  
 Each server has its own administration tool because their settings differ.
-Stop Caddy with CaddyAdmin before starting FxServe with FxServe Admin. To return
-to Caddy, stop FxServe first and then start Caddy with CaddyAdmin. Only one can
-own ports 80 and 443 at a time.
-
+Stop Caddy with CaddyAdmin before starting FxServe with FxServe Admin.  
+To return to Caddy, stop FxServe first (with FxServeAdmin) and then start Caddy with CaddyAdmin.  
+Only one can own ports 80 and 443 at a time.  
+  
 ## More information
+  
+See the [FxServe White Paper](FxServe-White-Paper.md) for the architecture, security model, HTTPS reiteration flow, limits and MfPack scope.  
 
-See the [FxServe White Paper](FxServe-White-Paper.md) for the architecture,
-security model, HTTPS reiteration flow, limits, and MfPack scope.
+
