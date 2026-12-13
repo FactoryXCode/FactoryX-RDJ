@@ -7,17 +7,18 @@ Only one of them can run at a time because both use ports 80 and 443.
 
 ### Use FxServe when
 
-- The server is mainly used for RDJ, RDJ Pro and/or MfWebCamStreamer.
+- The server is mainly used for RDJ, RDJ Pro, MfWebCamStreamer and/or any other streaming app.
 - You want a small web server with a simple setup.
 - You only need a radio website and live stream.
 - You want to use less memory and disk space.
 
-FxServe is the normal choice for a new RDJ and/or MfWebCamStreamer installation.  
+FxServe is the normal choice for a new RDJ, MfWebCamStreamer and/or any other streaming app.  
 Note that both applications need their own folder
 | Application | Folder on YourRemoteServerName |
 |---|---|
 | RDJPro | `C:\FxServe\www\Stream` |
 | MfWebCamStreamer | `C:\FxServe\www\WebCam` |
+| OtherApp | `C:\FxServe\www\OtherApp` |
   
 Note that any drive letter or path on your remote server can be used if made accessible.  
   
