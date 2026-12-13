@@ -7,12 +7,17 @@ Only one of them can run at a time because both use ports 80 and 443.
 
 ### Use FxServe when
 
-- The server is mainly used for RDJ, RDJ Pro or MfWebCamStreamer.
+- The server is mainly used for RDJ, RDJ Pro and/or MfWebCamStreamer.
 - You want a small web server with a simple setup.
 - You only need a radio website and live stream.
 - You want to use less memory and disk space.
 
-FxServe is the normal choice for a new RDJ or MfWebCamStreamer installation.
+FxServe is the normal choice for a new RDJ and/or MfWebCamStreamer installation.  
+Note that both applications need their own folder
+| Application | Folder on YourRemoteServerName |
+|---|---|
+| RDJPro | `\\YourRemoteServerName\FxServe\www\Stream` |
+| MfWebCamStreamer | `\\YourRemoteServerName\FxServe\www\WebCam` |
 
 ### Use Caddy when
 
@@ -25,10 +30,10 @@ Caddy has more features, but it is larger than needed for a basic RDJ stream.
 
 ## RDJ with FxServe
 
-1. Copy the FxServe package to:
+1. Copy the FxServe package to your your remote server:
 
    ```text
-   C:\FxServe
+   For instance: C:\FxServe
    ```
 
 2. Run this file as Administrator:
@@ -40,9 +45,9 @@ Caddy has more features, but it is larger than needed for a basic RDJ stream.
 3. Open **FxServeAdmin** and enter:
 
    ```text
-   Server:              YourRemoteServeName
+   Server:              YourRemoteServerName
    Service:             FxServe
-   FxServe share:       \\YourRemoteServeName\FxServe
+   FxServe share:       \\YourRemoteServerName\FxServe
    Server local path:   C:\FxServe
    Public hostname:     yourradio.yourhost.com
    ```
@@ -52,7 +57,7 @@ Caddy has more features, but it is larger than needed for a basic RDJ stream.
 5. In RDJ or RDJ Pro Setup, set the streaming output folder to:
 
    ```text
-   \\YourRemoteServeName\FxServe\www\Stream
+   \\YourRemoteServerName\FxServe\www\Stream
    ```
 
 6. Start broadcasting in RDJ.
@@ -60,7 +65,7 @@ Caddy has more features, but it is larger than needed for a basic RDJ stream.
 7. Test the LAN address:
 
    ```text
-   http://YourRemoteServeName:8080/
+   http://YourRemoteServerName:8080/
    ```
 
 8. Test the public address:
@@ -85,9 +90,9 @@ validated during initial issue and later renewals.
 2. Open **CaddyAdmin** and enter:
 
    ```text
-   Server:              YourRemoteServeName
+   Server:              YourRemoteServerName
    Service:             RDJProCaddy
-   Caddy share:         \\YourRemoteServeName\Caddy
+   Caddy share:         \\YourRemoteServerName\Caddy
    Server local path:   C:\Caddy
    Application INI:     path to the RDJ Pro MfRdjJ.ini file
    ```
@@ -99,7 +104,7 @@ validated during initial issue and later renewals.
 5. In RDJ Pro Setup, set the streaming output folder to:
 
    ```text
-   \\YourRemoteServeName\Caddy\stream
+   \\YourRemoteServerName\Caddy\stream
    ```
 
 6. Start broadcasting in RDJ Pro.
@@ -116,7 +121,7 @@ For standard RDJ, use these Caddy settings instead:
 
 ```text
 Service:             RDJCaddy
-Caddy share:         \\YourRemoteServeName\Caddy_RDJ
+Caddy share:         \\YourRemoteServerName\Caddy_RDJ
 Server local path:   C:\Caddy_RDJ
 Streaming folder:    \\YourRemoteServeName\Caddy_RDJ\stream
 ```
