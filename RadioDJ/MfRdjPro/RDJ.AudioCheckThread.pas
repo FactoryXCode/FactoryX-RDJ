@@ -68,30 +68,44 @@ interface
 
 uses
 {$IFDEF FPC}
-  SysUtils, Classes, SyncObjs,
+  SysUtils,
+  Classes,
+  SyncObjs,
 {$ELSE}
-  System.SysUtils, System.Classes, System.SyncObjs,
+  System.SysUtils,
+  System.Classes,
+  System.SyncObjs,
 {$ENDIF}
-  RDJ.PlaylistTypes, RDJ.AudioValidation;
+  RDJ.PlaylistTypes,
+  RDJ.AudioValidation;
 
 type
+
   // The form owns only this reference-counted state, never the running thread.
   // No worker callback, queued method or database connection refers to the form.
   IRdjAudioCheckJob = interface
     ['{DC01448C-8E1C-4391-9B9C-FA065E30C274}']
-    procedure Cancel;
-    function IsCancelled: Boolean;
+    procedure Cancel();
+    function IsCancelled(): Boolean;
     procedure PublishProgress(const ACompleted: Integer);
-    procedure Finish(const AChecks: TRdjPlaylistAudioChecks; const AError: string);
-    procedure Poll(out ACompleted, ATotal: Integer; out ADone: Boolean;
-      out AChecks: TRdjPlaylistAudioChecks; out AError: string);
+
+    procedure Finish(const AChecks: TRdjPlaylistAudioChecks;
+                     const AError: string);
+
+    procedure Poll(out ACompleted: Integer;
+                   out ATotal: Integer;
+                   out ADone: Boolean;
+                   out AChecks: TRdjPlaylistAudioChecks;
+                   out AError: string);
   end;
 
-function StartRdjPlaylistAudioCheck(APlaylist: TRDJPlaylist): IRdjAudioCheckJob;
+  function StartRdjPlaylistAudioCheck(APlaylist: TRDJPlaylist): IRdjAudioCheckJob;
+
 
 implementation
 
 type
+
   TRdjAudioCheckJob = class(TInterfacedObject, IRdjAudioCheckJob)
   private
     FLock: TCriticalSection;
@@ -101,44 +115,64 @@ type
     FDone: Boolean;
     FChecks: TRdjPlaylistAudioChecks;
     FError: string;
+
   public
     constructor Create(const ATotal: Integer);
-    destructor Destroy; override;
-    procedure Cancel;
-    function IsCancelled: Boolean;
+    destructor Destroy(); override;
+
+    procedure Cancel();
+    function IsCancelled(): Boolean;
     procedure PublishProgress(const ACompleted: Integer);
-    procedure Finish(const AChecks: TRdjPlaylistAudioChecks; const AError: string);
-    procedure Poll(out ACompleted, ATotal: Integer; out ADone: Boolean;
-      out AChecks: TRdjPlaylistAudioChecks; out AError: string);
+
+    procedure Finish(const AChecks: TRdjPlaylistAudioChecks;
+                     const AError: string);
+
+    procedure Poll(out ACompleted: Integer;
+                   out ATotal: Integer;
+                   out ADone: Boolean;
+                   out AChecks: TRdjPlaylistAudioChecks;
+                   out AError: string);
   end;
+
 
   TRdjAudioCheckThread = class(TThread)
   private
     FJob: IRdjAudioCheckJob;
     FChecks: TRdjPlaylistAudioChecks;
+
   protected
     procedure Execute; override;
+
   public
     constructor Create(const AJob: IRdjAudioCheckJob;
-      const AChecks: TRdjPlaylistAudioChecks);
+                       const AChecks: TRdjPlaylistAudioChecks);
   end;
+
 
 constructor TRdjAudioCheckJob.Create(const ATotal: Integer);
 begin
+
   inherited Create;
+
   FLock := TCriticalSection.Create;
   FTotal := ATotal;
 end;
 
+
 destructor TRdjAudioCheckJob.Destroy;
 begin
+
   FLock.Free;
+
   inherited Destroy;
 end;
 
-procedure TRdjAudioCheckJob.Cancel;
+
+procedure TRdjAudioCheckJob.Cancel();
 begin
+
   FLock.Acquire;
+
   try
     FCancelled := True;
   finally
@@ -146,9 +180,12 @@ begin
   end;
 end;
 
-function TRdjAudioCheckJob.IsCancelled: Boolean;
+
+function TRdjAudioCheckJob.IsCancelled(): Boolean;
 begin
+
   FLock.Acquire;
+
   try
     Result := FCancelled;
   finally
@@ -156,9 +193,12 @@ begin
   end;
 end;
 
+
 procedure TRdjAudioCheckJob.PublishProgress(const ACompleted: Integer);
 begin
+
   FLock.Acquire;
+
   try
     FCompleted := ACompleted;
   finally
@@ -166,77 +206,103 @@ begin
   end;
 end;
 
+
 procedure TRdjAudioCheckJob.Finish(const AChecks: TRdjPlaylistAudioChecks;
-  const AError: string);
+                                   const AError: string);
 begin
+
   FLock.Acquire;
+
   try
     if not FCancelled then
-    begin
-      FChecks := AChecks;
-      FError := AError;
-    end;
+      begin
+        FChecks := AChecks;
+        FError := AError;
+      end;
+
     FDone := True;
+
   finally
     FLock.Release;
   end;
 end;
 
-procedure TRdjAudioCheckJob.Poll(out ACompleted, ATotal: Integer;
-  out ADone: Boolean; out AChecks: TRdjPlaylistAudioChecks; out AError: string);
+
+procedure TRdjAudioCheckJob.Poll(out ACompleted: Integer;
+                                 out ATotal: Integer;
+                                 out ADone: Boolean;
+                                 out AChecks: TRdjPlaylistAudioChecks;
+                                 out AError: string);
 begin
+
   FLock.Acquire;
+
   try
     ACompleted := FCompleted;
     ATotal := FTotal;
     ADone := FDone;
     AChecks := FChecks;
     AError := FError;
+
   finally
     FLock.Release;
   end;
 end;
 
+
 constructor TRdjAudioCheckThread.Create(const AJob: IRdjAudioCheckJob;
-  const AChecks: TRdjPlaylistAudioChecks);
+                                        const AChecks: TRdjPlaylistAudioChecks);
 begin
+
   inherited Create(True);
+
   FreeOnTerminate := True;
   FJob := AJob;
   FChecks := AChecks;
 end;
 
-procedure TRdjAudioCheckThread.Execute;
+
+procedure TRdjAudioCheckThread.Execute();
 var
   Validator: TRdjAudioValidator;
   Check: TRdjAudioCheck;
   I: Integer;
   ErrorText: string;
+
 begin
+
   ErrorText := '';
+
   try
     if FJob.IsCancelled then
-    begin
-      FJob.Finish(nil, '');
-      Exit;
-    end;
+      begin
+        FJob.Finish(nil,
+                    '');
+        Exit;
+      end;
+
     // COM and Media Foundation belong to this worker's apartment.
     Validator := TRdjAudioValidator.Create;
+
     try
       for I := 0 to Length(FChecks) - 1 do
-      begin
-        if FJob.IsCancelled then
-          Break;
-        Check := Validator.Check(FChecks[I].FullPath);
-        if FJob.IsCancelled then
-          Break;
-        FChecks[I].Status := Check.Status;
-        FChecks[I].ErrorCode := Check.ErrorCode;
-        FJob.PublishProgress(I + 1);
-      end;
+        begin
+          if FJob.IsCancelled then
+            Break;
+
+          Check := Validator.Check(FChecks[I].FullPath);
+          if FJob.IsCancelled then
+            Break;
+
+          FChecks[I].Status := Check.Status;
+          FChecks[I].ErrorCode := Check.ErrorCode;
+          FJob.PublishProgress(I + 1);
+        end;
+
     finally
       Validator.Free;
     end;
+
   except
     on E: Exception do
       ErrorText := E.Message;
@@ -244,20 +310,27 @@ begin
   FJob.Finish(FChecks, ErrorText);
 end;
 
+
 function StartRdjPlaylistAudioCheck(APlaylist: TRDJPlaylist): IRdjAudioCheckJob;
 var
   Checks: TRdjPlaylistAudioChecks;
   Worker: TRdjAudioCheckThread;
   I: Integer;
+
 begin
-  SetLength(Checks, APlaylist.Count);
+
+  SetLength(Checks,
+            APlaylist.Count);
+
   for I := 0 to APlaylist.Count - 1 do
-  begin
-    Checks[I].TrackID := APlaylist[I].TrackID;
-    Checks[I].FullPath := APlaylist[I].Track.FullPath;
-  end;
+    begin
+      Checks[I].TrackID := APlaylist[I].TrackID;
+      Checks[I].FullPath := APlaylist[I].Track.FullPath;
+    end;
+
   Result := TRdjAudioCheckJob.Create(Length(Checks));
-  Worker := TRdjAudioCheckThread.Create(Result, Checks);
+  Worker := TRdjAudioCheckThread.Create(Result,
+                                        Checks);
   Worker.Start;
 end;
 

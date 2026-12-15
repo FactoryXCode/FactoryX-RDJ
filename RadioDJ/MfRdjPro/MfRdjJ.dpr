@@ -1,26 +1,17 @@
 program MfRdjJ;
 
 uses
-
-
   WinApi.ActiveX.ObjBase,
   WinApi.ComBaseApi,
-
   System.Win.ComObj,
   System.Math,
   System.SysUtils,
-
   Vcl.Forms,
   Vcl.Themes,
   Vcl.Styles,
-
   frmMasterDeck in 'frmMasterDeck.pas' {MasterDeckFrm},
-  frmPlaylistEditor in 'frmPlaylistEditor.pas' {frmPlaylistEditor},
   frmSetup in 'frmSetup.pas' {frmSetup},
   RDJ.LibraryScanner in 'RDJ.LibraryScanner.pas',
-  RDJ.PlaylistDb in 'RDJ.PlaylistDb.pas',
-  RDJ.PlaylistManager in 'RDJ.PlaylistManager.pas',
-  RDJ.PlaylistTypes in 'RDJ.PlaylistTypes.pas',
   RDJ.Setup in 'RDJ.Setup.pas',
   RDJ.TagReader in 'RDJ.TagReader.pas',
   RDJ.TrackLibrary in 'RDJ.TrackLibrary.pas',
@@ -66,7 +57,14 @@ uses
   RDJ.EqPlot in 'RDJ.EqPlot.pas',
   RDJ.Log in 'RDJ.Log.pas',
   RDJ.BackgroundAudio in 'RDJ.BackgroundAudio.pas',
-  RDJ.RadioAudioServer in 'RDJ.RadioAudioServer.pas';
+  RDJ.RadioAudioServer in 'RDJ.RadioAudioServer.pas',
+  RDJ.PlaylistTypes in 'RDJ.PlaylistTypes.pas',
+  RDJ.AudioCheckThread in 'RDJ.AudioCheckThread.pas',
+  frmPlaylistEditor in 'frmPlaylistEditor.pas' {frmPlaylistEditor},
+  RDJ.AudioValidation in 'RDJ.AudioValidation.pas',
+  RDJ.PlaylistManager in 'RDJ.PlaylistManager.pas',
+  RDJ.PlaylistDb in 'RDJ.PlaylistDb.pas',
+  RDJ.M3u8 in 'RDJ.M3u8.pas';
 
 {$R *.res}
 

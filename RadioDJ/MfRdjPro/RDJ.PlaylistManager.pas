@@ -102,8 +102,9 @@ type
     function LoadPlaylist(const APlaylistID: Integer): TRDJPlaylist;
     function SavePlaylist(APlaylist: TRDJPlaylist): Boolean;
     procedure CheckPlaylistAudio(APlaylist: TRDJPlaylist);
+
     procedure ApplyPlaylistAudioChecks(APlaylist: TRDJPlaylist;
-      const AChecks: TRdjPlaylistAudioChecks);
+                                       const AChecks: TRdjPlaylistAudioChecks);
     function ImportM3u8(const AFileName: string;
                          ATarget: TRDJPlaylist = nil): TRDJPlaylist;
 

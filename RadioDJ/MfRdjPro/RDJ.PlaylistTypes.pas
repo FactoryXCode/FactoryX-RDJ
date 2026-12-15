@@ -201,6 +201,7 @@ implementation
 
 function RDJAudioStatusText(const AStatus: TRdjAudioStatus): string;
 begin
+
   case AStatus of
     rasReady: Result := 'Ready';
     rasMissing: Result := 'Missing file';

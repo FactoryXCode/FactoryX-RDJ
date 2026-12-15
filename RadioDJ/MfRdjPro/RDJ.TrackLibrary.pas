@@ -91,8 +91,10 @@ type
     constructor Create(ADb: TRDJPlaylistDb);
 
     function AddOrUpdateTrack(const ATrack: TRDJTrack): Integer;
+
     function FindTrackByID(const ATrackID: Integer;
                            out ATrack: TRDJTrack): Boolean;
+
     function FindTrackByPath(const AFullPath: string;
                              out ATrack: TRDJTrack): Boolean;
 
@@ -259,10 +261,9 @@ begin
   Q := TFDQuery.Create(nil);
   try
     Q.Connection := FDb.Connection;
-    Q.SQL.Text :=
-      'SELECT * ' +
-      'FROM Tracks ' +
-      'WHERE FullPath = :FullPath';
+    Q.SQL.Text := 'SELECT * ' +
+                  'FROM Tracks ' +
+                  'WHERE FullPath = :FullPath';
 
     Q.ParamByName('FullPath').AsWideString := AFullPath;
     Q.Open;
@@ -292,10 +293,9 @@ begin
   try
 
     Q.Connection := FDb.Connection;
-    Q.SQL.Text :=
-      'SELECT * ' +
-      'FROM Tracks ' +
-      'ORDER BY Artist, Album, TrackNumber, Title';
+    Q.SQL.Text := 'SELECT * ' +
+                  'FROM Tracks ' +
+                  'ORDER BY Artist, Album, TrackNumber, Title';
 
     Q.Open;
 
@@ -330,22 +330,21 @@ begin
 
      Q.Connection := FDb.Connection;
 
-      Q.SQL.Text :=
-        'SELECT ' +
-        '  TrackID, FullPath, Title, Artist, Album, AlbumArtist, Year, Genre, DurationMs, QualityLabel, Codec, BitrateKbps, SampleRate, Channels, BitsPerSample ' +
-        'FROM Tracks ' +
-        'WHERE ' +
-        '  Title LIKE :S OR ' +
-        '  Artist LIKE :S OR ' +
-        '  Album LIKE :S OR ' +
-        '  AlbumArtist LIKE :S OR ' +
-        '  Genre LIKE :S OR ' +
-        '  FileName LIKE :S OR ' +
-        '  FullPath LIKE :S OR ' +
-        '  QualityLabel LIKE :S OR ' +
-        '  Codec LIKE :S OR ' +
-        '  CAST(Year AS TEXT) LIKE :S ' +
-        'ORDER BY Artist, Album, TrackNumber, Title';
+      Q.SQL.Text := 'SELECT ' +
+                    '  TrackID, FullPath, Title, Artist, Album, AlbumArtist, Year, Genre, DurationMs, QualityLabel, Codec, BitrateKbps, SampleRate, Channels, BitsPerSample ' +
+                    'FROM Tracks ' +
+                    'WHERE ' +
+                    '  Title LIKE :S OR ' +
+                    '  Artist LIKE :S OR ' +
+                    '  Album LIKE :S OR ' +
+                    '  AlbumArtist LIKE :S OR ' +
+                    '  Genre LIKE :S OR ' +
+                    '  FileName LIKE :S OR ' +
+                    '  FullPath LIKE :S OR ' +
+                    '  QualityLabel LIKE :S OR ' +
+                    '  Codec LIKE :S OR ' +
+                    '  CAST(Year AS TEXT) LIKE :S ' +
+                    'ORDER BY Artist, Album, TrackNumber, Title';
 
       S := '%' + Trim(ASearchText) + '%';
       Q.ParamByName('S').AsWideString := S;
@@ -385,39 +384,37 @@ begin
       Q.Connection := FDb.Connection;
 
       if (Trim(ASearchText) = '') then
-        Q.SQL.Text :=
-          'SELECT ' +
-          '  TrackID, FullPath, FileName, FileExt, ' +
-          '  Title, Artist, Album, AlbumArtist, Genre, ' +
-          '  Year, TrackNumber, DiscNumber, ' +
-          '  DurationMs, BitRate, BitrateKbps, SampleRate, Channels, BitsPerSample, Codec, QualityLabel, ' +
-          '  BPM, MusicalKey, GainDb, ' +
-          '  FileSize, FileModifiedUtc, DateAddedUtc, LastScanUtc, ' +
-          '  Rating, ColorTag, CueInMs, CueOutMs, IsMissing ' +
-          'FROM Tracks ' +
-          'ORDER BY Artist, Album, TrackNumber, Title'
+        Q.SQL.Text := 'SELECT ' +
+                      '  TrackID, FullPath, FileName, FileExt, ' +
+                      '  Title, Artist, Album, AlbumArtist, Genre, ' +
+                      '  Year, TrackNumber, DiscNumber, ' +
+                      '  DurationMs, BitRate, BitrateKbps, SampleRate, Channels, BitsPerSample, Codec, QualityLabel, ' +
+                      '  BPM, MusicalKey, GainDb, ' +
+                      '  FileSize, FileModifiedUtc, DateAddedUtc, LastScanUtc, ' +
+                      '  Rating, ColorTag, CueInMs, CueOutMs, IsMissing ' +
+                      'FROM Tracks ' +
+                      'ORDER BY Artist, Album, TrackNumber, Title'
       else
-        Q.SQL.Text :=
-          'SELECT ' +
-          '  TrackID, FullPath, FileName, FileExt, ' +
-          '  Title, Artist, Album, AlbumArtist, Genre, ' +
-          '  Year, TrackNumber, DiscNumber, ' +
-          '  DurationMs, BitRate, BitrateKbps, SampleRate, Channels, BitsPerSample, Codec, QualityLabel, ' +
-          '  BPM, MusicalKey, GainDb, ' +
-          '  FileSize, FileModifiedUtc, DateAddedUtc, LastScanUtc, ' +
-          '  Rating, ColorTag, CueInMs, CueOutMs, IsMissing ' +
-          'FROM Tracks ' +
-          'WHERE ' +
-          '  Title LIKE :S OR ' +
-          '  Artist LIKE :S OR ' +
-          '  Album LIKE :S OR ' +
-          '  AlbumArtist LIKE :S OR ' +
-          '  Genre LIKE :S OR ' +
-          '  FileName LIKE :S OR ' +
-          '  FullPath LIKE :S OR ' +
-          '  QualityLabel LIKE :S OR ' +
-          '  Codec LIKE :S ' +
-          'ORDER BY Artist, Album, TrackNumber, Title';
+        Q.SQL.Text := 'SELECT ' +
+                      '  TrackID, FullPath, FileName, FileExt, ' +
+                      '  Title, Artist, Album, AlbumArtist, Genre, ' +
+                      '  Year, TrackNumber, DiscNumber, ' +
+                      '  DurationMs, BitRate, BitrateKbps, SampleRate, Channels, BitsPerSample, Codec, QualityLabel, ' +
+                      '  BPM, MusicalKey, GainDb, ' +
+                      '  FileSize, FileModifiedUtc, DateAddedUtc, LastScanUtc, ' +
+                      '  Rating, ColorTag, CueInMs, CueOutMs, IsMissing ' +
+                      'FROM Tracks ' +
+                      'WHERE ' +
+                      '  Title LIKE :S OR ' +
+                      '  Artist LIKE :S OR ' +
+                      '  Album LIKE :S OR ' +
+                      '  AlbumArtist LIKE :S OR ' +
+                      '  Genre LIKE :S OR ' +
+                      '  FileName LIKE :S OR ' +
+                      '  FullPath LIKE :S OR ' +
+                      '  QualityLabel LIKE :S OR ' +
+                      '  Codec LIKE :S ' +
+                      'ORDER BY Artist, Album, TrackNumber, Title';
 
       if (Trim(ASearchText) <> '') then
         begin
