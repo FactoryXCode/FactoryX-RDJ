@@ -62,9 +62,9 @@ object MainMDIFrm: TMainMDIFrm
     TabOrder = 0
     OnMouseDown = pnlCaptionMouseDown
     object lblLocalTime: TLabel
-      Left = 638
+      Left = 655
       Top = 0
-      Width = 974
+      Width = 957
       Height = 41
       Hint = 'Local time.'
       Align = alClient
@@ -217,7 +217,7 @@ object MainMDIFrm: TMainMDIFrm
     object btnSetup: TMPxpButton
       Left = 105
       Top = 0
-      Width = 111
+      Width = 110
       Height = 41
       Hint = 'Show the setup dialog.'
       Margins.Left = 2
@@ -257,9 +257,9 @@ object MainMDIFrm: TMainMDIFrm
       OnClick = btnSetupClick
     end
     object btnPlaylist: TMPxpButton
-      Left = 527
+      Left = 435
       Top = 0
-      Width = 111
+      Width = 110
       Height = 41
       Hint = 'Show the Playlist Editor.'
       Margins.Left = 2
@@ -403,9 +403,9 @@ object MainMDIFrm: TMainMDIFrm
       OnClick = btnMaxNormalClick
     end
     object btnEffects: TMPxpButton
-      Left = 327
+      Left = 545
       Top = 0
-      Width = 112
+      Width = 110
       Height = 41
       Hint = 'Show/Hide the effects rack.'
       Margins.Left = 2
@@ -578,9 +578,9 @@ object MainMDIFrm: TMainMDIFrm
       OnClick = btnFooterPnlClick
     end
     object chkMediaServer: TMPxpButton
-      Left = 216
+      Left = 215
       Top = 0
-      Width = 111
+      Width = 110
       Height = 41
       Hint = 'Show/Hide the Media Server window.'
       Margins.Left = 2
@@ -700,9 +700,9 @@ object MainMDIFrm: TMainMDIFrm
       OnClick = chkMediaServerClick
     end
     object chkHeosRemote: TMPxpButton
-      Left = 439
+      Left = 325
       Top = 0
-      Width = 88
+      Width = 110
       Height = 41
       Hint = 'Show/Hide the HEOS Remote window.'
       Margins.Left = 2

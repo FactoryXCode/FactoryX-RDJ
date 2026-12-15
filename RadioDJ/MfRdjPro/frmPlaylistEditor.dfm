@@ -10,7 +10,7 @@ object frmPlaylistEditor: TfrmPlaylistEditor
   Caption = 'Playlist Composer'
   ClientHeight = 721
   ClientWidth = 1264
-  Color = 5850948
+  Color = clWindow
   Constraints.MinHeight = 760
   Constraints.MinWidth = 1280
   DefaultMonitor = dmDesktop
@@ -31,9 +31,9 @@ object frmPlaylistEditor: TfrmPlaylistEditor
   TextHeight = 16
   object pnlClient: TPanel
     Left = 0
-    Top = 143
+    Top = 163
     Width = 1264
-    Height = 549
+    Height = 529
     Align = alClient
     BevelOuter = bvNone
     TabOrder = 2
@@ -41,7 +41,7 @@ object frmPlaylistEditor: TfrmPlaylistEditor
       Left = 520
       Top = 0
       Width = 5
-      Height = 549
+      Height = 529
       Color = clGray
       MinSize = 5
       ParentColor = False
@@ -51,14 +51,14 @@ object frmPlaylistEditor: TfrmPlaylistEditor
       Left = 0
       Top = 0
       Width = 520
-      Height = 549
+      Height = 529
       Align = alLeft
       TabOrder = 0
       object grdLibrary: TStringGrid
         Left = 1
         Top = 1
         Width = 518
-        Height = 547
+        Height = 527
         Margins.Left = 0
         Margins.Top = 0
         Margins.Right = 0
@@ -86,20 +86,22 @@ object frmPlaylistEditor: TfrmPlaylistEditor
         OnMouseDown = grdLibraryMouseDown
         OnSelectCell = grdLibrarySelectCell
         OnSetEditText = grdLibrarySetEditText
+        ExplicitLeft = -1
+        ExplicitTop = 3
       end
     end
     object pnlActions: TPanel
       Left = 525
       Top = 0
       Width = 119
-      Height = 549
+      Height = 529
       Align = alLeft
       Color = 5850948
       ParentBackground = False
       TabOrder = 1
       object btnAddToPlaylist: TMPxpButton
-        Left = 12
-        Top = 105
+        Left = 10
+        Top = 101
         Width = 100
         Height = 40
         Alignment = taCenter
@@ -148,7 +150,7 @@ object frmPlaylistEditor: TfrmPlaylistEditor
       end
       object btnRemoveFromPlaylist: TMPxpButton
         Left = 10
-        Top = 151
+        Top = 147
         Width = 100
         Height = 40
         Alignment = taCenter
@@ -196,7 +198,7 @@ object frmPlaylistEditor: TfrmPlaylistEditor
       end
       object btnMoveUp: TMPxpButton
         Left = 10
-        Top = 204
+        Top = 200
         Width = 100
         Height = 40
         Alignment = taCenter
@@ -244,8 +246,8 @@ object frmPlaylistEditor: TfrmPlaylistEditor
         OnClick = btnMoveUpClick
       end
       object btnMoveDown: TMPxpButton
-        Left = 9
-        Top = 250
+        Left = 10
+        Top = 246
         Width = 100
         Height = 40
         Alignment = taCenter
@@ -329,8 +331,8 @@ object frmPlaylistEditor: TfrmPlaylistEditor
         OnClick = btnTagEditorClick
       end
       object btnScanFolder: TMPxpButton
-        Left = 8
-        Top = 358
+        Left = 10
+        Top = 342
         Width = 100
         Height = 40
         Hint = 
@@ -370,8 +372,8 @@ object frmPlaylistEditor: TfrmPlaylistEditor
         OnClick = btnScanFolderClick
       end
       object btnCancelScan: TMPxpButton
-        Left = 8
-        Top = 404
+        Left = 10
+        Top = 388
         Width = 100
         Height = 40
         Margins.Left = 2
@@ -406,8 +408,8 @@ object frmPlaylistEditor: TfrmPlaylistEditor
         OnClick = btnCancelScanClick
       end
       object btnClearLibrary: TMPxpButton
-        Left = 8
-        Top = 450
+        Left = 10
+        Top = 434
         Width = 100
         Height = 40
         Margins.Left = 2
@@ -442,17 +444,20 @@ object frmPlaylistEditor: TfrmPlaylistEditor
         OnClick = btnClearLibraryClick
       end
       object btnClearMissingTracks: TMPxpButton
-        Left = 8
-        Top = 496
+        Left = 10
+        Top = 480
         Width = 100
         Height = 40
+        Hint = 
+          'Remove entries marked missing, no audio, or unsupported from the' +
+          ' selected playlist only. Library and files are preserved.'
         Margins.Left = 2
         Margins.Top = 2
         Margins.Right = 2
         Margins.Bottom = 2
         Alignment = taCenter
         AllowAllUp = True
-        Caption = 'Clear Missing Tracks'
+        Caption = 'Clean Playlist'
         Color = 5914932
         ColorWhenDown = 11363625
         ColorWhenUp = 5914932
@@ -473,7 +478,9 @@ object frmPlaylistEditor: TfrmPlaylistEditor
         LightColor = 12348265
         ParentColor = False
         ParentFont = False
+        ParentShowHint = False
         ShadowColor = clSkyBlue
+        ShowHint = True
         Style = bsModern
         WordWrap = True
         OnClick = btnClearMissingTracksClick
@@ -483,7 +490,7 @@ object frmPlaylistEditor: TfrmPlaylistEditor
       Left = 644
       Top = 0
       Width = 620
-      Height = 549
+      Height = 529
       Margins.Left = 0
       Margins.Top = 0
       Margins.Right = 0
@@ -506,13 +513,14 @@ object frmPlaylistEditor: TfrmPlaylistEditor
       ParentFont = False
       TabOrder = 2
       OnMouseDown = grdPlaylistMouseDown
+      OnMouseMove = grdPlaylistMouseMove
     end
   end
   object pnlTop: TPanel
     Left = 0
     Top = 37
     Width = 1264
-    Height = 106
+    Height = 126
     Align = alTop
     BevelOuter = bvNone
     Color = 5850948
@@ -614,7 +622,7 @@ object frmPlaylistEditor: TfrmPlaylistEditor
     end
     object btnClearSearch: TMPxpButton
       Left = 535
-      Top = 8
+      Top = 9
       Width = 100
       Height = 40
       Hint = 'Clear searchfield'
@@ -654,8 +662,8 @@ object frmPlaylistEditor: TfrmPlaylistEditor
     object pnlPlaylist: TPanel
       Left = 644
       Top = -1
-      Width = 622
-      Height = 108
+      Width = 619
+      Height = 127
       Color = 5850948
       ParentBackground = False
       TabOrder = 3
@@ -677,22 +685,22 @@ object frmPlaylistEditor: TfrmPlaylistEditor
       end
       object lblPlayListDuration: TLabel
         Left = 15
-        Top = 72
-        Width = 123
+        Top = 104
+        Width = 107
         Height = 16
         Caption = 'Playlist Duration: 0'
         Font.Charset = DEFAULT_CHARSET
         Font.Color = clAqua
         Font.Height = -13
         Font.Name = 'Tahoma'
-        Font.Style = [fsBold]
+        Font.Style = []
         ParentFont = False
         Layout = tlCenter
       end
       object cbPlaylists: TComboBox
         Left = 72
         Top = 19
-        Width = 321
+        Width = 329
         Height = 22
         Hint = 'Select a playlist'
         Style = csOwnerDrawFixed
@@ -749,9 +757,9 @@ object frmPlaylistEditor: TfrmPlaylistEditor
         OnClick = btnDeletePlaylistClick
       end
       object btnNewPlaylist: TMPxpButton
-        Left = 399
+        Left = 407
         Top = 9
-        Width = 107
+        Width = 100
         Height = 40
         Hint = 'Add a new playlist'
         Alignment = taCenter
@@ -786,6 +794,86 @@ object frmPlaylistEditor: TfrmPlaylistEditor
         ShowHint = True
         Style = bsModern
         OnClick = btnNewPlaylistClick
+      end
+      object btnImportM3u8: TMPxpButton
+        Left = 406
+        Top = 54
+        Width = 100
+        Height = 40
+        Hint = 'Import from an M3U8 file.'
+        Margins.Left = 2
+        Margins.Top = 2
+        Margins.Right = 2
+        Margins.Bottom = 2
+        Alignment = taCenter
+        AllowAllUp = True
+        Caption = 'Import from M3U8...'
+        Color = 5914932
+        ColorWhenDown = 11363625
+        ColorWhenUp = 5914932
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWhite
+        Font.Height = -13
+        Font.Name = 'Segoe UI'
+        Font.Style = [fsBold]
+        GlyphTransparentColor = clFuchsia
+        GlyphTransparent = True
+        HotTrackColor = 5850948
+        HotTrackFont.Charset = DEFAULT_CHARSET
+        HotTrackFont.Color = clWindowText
+        HotTrackFont.Height = -18
+        HotTrackFont.Name = 'Segoe UI'
+        HotTrackFont.Style = []
+        Layout = blGlyphRight
+        LightColor = 12348265
+        ParentColor = False
+        ParentFont = False
+        ParentShowHint = False
+        ShadowColor = clSkyBlue
+        ShowHint = True
+        Style = bsModern
+        WordWrap = True
+        OnClick = btnImportM3u8Click
+      end
+      object btnExportM3u8: TMPxpButton
+        Left = 512
+        Top = 54
+        Width = 100
+        Height = 40
+        Hint = 'Export to an M3U8 file.'
+        Margins.Left = 2
+        Margins.Top = 2
+        Margins.Right = 2
+        Margins.Bottom = 2
+        Alignment = taCenter
+        AllowAllUp = True
+        Caption = 'Export to M3U8...'
+        Color = 5914932
+        ColorWhenDown = 11363625
+        ColorWhenUp = 5914932
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWhite
+        Font.Height = -13
+        Font.Name = 'Segoe UI'
+        Font.Style = [fsBold]
+        GlyphTransparentColor = clFuchsia
+        GlyphTransparent = True
+        HotTrackColor = 5850948
+        HotTrackFont.Charset = DEFAULT_CHARSET
+        HotTrackFont.Color = clWindowText
+        HotTrackFont.Height = -18
+        HotTrackFont.Name = 'Segoe UI'
+        HotTrackFont.Style = []
+        Layout = blGlyphRight
+        LightColor = 12348265
+        ParentColor = False
+        ParentFont = False
+        ParentShowHint = False
+        ShadowColor = clSkyBlue
+        ShowHint = True
+        Style = bsModern
+        WordWrap = True
+        OnClick = btnExportM3u8Click
       end
     end
     object btnOpenFile: TMPxpButton
@@ -1075,8 +1163,13 @@ object frmPlaylistEditor: TfrmPlaylistEditor
     end
   end
   object FileBrowser: TMfLWFileBrowser
-    FileFilter = fbxAudio
-    Left = 24
-    Top = 24
+    Left = 308
+    Top = 4
+  end
+  object PlaylistBrowser: TMfLWFileBrowser
+    FileFilter = fbxPlayList
+    Title = 'Import M3U8 playlist'
+    Left = 226
+    Top = 4
   end
 end

@@ -273,6 +273,8 @@ type
     FPlaylistShuffle: Boolean;
     FNextPlaylistPath: string;  // When a track starts, resolve the next track path and store it.
     FShuffleHistory: TList<Integer>;
+    FUnavailablePlaylistEntries: TList<Integer>;
+    FLoadingPlaylistEntry: Boolean;
     FShuffleHistoryPos: Integer;
     FSuppressPlaylistAutoAdvanceOnce: Boolean;
     // Icecast
@@ -325,6 +327,9 @@ type
     function PlayPlaylistEntry(const AIndex: Integer;
                                const AAutoStart: Boolean = True): HRESULT;
     function PlayNextPlaylistEntry(): HRESULT;
+    procedure RecordPlaylistFailure(const AIndex: Integer;
+                                    const APath: string;
+                                    const AResult: HRESULT);
 
     function PlayPrevPlaylistEntry(): HRESULT;
     function IsPlaylistEntryAvailable(const AIndex: Integer): Boolean;
@@ -339,6 +344,12 @@ type
     procedure SetStatusSongText(const APrefix: string;
                                 const AFileName: string);
     procedure NotifyBroadcastNowPlaying();
+
+  protected
+
+    function OpenPlaylistMedia(const AFileName: string): HRESULT; virtual;
+    function AdvancePlaylistEntry(const ADirection: Integer;
+                                  const AAutoStart: Boolean): HRESULT;
 
   public
 
@@ -369,7 +380,8 @@ uses
   frmMainMDI,
   frmMasterDeck,
   frmLoopbackDeck,
-  MicrophoneDeckFrm;
+  MicrophoneDeckFrm,
+  RDJ.Log;
 
 
 procedure TfrmChannelDeck.btnEqEnableClick(Sender: TObject);
@@ -548,6 +560,7 @@ begin
   FPlaylistShuffle := False;
   FNextPlaylistPath := '';
   FShuffleHistory := TList<Integer>.Create;
+  FUnavailablePlaylistEntries := TList<Integer>.Create;
   FShuffleHistoryPos := -1;
   FSuppressPlaylistAutoAdvanceOnce := False;
   Randomize;
@@ -592,6 +605,7 @@ begin
 
   FreePlaylistInfra();
   FreeAndNil(FPlaylistPopup);
+  FreeAndNil(FUnavailablePlaylistEntries);
   FreeAndNil(FShuffleHistory);
   FreeAndNil(FMixerChannel);
   FreeAndNil(FFileNameParser);
@@ -1331,6 +1345,7 @@ begin
 
   FreeAndNil(FCurrentPlaylist);
   FCurrentPlaylist := FPlaylistMgr.LoadPlaylist(APlaylistID);
+  FUnavailablePlaylistEntries.Clear();
 
   if not Assigned(FCurrentPlaylist) then
     Exit;
@@ -1372,6 +1387,7 @@ begin
 
   FreeAndNil(FCurrentPlaylist);
   FCurrentPlaylist := FPlaylistMgr.LoadPlaylist(APlaylistID);
+  FUnavailablePlaylistEntries.Clear();
 
   if not Assigned(FCurrentPlaylist) then
     Exit;
@@ -1392,6 +1408,8 @@ begin
 
   Result := PlayPlaylistEntry(FCurrentPlaylistIndex,
                               False);
+  if FAILED(Result) then
+    Result := AdvancePlaylistEntry(1, False);
 end;
 
 
@@ -1574,7 +1592,8 @@ begin
   if (TrackPath = '') then
     begin
 
-      Result := ERROR_PATH_NOT_FOUND;
+      Result := HRESULT_FROM_WIN32(ERROR_PATH_NOT_FOUND);
+      RecordPlaylistFailure(AIndex, TrackPath, Result);
       lblStatus.Caption := Format('Playlist item %d has no file path.',
                                   [AIndex + 1]);
       lblStatus.Hint := lblStatus.Caption;
@@ -1584,7 +1603,8 @@ begin
   if not FileExists(TrackPath) then
     begin
 
-      Result := ERROR_FILE_NOT_FOUND;
+      Result := HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
+      RecordPlaylistFailure(AIndex, TrackPath, Result);
       lblStatus.Caption := Format('Missing file in playlist: %s',
                                   [ExtractFileName(TrackPath)]);
       lblStatus.Hint := lblStatus.Caption;
@@ -1592,19 +1612,24 @@ begin
     end;
 
   FCurrentPlaylistIndex := AIndex;
-  FFileName := TrackPath;
-
-  hr := FDeckEngine.OpenFile(FFileName);
+  FLoadingPlaylistEntry := True;
+  try
+    hr := OpenPlaylistMedia(TrackPath);
+  finally
+    FLoadingPlaylistEntry := False;
+  end;
   if FAILED(hr) then
     begin
 
       Result := hr;
-      lblStatus.Caption := Format('Failed to load playlist item: %s',
-                                  [ExtractFileName(FFileName)]);
+      RecordPlaylistFailure(AIndex, TrackPath, Result);
+      lblStatus.Caption := Format('Cannot decode audio; skipped: %s (0x%.8x)',
+                                  [ExtractFileName(TrackPath), Cardinal(hr)]);
       lblStatus.Hint := lblStatus.Caption;
       Exit;
     end;
 
+  FFileName := TrackPath;
   FRepeatPlay := chkRepeatPlay.Checked;
 
   if FPlaylistShuffle then
@@ -1642,46 +1667,87 @@ begin
 end;
 
 
-function TfrmChannelDeck.PlayNextPlaylistEntry(): HRESULT;
-var
-  HistoryIndex: Integer;
-  NextIndex: Integer;
-
+function TfrmChannelDeck.OpenPlaylistMedia(const AFileName: string): HRESULT;
 begin
+  Result := FDeckEngine.OpenFile(AFileName);
+end;
 
+
+procedure TfrmChannelDeck.RecordPlaylistFailure(const AIndex: Integer;
+                                                const APath: string;
+                                                const AResult: HRESULT);
+begin
+  if FUnavailablePlaylistEntries.IndexOf(AIndex) < 0 then
+    FUnavailablePlaylistEntries.Add(AIndex);
+  RDJLogFmt('Playlist',
+            'Channel %d skipped playlist item %d "%s": no readable audio (0x%.8x).',
+            [FChannelIndex + 1, AIndex + 1, APath, Cardinal(AResult)]);
+end;
+
+
+function TfrmChannelDeck.AdvancePlaylistEntry(const ADirection: Integer;
+                                               const AAutoStart: Boolean): HRESULT;
+var
+  Attempt, Candidate, HistoryIndex: Integer;
+  TriedEntry: Boolean;
+begin
   Result := E_FAIL;
-
-  if not FPlayingPlaylist then
+  TriedEntry := False;
+  if not FPlayingPlaylist or not Assigned(FCurrentPlaylist) then
     Exit;
 
-  if not Assigned(FCurrentPlaylist) then
-    Exit;
+  // Each failed entry becomes unavailable until the playlist is reloaded.
+  // Even Loop/Shuffle may inspect at most one full playlist per navigation.
+  for Attempt := 1 to FCurrentPlaylist.Count do
+  begin
+    if ADirection < 0 then
+      Candidate := ResolvePrevPlaylistIndex()
+    else
+      Candidate := ResolveNextPlaylistIndex();
+    if Candidate < 0 then
+      Break;
+    TriedEntry := True;
 
-  NextIndex := ResolveNextPlaylistIndex();
-  if (NextIndex < 0) then
+    if FPlaylistShuffle then
     begin
-
-      lblStatus.Caption := Format('Playlist finished: %s',
-                                  [FCurrentPlaylist.Info.Name]);
-      lblStatus.Hint := lblStatus.Caption;
-      StopPlaylistMode();
-      Exit;
-    end;
-
-  if FPlaylistShuffle and (FShuffleHistoryPos < FShuffleHistory.Count - 1) then
-    begin
-
-      for HistoryIndex := FShuffleHistoryPos + 1 to FShuffleHistory.Count - 1 do
-        if (FShuffleHistory[HistoryIndex] = NextIndex) then
+      if ADirection < 0 then
+      begin
+        for HistoryIndex := FShuffleHistoryPos - 1 downto 0 do
+          if FShuffleHistory[HistoryIndex] = Candidate then
           begin
-
+            FShuffleHistoryPos := HistoryIndex;
+            Break;
+          end;
+      end
+      else
+        for HistoryIndex := FShuffleHistoryPos + 1 to FShuffleHistory.Count - 1 do
+          if FShuffleHistory[HistoryIndex] = Candidate then
+          begin
             FShuffleHistoryPos := HistoryIndex;
             Break;
           end;
     end;
+    FCurrentPlaylistIndex := Candidate;
+    Result := PlayPlaylistEntry(Candidate, AAutoStart);
+    if SUCCEEDED(Result) then
+      Exit;
+  end;
 
-  Result := PlayPlaylistEntry(NextIndex,
-                              True);
+  // At the beginning, Previous should leave an existing good track alone.
+  if (ADirection < 0) and not TriedEntry then
+    Exit;
+  if FUnavailablePlaylistEntries.Count > 0 then
+    lblStatus.Caption := 'No further playable tracks in playlist: ' + FCurrentPlaylist.Info.Name
+  else
+    lblStatus.Caption := 'Playlist finished: ' + FCurrentPlaylist.Info.Name;
+  lblStatus.Hint := lblStatus.Caption;
+  StopPlaylistMode();
+end;
+
+
+function TfrmChannelDeck.PlayNextPlaylistEntry(): HRESULT;
+begin
+  Result := AdvancePlaylistEntry(1, True);
 end;
 
 
@@ -1697,6 +1763,9 @@ begin
     Exit;
 
   if (AIndex < 0) or (AIndex >= FCurrentPlaylist.Count) then
+    Exit;
+
+  if FUnavailablePlaylistEntries.IndexOf(AIndex) >= 0 then
     Exit;
 
   TrackPath := Trim(FCurrentPlaylist[AIndex].Track.FullPath);
@@ -1809,64 +1878,39 @@ end;
 
 
 function TfrmChannelDeck.ResolvePrevPlaylistIndex(): Integer;
+var
+  Candidate, I: Integer;
 begin
-
   Result := -1;
-
   if not Assigned(FCurrentPlaylist) then
     Exit;
-
-  if (FCurrentPlaylist.Count = 0) then
-    Exit;
-
   FRepeatPlay := chkRepeatPlay.Checked;
-
   if FPlaylistShuffle then
+  begin
+    for I := FShuffleHistoryPos - 1 downto 0 do
+      if IsPlaylistEntryAvailable(FShuffleHistory[I]) then
+        Exit(FShuffleHistory[I]);
+    Exit;
+  end;
+  Candidate := FCurrentPlaylistIndex;
+  for I := 1 to FCurrentPlaylist.Count do
+  begin
+    Dec(Candidate);
+    if Candidate < 0 then
     begin
-
-      if FShuffleHistoryPos > 0 then
-        Result := FShuffleHistory[FShuffleHistoryPos - 1];
-
-      Exit;
+      if not FRepeatPlay then
+        Exit;
+      Candidate := FCurrentPlaylist.Count - 1;
     end;
-
-  Result := FCurrentPlaylistIndex - 1;
-
-  if (Result < 0) then
-    begin
-
-      if FRepeatPlay then
-        Result := FCurrentPlaylist.Count - 1
-      else
-        Result := -1;
-    end;
+    if IsPlaylistEntryAvailable(Candidate) then
+      Exit(Candidate);
+  end;
 end;
 
 
 function TfrmChannelDeck.PlayPrevPlaylistEntry(): HRESULT;
-var
-  PrevIndex: Integer;
-
 begin
-
-  Result := E_FAIL;
-
-  if not FPlayingPlaylist then
-    Exit;
-
-  if not Assigned(FCurrentPlaylist) then
-    Exit;
-
-  PrevIndex := ResolvePrevPlaylistIndex();
-  if (PrevIndex < 0) then
-    Exit;
-
-  if FPlaylistShuffle and (FShuffleHistoryPos > 0) and
-     (FShuffleHistory[FShuffleHistoryPos - 1] = PrevIndex) then
-    Dec(FShuffleHistoryPos);
-
-  Result := PlayPlaylistEntry(PrevIndex,
-                              True);
+  Result := AdvancePlaylistEntry(-1, True);
 end;
 
 
@@ -2062,6 +2106,13 @@ procedure TfrmChannelDeck.DeckEngineError(Sender: TObject;
                                           const Hr: HRESULT;
                                           const Msg: string);
 begin
+
+  // Open failures are handled synchronously by the bounded playlist scan.
+  // A queued error from a skipped entry must not replace the next track's status.
+  if FLoadingPlaylistEntry then
+    Exit;
+  if Assigned(FDeckEngine) and (FDeckEngine.DeviceState <> dsError) then
+    Exit;
 
   lblStatus.Caption := Format('%s (error 0x%.8x)',
                               [Msg, Cardinal(Hr)]);

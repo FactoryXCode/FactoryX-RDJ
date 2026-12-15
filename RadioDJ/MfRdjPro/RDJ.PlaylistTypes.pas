@@ -137,6 +137,8 @@ type
     UserNote: string;
   end;
 
+  TRdjAudioStatus = (rasUnchecked, rasReady, rasMissing, rasNoAudio, rasUnsupported);
+
   TRDJPlaylistEntry = record
     PlaylistItemID: Integer;
     PlaylistID: Integer;
@@ -146,6 +148,8 @@ type
     CueInMs: Int64;
     CueOutMs: Int64;
     UserNote: string;
+    AudioStatus: TRdjAudioStatus;
+    AudioCheckResult: LongInt;
 
     Track: TRDJTrack;
   end;
@@ -186,6 +190,7 @@ type
       write FModified;
   end;
 
+  function RDJAudioStatusText(const AStatus: TRdjAudioStatus): string;
   function RDJEmptyTrack(): TRDJTrack;
   function RDJEmptyPlaylistInfo(): TRDJPlaylistInfo;
   function RDJEmptyPlaylistItem(): TRDJPlaylistItem;
@@ -193,6 +198,19 @@ type
 
 
 implementation
+
+function RDJAudioStatusText(const AStatus: TRdjAudioStatus): string;
+begin
+  case AStatus of
+    rasReady: Result := 'Ready';
+    rasMissing: Result := 'Missing file';
+    rasNoAudio: Result := 'No audio track';
+    rasUnsupported: Result := 'Unsupported / unreadable';
+  else
+    Result := 'Not checked';
+  end;
+end;
+
 
 function RDJEmptyTrack(): TRDJTrack;
 begin

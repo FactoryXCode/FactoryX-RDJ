@@ -95,6 +95,9 @@ uses
   {Application}
   RDJ_Common,
   RDJ.PlaylistTypes,
+  RDJ.AudioValidation,
+  RDJ.AudioCheckThread,
+  RDJ.M3u8,
   RDJ.PlaylistDb,
   RDJ.TrackLibrary,
   RDJ.TrackQuality,
@@ -108,6 +111,7 @@ type
 
   TfrmPlaylistEditor = class(TForm)
     FileBrowser: TMfLWFileBrowser;
+    PlaylistBrowser: TMfLWFileBrowser;
     pnlBottom: TPanel;
     lblStatus: TLabel;
     pnlClient: TPanel;
@@ -144,12 +148,17 @@ type
     btnMaxNormal: TMPxpButton;
     btnExit: TMPxpButton;
     Label1: TLabel;
+    btnImportM3u8: TMPxpButton;
+    btnExportM3u8: TMPxpButton;
 
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure btnSearchClick(Sender: TObject);
     procedure btnClearSearchClick(Sender: TObject);
     procedure btnNewPlaylistClick(Sender: TObject);
+    procedure btnImportM3u8Click(Sender: TObject);
+    procedure btnExportM3u8Click(Sender: TObject);
+    procedure grdPlaylistMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
     procedure btnDeletePlaylistClick(Sender: TObject);
     procedure cbPlaylistsChange(Sender: TObject);
     procedure btnAddToPlaylistClick(Sender: TObject);
@@ -201,6 +210,10 @@ type
     FScanner: TRDJLibraryScanner;
     FScanThread: TRDJLibraryScanThread;
 
+    FAudioCheckJob: IRdjAudioCheckJob;
+    FAudioCheckTimer: TTimer;
+    FAudioCheckPlaylistID: Integer;
+
     FCurrentPlaylist: TRDJPlaylist;
     FLibraryRows: TList<Integer>;    // row -> TrackID
     FPlaylistRows: TList<Integer>;   // row -> PlaylistItemID
@@ -242,10 +255,16 @@ type
     function GetSelectedPlaylistIndex(): Integer;
     function GetCurrentPlaylistIDFromCombo(): Integer;
 
+    procedure CancelAudioChecks;
+    procedure StartAudioChecks;
+    procedure AudioCheckTimerTick(Sender: TObject);
+    procedure AudioCheckFormHide(Sender: TObject);
     procedure LoadPlaylistByID(const APlaylistID: Integer);
     function CalculateCurrentPlaylistDurationMs(): Int64;
+
     function FormatDurationMs(const AMs: Int64;
                               const ALongFormat: Boolean = False): string;
+
     procedure UpdatePlaylistDurationStatus();
     procedure SetStatus(const S: string);
 
@@ -265,14 +284,21 @@ type
 
     function EditSelectedLibraryTrackTags(): Boolean;
     function GetLoadedFileNameFromEdit(out AFileName: string): Boolean;
+
     function FindLibraryTrackByFullPath(const AFileName: string;
                                         out ATrack: TRDJTrack): Boolean;
+
     function ReadAudioDurationMs(const AFileName: string): Int64;
     function AddLoadedFileToCurrentPlaylist(): Boolean;
+
+    function ImportPlaylistFile(const AFileName: string;
+                                const AAppend: Boolean): Boolean;
+
     function LoadLoadedFileOnChannel(const AChannelIndex: Integer;
                                      const AStartPlayback: Boolean): HRESULT;
 
   public
+    function AudioChecksRunning: Boolean;
 
 
   end;
@@ -306,6 +332,11 @@ begin
   FLibraryRows := TList<Integer>.Create;
   FPlaylistRows := TList<Integer>.Create;
   FCurrentPlaylist := nil;
+  FAudioCheckTimer := TTimer.Create(Self);
+  FAudioCheckTimer.Enabled := False;
+  FAudioCheckTimer.Interval := 100;
+  FAudioCheckTimer.OnTimer := AudioCheckTimerTick;
+  OnHide := AudioCheckFormHide;
   FCurrentPlaylistDurationMs := 0;
 
   FSendToChannelPopup := TPopupMenu.Create(Self);
@@ -338,10 +369,12 @@ end;
 
 procedure TfrmPlaylistEditor.FormDestroy(Sender: TObject);
 begin
+  CancelAudioChecks;
+  FreeAndNil(FAudioCheckTimer);
+
 
   if Assigned(FScanThread) then
     begin
-
       FScanThread.Terminate;
       FScanThread := nil;
     end;
@@ -396,7 +429,6 @@ begin
 
   if (AErrorMsg <> '') then
     begin
-
       SetStatus('Scan failed: ' + AErrorMsg);
       Exit;
     end;
@@ -441,27 +473,27 @@ begin
 end;
 
 
-procedure TfrmPlaylistEditor.InitPlaylistGrid;
+procedure TfrmPlaylistEditor.InitPlaylistGrid();
 begin
-
-  grdPlaylist.ColCount := 5;
+  grdPlaylist.ColCount := 6;
   grdPlaylist.RowCount := 2;
   grdPlaylist.FixedRows := 1;
   grdPlaylist.FixedCols := 0;
   grdPlaylist.Options := grdPlaylist.Options + [goRowSelect];
   grdPlaylist.Options := grdPlaylist.Options - [goEditing];
-
+  grdPlaylist.ShowHint := True;
   grdPlaylist.Cells[0, 0] := '#';
-  grdPlaylist.Cells[1, 0] := 'Artist';
-  grdPlaylist.Cells[2, 0] := 'Title';
-  grdPlaylist.Cells[3, 0] := 'Duration';
-  grdPlaylist.Cells[4, 0] := 'Note';
-
-  grdPlaylist.ColWidths[0] := 60;
-  grdPlaylist.ColWidths[1] := 200;
-  grdPlaylist.ColWidths[2] := 200;
-  grdPlaylist.ColWidths[3] := 90;
-  grdPlaylist.ColWidths[4] := 240;
+  grdPlaylist.Cells[1, 0] := 'Audio status';
+  grdPlaylist.Cells[2, 0] := 'Artist';
+  grdPlaylist.Cells[3, 0] := 'Title';
+  grdPlaylist.Cells[4, 0] := 'Duration';
+  grdPlaylist.Cells[5, 0] := 'Note';
+  grdPlaylist.ColWidths[0] := 50;
+  grdPlaylist.ColWidths[1] := 180;
+  grdPlaylist.ColWidths[2] := 160;
+  grdPlaylist.ColWidths[3] := 220;
+  grdPlaylist.ColWidths[4] := 90;
+  grdPlaylist.ColWidths[5] := 240;
 end;
 
 
@@ -515,7 +547,6 @@ begin
 
   for i := 0 to FCurrentPlaylist.Count - 1 do
     begin
-
       E := FCurrentPlaylist[i];
 
       if (E.Track.DurationMs > 0) then
@@ -568,7 +599,6 @@ begin
 
   if FPlaylistMgr.SavePlaylist(FCurrentPlaylist) then
     begin
-
       RefreshPlaylistsCombo();
       SetStatus('Playlist saved.');
     end;
@@ -581,6 +611,7 @@ var
   i: Integer;
   T: TRDJTrack;
 
+  // Helper
   function FormatDuration(const AMs: Int64): string;
   var
     Secs: Int64;
@@ -601,6 +632,7 @@ var
                       RemSecs]);
   end;
 
+
 begin
 
   FLibraryRows.Clear();
@@ -610,7 +642,6 @@ begin
 
   if (Trim(ASearchText) = '') then
     begin
-
       SetStatus('Type to search your library.');
       Exit;
     end;
@@ -620,7 +651,6 @@ begin
 
     if (L.Count = 0) then
       begin
-
         SetStatus('No tracks found.');
         Exit;
       end;
@@ -629,7 +659,6 @@ begin
 
     for i := 0 to L.Count - 1 do
       begin
-
         T := L[i];
 
         FLibraryRows.Add(T.TrackID);
@@ -672,7 +701,6 @@ begin
 
   if (FCurrentPlaylist.Count = 0) then
     begin
-
       grdPlaylist.RowCount := 2;
       FCurrentPlaylistDurationMs := 0;
       Exit;
@@ -682,15 +710,18 @@ begin
 
   for i := 0 to FCurrentPlaylist.Count - 1 do
     begin
-
       E := FCurrentPlaylist[i];
       FPlaylistRows.Add(E.PlaylistItemID);
 
       grdPlaylist.Cells[0, i + 1] := IntToStr(E.SortOrder);
-      grdPlaylist.Cells[1, i + 1] := E.Track.Artist;
-      grdPlaylist.Cells[2, i + 1] := E.Track.Title;
-      grdPlaylist.Cells[3, i + 1] := FormatDurationMs(E.Track.DurationMs);
-      grdPlaylist.Cells[4, i + 1] := E.UserNote;
+      if AudioChecksRunning then
+        grdPlaylist.Cells[1, i + 1] := 'Checking...'
+      else
+        grdPlaylist.Cells[1, i + 1] := RDJAudioStatusText(E.AudioStatus);
+      grdPlaylist.Cells[2, i + 1] := E.Track.Artist;
+      grdPlaylist.Cells[3, i + 1] := E.Track.Title;
+      grdPlaylist.Cells[4, i + 1] := FormatDurationMs(E.Track.DurationMs);
+      grdPlaylist.Cells[5, i + 1] := E.UserNote;
     end;
 
   FCurrentPlaylistDurationMs := CalculateCurrentPlaylistDurationMs();
@@ -719,7 +750,6 @@ begin
 
       for i := 0 to L.Count - 1 do
         begin
-
           Info := L[i];
           cbPlaylists.Items.AddObject(Info.Name,
                                       TObject(Info.PlaylistID));
@@ -731,10 +761,8 @@ begin
 
     if (cbPlaylists.Items.Count > 0) then
       begin
-
         if (CurID <> 0) then
           begin
-
             for i := 0 to cbPlaylists.Items.Count - 1 do
               if Integer(cbPlaylists.Items.Objects[i]) = CurID then
                 begin
@@ -746,7 +774,6 @@ begin
 
         if (cbPlaylists.ItemIndex < 0) then
           begin
-
             cbPlaylists.ItemIndex := 0;
           end;
       end;
@@ -760,6 +787,7 @@ end;
 function TfrmPlaylistEditor.GetSelectedLibraryTrackID: Integer;
 var
   Row: Integer;
+
 
 begin
 
@@ -802,16 +830,109 @@ begin
 end;
 
 
-procedure TfrmPlaylistEditor.LoadPlaylistByID(const APlaylistID: Integer);
+procedure TfrmPlaylistEditor.CancelAudioChecks;
 begin
-
-  FreeAndNil(FCurrentPlaylist);
-  FCurrentPlaylist := FPlaylistMgr.LoadPlaylist(APlaylistID);
-  RefreshPlaylistGrid;
-
-  if (FCurrentPlaylist <> nil) then
-    UpdatePlaylistDurationStatus();
+  if Assigned(FAudioCheckTimer) then
+    FAudioCheckTimer.Enabled := False;
+  if FAudioCheckJob <> nil then
+    FAudioCheckJob.Cancel;
+  FAudioCheckJob := nil;
+  FAudioCheckPlaylistID := 0;
+  btnClearMissingTracks.Enabled := True;
 end;
+
+
+function TfrmPlaylistEditor.AudioChecksRunning: Boolean;
+begin
+  Result := FAudioCheckJob <> nil;
+end;
+
+
+procedure TfrmPlaylistEditor.AudioCheckFormHide(Sender: TObject);
+begin
+  CancelAudioChecks;
+end;
+
+
+procedure TfrmPlaylistEditor.StartAudioChecks;
+begin
+  CancelAudioChecks;
+  if (FCurrentPlaylist = nil) or (FCurrentPlaylist.Count = 0) then
+    Exit;
+  btnClearMissingTracks.Enabled := False;
+  try
+    FAudioCheckPlaylistID := FCurrentPlaylist.Info.PlaylistID;
+    FAudioCheckJob := StartRdjPlaylistAudioCheck(FCurrentPlaylist);
+    FAudioCheckTimer.Enabled := True;
+    SetStatus(Format('Checking playlist audio in background: 0/%d.',
+      [FCurrentPlaylist.Count]));
+  except
+    on E: Exception do
+    begin
+      CancelAudioChecks;
+      btnClearMissingTracks.Enabled := False;
+      SetStatus('Could not start playlist audio check: ' + E.Message);
+    end;
+  end;
+end;
+
+
+procedure TfrmPlaylistEditor.AudioCheckTimerTick(Sender: TObject);
+var
+  Completed, Total, I: Integer;
+  Done: Boolean;
+  Checks: TRdjPlaylistAudioChecks;
+  ErrorText: string;
+begin
+  if FAudioCheckJob = nil then
+    Exit;
+  if (FCurrentPlaylist = nil) or
+     (FCurrentPlaylist.Info.PlaylistID <> FAudioCheckPlaylistID) then
+  begin
+    CancelAudioChecks;
+    Exit;
+  end;
+  FAudioCheckJob.Poll(Completed, Total, Done, Checks, ErrorText);
+  if not Done then
+  begin
+    SetStatus(Format('Checking playlist audio in background: %d/%d.',
+      [Completed, Total]));
+    Exit;
+  end;
+
+  CancelAudioChecks;
+  try
+    if ErrorText <> '' then
+      raise Exception.Create(ErrorText);
+    FPlaylistMgr.ApplyPlaylistAudioChecks(FCurrentPlaylist, Checks);
+    SetStatus(Format('Audio check complete: %d playlist entry/entries checked.',
+      [Completed]));
+  except
+    on E: Exception do
+    begin
+      btnClearMissingTracks.Enabled := False;
+      SetStatus('Playlist audio check failed: ' + E.Message);
+    end;
+  end;
+  // Update just the status cells, preserving the user's selection and scroll.
+  for I := 0 to FCurrentPlaylist.Count - 1 do
+    grdPlaylist.Cells[1, I + 1] := RDJAudioStatusText(FCurrentPlaylist[I].AudioStatus);
+end;
+
+
+procedure TfrmPlaylistEditor.LoadPlaylistByID(const APlaylistID: Integer);
+var
+  Loaded: TRDJPlaylist;
+begin
+  Loaded := FPlaylistMgr.LoadPlaylist(APlaylistID);
+  CancelAudioChecks;
+  FreeAndNil(FCurrentPlaylist);
+  FCurrentPlaylist := Loaded;
+  UpdatePlaylistDurationStatus();
+  StartAudioChecks;
+  RefreshPlaylistGrid;
+end;
+
 
 
 procedure TfrmPlaylistEditor.mnuScanFolderClick(Sender: TObject);
@@ -822,7 +943,6 @@ begin
 
   if Assigned(FScanThread) then
     begin
-
       ShowMessage('A scan is already running.');
       Exit;
     end;
@@ -889,15 +1009,74 @@ end;
 
 
 procedure TfrmPlaylistEditor.btnClearMissingTracksClick(Sender: TObject);
+var
+  Cleaned: TRDJPlaylist;
+  Entry: TRDJPlaylistEntry;
+  I, Removed, SelectedID: Integer;
 begin
+  if AudioChecksRunning or not btnClearMissingTracks.Enabled then
+  begin
+    SetStatus('Wait for the playlist audio check to finish before cleaning.');
+    Exit;
+  end;
 
-  FLibrary.RemoveMissingTracks();
+  SelectedID := GetCurrentPlaylistIDFromCombo();
+  if not Assigned(FCurrentPlaylist) or (SelectedID <= 0) then
+  begin
+    SetStatus('Select a playlist to clean.');
+    Exit;
+  end;
+  if FCurrentPlaylist.Info.PlaylistID <> SelectedID then
+  begin
+    SetStatus('Select a playlist to clean.');
+    Exit;
+  end;
 
-  RefreshLibraryGrid(edtSearch.Text);
-  RefreshPlaylistsCombo();
-  RefreshPlaylistGrid();
+  Cleaned := TRDJPlaylist.Create;
+  try
+    Cleaned.Info := FCurrentPlaylist.Info;
+    Removed := 0;
+    for I := 0 to FCurrentPlaylist.Count - 1 do
+    begin
+      Entry := FCurrentPlaylist[I];
+      // Use the visible import-check results; do not rescan the library.
+      if Entry.AudioStatus in [rasMissing, rasNoAudio, rasUnsupported] then
+        Inc(Removed)
+      else
+        Cleaned.Add(Entry);
+    end;
+    if Removed = 0 then
+    begin
+      SetStatus('No flagged entries to remove from the selected playlist.');
+      Exit;
+    end;
 
-  SetStatus('Missing tracks removed from library.');
+    try
+      // Save a separate copy so a database failure leaves the editor intact.
+      if not FPlaylistMgr.SavePlaylist(Cleaned) then
+      begin
+        SetStatus('Could not save the cleaned playlist.');
+        Exit;
+      end;
+    except
+      on E: Exception do
+      begin
+        SetStatus('Playlist cleanup failed: ' + E.Message);
+        MessageDlg(E.Message, mtError, [mbOK], 0);
+        Exit;
+      end;
+    end;
+    FreeAndNil(FCurrentPlaylist);
+    FCurrentPlaylist := Cleaned;
+    Cleaned := nil;
+    RefreshPlaylistsCombo();
+    RefreshPlaylistGrid();
+    UpdatePlaylistDurationStatus();
+    SetStatus(Format('Removed %d flagged entry/entries from "%s".',
+                      [Removed, FCurrentPlaylist.Info.Name]));
+  finally
+    Cleaned.Free();
+  end;
 end;
 
 
@@ -930,7 +1109,6 @@ begin
 
   if (ID <> 0) then
     begin
-
       LoadPlaylistByID(ID);
 
       if (cbPlaylists.Items.Count > 0) then
@@ -944,13 +1122,11 @@ begin
 
   if FileBrowser.Execute then
     begin
-
       edFileName.Text := FileBrowser.FileName;
       edFileName.Hint := FileBrowser.FileURI;
     end
   else
     begin
-
       edFileName.Text := '';
       edFileName.Hint := '';
     end;
@@ -965,7 +1141,6 @@ begin
 
   if Assigned(FScanThread) then
     begin
-
       ShowMessage('A scan is already running.');
       Exit;
     end;
@@ -1003,6 +1178,7 @@ begin
                 0) <> mrYes then
     Exit;
 
+  CancelAudioChecks;
   FPlaylistMgr.DeletePlaylist(ID);
   FreeAndNil(FCurrentPlaylist);
   RefreshPlaylistsCombo();
@@ -1157,6 +1333,7 @@ begin
     Exit;
 
   Idx := GetSelectedPlaylistIndex();
+
   if (Idx < 0) or (Idx >= FCurrentPlaylist.Count - 1) then
     Exit;
 
@@ -1215,7 +1392,6 @@ begin
   // Header row never editable.
   if (ARow = 0) then
     begin
-
       grdLibrary.Options := grdLibrary.Options - [goEditing];
       Exit;
     end;
@@ -1322,7 +1498,6 @@ begin
 
   with TFileOpenDialog.Create(nil) do
     try
-
       Title := 'Select Directory';
       Options := [fdoPickFolders,
                   fdoPathMustExist,
@@ -1332,17 +1507,16 @@ begin
 
       if (Trim(AFolder) <> '') then
         begin
-
           DefaultFolder := AFolder;
           FileName := AFolder;
         end;
 
       if Execute then
         begin
-
           AFolder := FileName;
           Result := True;
         end;
+
     finally
 
       Free;
@@ -1677,7 +1851,6 @@ begin
 
   if (TagValue >= 3000) then
     begin
-
       ChIdx := TagValue - 3000;
       LoadSelectedPlaylistRowOnChannel(ChIdx);
       Exit;
@@ -1685,7 +1858,6 @@ begin
 
   if (TagValue >= 2000) then
     begin
-
       ChIdx := TagValue - 2000;
       LoadCurrentPlaylistOnChannel(ChIdx);
       Exit;
@@ -1693,13 +1865,11 @@ begin
 
   if (TagValue >= 1000) then
     begin
-
       ChIdx := TagValue - 1000;
       PlaySelectedPlaylistRowOnChannel(ChIdx);
     end
   else
     begin
-
       ChIdx := TagValue;
       PlayCurrentPlaylistOnChannel(ChIdx);
     end;
@@ -1711,7 +1881,6 @@ begin
 
   if (ActiveControl = edtSearch) and (Message.CharCode = VK_RETURN) then
     begin
-
       btnSearch.Click;
       Message.Result := 1;
       Exit;
@@ -1746,7 +1915,6 @@ begin
 
   for i := 0 to MainMDIFrm.GetChannelDeckCount() - 1 do
     begin
-
       if not Assigned(MainMDIFrm.GetChannelDeck(i)) then
         Continue;
 
@@ -1816,14 +1984,12 @@ begin
 
   if (TagValue = 10) then
     begin
-
       AddLoadedFileToCurrentPlaylist();
       Exit;
     end;
 
   if (TagValue >= 2000) then
     begin
-
       ChIdx := TagValue - 2000;
       LoadLoadedFileOnChannel(ChIdx,
                               True);
@@ -1831,7 +1997,6 @@ begin
   else
     if (TagValue >= 1000) then
       begin
-
         ChIdx := TagValue - 1000;
         LoadLoadedFileOnChannel(ChIdx,
                                 False);
@@ -1864,6 +2029,7 @@ var
   var
     L: TList<TRDJTrack>;
     I: Integer;
+
   begin
 
     Result := False;
@@ -1876,7 +2042,6 @@ var
 
       for I := 0 to L.Count - 1 do
         begin
-
           if SameText(ExpandFileName(L[I].FullPath),
                       ExpandFileName(AFileName)) then
             begin
@@ -1986,7 +2151,6 @@ begin
 
   if (FCurrentPlaylist = nil) then
     begin
-
       SetStatus('No playlist selected.');
       Exit;
     end;
@@ -1994,10 +2158,12 @@ begin
   if not GetLoadedFileNameFromEdit(FileName) then
     Exit;
 
+  if IsRdjM3u8(FileName) then
+    Exit(ImportPlaylistFile(FileName, True));
+
   if not FindLibraryTrackByFullPath(FileName,
                                     Track) then
     begin
-
       TFileNameParser.ResolveArtistTitle(FileName,
                                          '',
                                          '',
@@ -2039,7 +2205,6 @@ begin
   // update the library before the playlist entry is created.
   if (Track.DurationMs <= 0) then
     begin
-
       Track.DurationMs := ReadAudioDurationMs(FileName);
       if (Track.DurationMs > 0) then
         FLibrary.AddOrUpdateTrack(Track);
@@ -2069,10 +2234,10 @@ begin
   // visible row, never the currently selected row.
   if (grdPlaylist.RowCount > NewIndex + 1) then
     begin
-
-      grdPlaylist.Cells[1, NewIndex + 1] := Track.Artist;
-      grdPlaylist.Cells[2, NewIndex + 1] := Track.Title;
-      grdPlaylist.Cells[3, NewIndex + 1] := FormatDurationMs(Track.DurationMs);
+      grdPlaylist.Cells[1, NewIndex + 1] := RDJAudioStatusText(rasUnchecked);
+      grdPlaylist.Cells[2, NewIndex + 1] := Track.Artist;
+      grdPlaylist.Cells[3, NewIndex + 1] := Track.Title;
+      grdPlaylist.Cells[4, NewIndex + 1] := FormatDurationMs(Track.DurationMs);
     end;
 
   SetStatus(Format('Added "%s - %s" to playlist "%s".',
@@ -2102,7 +2267,6 @@ begin
 
   if not GetLoadedFileNameFromEdit(FileName) then
     begin
-
       Result := HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
       Exit;
     end;
@@ -2110,6 +2274,18 @@ begin
   Deck := MainMDIFrm.GetChannelDeck(AChannelIndex);
   if not Assigned(Deck) then
     Exit;
+
+  if IsRdjM3u8(FileName) then
+    begin
+      if ImportPlaylistFile(FileName, False) then
+        begin
+          if AStartPlayback then
+            Result := Deck.PlayPlaylistByID(FCurrentPlaylist.Info.PlaylistID)
+          else
+            Result := Deck.LoadPlaylistByID(FCurrentPlaylist.Info.PlaylistID);
+        end;
+      Exit;
+    end;
 
   DisplayName := Trim(edFileName.Text);
   if (DisplayName = '') then
@@ -2120,7 +2296,6 @@ begin
 
   if SUCCEEDED(Result) then
     begin
-
       if AStartPlayback then
         SetStatus(Format('Playing "%s" on channel %d.',
                          [DisplayName, AChannelIndex + 1]))
@@ -2154,7 +2329,6 @@ begin
   // Prelisten targets.
   for i := 0 to MainMDIFrm.GetChannelDeckCount() - 1 do
     begin
-
       if not Assigned(MainMDIFrm.GetChannelDeck(i)) then
         Continue;
 
@@ -2173,7 +2347,6 @@ begin
   // Load-only targets.
   for i := 0 to MainMDIFrm.GetChannelDeckCount() - 1 do
     begin
-
       if not Assigned(MainMDIFrm.GetChannelDeck(i)) then
         Continue;
 
@@ -2275,7 +2448,6 @@ begin
 
   if not FileExists(Track.FullPath) then
     begin
-
       SetStatus('File does not exist anymore.');
       Exit;
     end;
@@ -2427,5 +2599,149 @@ begin
       SetStatus(Format('Failed to prelisten selected track on channel %d.',
                        [AChannelIndex + 1]));
 end;
+
+
+function TfrmPlaylistEditor.ImportPlaylistFile(const AFileName: string;
+                                               const AAppend: Boolean): Boolean;
+var
+  Imported: TRDJPlaylist;
+  Target: TRDJPlaylist;
+  I: Integer;
+  BeforeCount: Integer;
+  Missing: Integer;
+  Unusable: Integer;
+
+begin
+
+  Result := False;
+
+  if AAppend and not Assigned(FCurrentPlaylist) then
+    begin
+      SetStatus('Select a destination playlist first.');
+      Exit;
+    end;
+
+  Target := nil;
+  BeforeCount := 0;
+
+  if AAppend then
+    begin
+      Target := FCurrentPlaylist;
+      BeforeCount := Target.Count;
+    end;
+
+  try
+    Imported := FPlaylistMgr.ImportM3u8(AFileName,
+                                        Target);
+    CancelAudioChecks;
+    FreeAndNil(FCurrentPlaylist);
+    FCurrentPlaylist := Imported;
+    RefreshPlaylistsCombo();
+    cbPlaylists.ItemIndex := cbPlaylists.Items.IndexOfObject(TObject(NativeInt(Imported.Info.PlaylistID)));
+    RefreshLibraryGrid(edtSearch.Text);
+    RefreshPlaylistGrid();
+    UpdatePlaylistDurationStatus();
+    Missing := 0;
+    Unusable := 0;
+
+    for I := BeforeCount to Imported.Count - 1 do
+      begin
+        if Imported[I].AudioStatus = rasMissing then
+          Inc(Missing)
+        else
+          if Imported[I].AudioStatus in [rasNoAudio, rasUnsupported] then
+            Inc(Unusable);
+      end;
+
+    SetStatus(Format('Imported %d track(s) into "%s"; %d missing, %d without supported audio. Review Audio status.',
+                      [Imported.Count - BeforeCount, Imported.Info.Name, Missing, Unusable]));
+    Result := True;
+
+  except
+    on E: Exception do
+    begin
+      SetStatus('Playlist import failed: ' + E.Message);
+      MessageDlg(E.Message, mtError, [mbOK], 0);
+    end;
+  end;
+end;
+
+
+procedure TfrmPlaylistEditor.btnImportM3u8Click(Sender: TObject);
+begin
+  if PlaylistBrowser.Execute then
+    ImportPlaylistFile(PlaylistBrowser.FileURI, False);
+end;
+
+
+procedure TfrmPlaylistEditor.btnExportM3u8Click(Sender: TObject);
+var
+  SaveDialog: TSaveDialog;
+
+begin
+
+  if not Assigned(FCurrentPlaylist) or (FCurrentPlaylist.Count = 0) then
+    begin
+      SetStatus('Select a playlist containing tracks to export.');
+      Exit;
+    end;
+
+  SaveDialog := TSaveDialog.Create(Self);
+
+  try
+    SaveDialog.Title := 'Export playlist as M3U8';
+    SaveDialog.Filter := 'M3U8 playlists (*.m3u8)|*.m3u8';
+    SaveDialog.DefaultExt := 'm3u8';
+    SaveDialog.FileName := 'playlist.m3u8';
+    SaveDialog.Options := SaveDialog.Options + [ofOverwritePrompt, ofPathMustExist];
+
+    if SaveDialog.Execute then
+      begin
+        try
+          WriteRdjM3u8(SaveDialog.FileName, FCurrentPlaylist);
+          SetStatus('Exported playlist to ' + SaveDialog.FileName);
+        except
+          on E: Exception do
+            begin
+              SetStatus('Playlist export failed: ' + E.Message);
+              MessageDlg(E.Message, mtError, [mbOK], 0);
+            end;
+      end;
+    end;
+  finally
+    SaveDialog.Free();
+  end;
+end;
+
+
+
+procedure TfrmPlaylistEditor.grdPlaylistMouseMove(Sender: TObject;
+                                                    Shift: TShiftState;
+                                                    X: Integer;
+                                                    Y: Integer);
+var
+  Column, Row: Integer;
+  Entry: TRDJPlaylistEntry;
+
+begin
+
+  grdPlaylist.MouseToCell(X,
+                          Y,
+                          Column,
+                          Row);
+
+  if Assigned(FCurrentPlaylist) and (Row > 0) and (Row <= FCurrentPlaylist.Count) then
+    begin
+      Entry := FCurrentPlaylist[Row - 1];
+      grdPlaylist.Hint := Entry.Track.FullPath + sLineBreak + RDJAudioStatusText(Entry.AudioStatus);
+
+      if (Entry.AudioCheckResult <> 0) then
+        grdPlaylist.Hint := grdPlaylist.Hint + Format(' (0x%.8x)',
+                                                      [Cardinal(Entry.AudioCheckResult)]);
+    end
+  else
+    grdPlaylist.Hint := '';
+end;
+
 
 end.
