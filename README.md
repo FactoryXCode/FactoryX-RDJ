@@ -49,7 +49,8 @@ FxRecordAdmin is a tool that is able to control FxRecord within the local networ
 An FxAlert App running on smartphones or pc's is provided to watch FxRecord and alert admins of the recording/server status.  
 
 **Live Sample**  
-For a live sample, you can connect with [FactoryXradio](https://factoryxradio.asuscomm.com) The camera is off and an artwork picture is shown, the audio is served by a playlist.  
+For a live sample, listen and watch [FactoryXradio](https://factoryxradio.asuscomm.com)  
+The camera is off and an artwork picture is shown, the audio is served by a playlist, FxServe is the proxy server being used.  
   
   
 The current decks configuration has been limited to:
@@ -111,11 +112,8 @@ The applications include **32-bit and 64-bit releases**. Bundled Caddy and Iceca
 check the [Caddy](https://caddyserver.com/download) and [Icecast](https://www.icecast.org/download/) sites for compatible downloadsand install them separately.
   
   
-  
-Setup lets users choose components, application and data folders, recording
-locations, network access and optional service registration. Existing settings,
-customized website files and recordings are preserved.  
-  
+Setup lets users choose components, application and data folders, recording locations, network access and optional service registration.  
+Existing settings, customized website files and recordings are preserved.    
 See the user guide for installation instructions.  
   
 # Download the Windows Installer [here](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.0.6-Setup.exe)

@@ -3,10 +3,10 @@
 Version: 4.1.0
 
 RDJ Pro is the extended RDJ sample application.  
-It combines MfPack, Microsoft Media Foundation, Core Audio, WASAPI, VCL, FxServe or Caddy, and browser Media Source Extensions into one live audio/video DJ and broadcast application.  
+It combines MfPack, Microsoft Media Foundation, Core Audio, WASAPI, Chromecast, HEOS, FxServe or Caddy and browser Media Source Extensions into one live audio/video DJ and broadcast application.  
   
 The project is larger than a small sample because it shows how several real-time Windows media technologies can work together in one application: local DJ playback,
-microphone and loopback capture, audio processing, recording, playlist editing, and browser-based broadcasting.  
+microphone and loopback capture, audio processing, recording, playlist editing and browser-based broadcasting.  
   
 ## What RDJ Pro Does  
   
@@ -18,7 +18,7 @@ A separate PFL/cue/headphone output can be enabled for monitoring.
   
 The broadcast path publishes the live program to a browser.  
 The browser does not need Icecast for the RDJ Pro video path.  
-FxServe or Caddy serves the web page, JSON metadata, artwork, and fragmented MP4 media files.  
+FxServe or Caddy serves the web page, JSON metadata, artwork and fragmented MP4 media files.  
   
 ## Main Technologies  
   
@@ -42,11 +42,11 @@ The local RDJ Pro application keeps the desktop side and browser side separate.
   
 On the desktop side:  
   
-1. Decks, loopback inputs, and microphone input produce audio.
+1. Decks, loopback inputs and microphone input produce audio.
 2. RDJ Pro mixes and processes the audio.
 3. The result is sent to the selected master output.
 4. Optional monitoring goes to the headphone/PFL output.
-5. Optional local recording can save WAV, FLAC, or MP4 depending on the recorder path.
+5. Optional local recording can save WAV, FLAC or MP4 depending on the recorder path.
   
 On the video side:  
   
@@ -66,7 +66,7 @@ The master EQ is initialized with `RampMs = 30` (Smooth).
 Off uses 0 ms, Fast 10 ms, Smooth 30 ms and Manual accepts 0–5000 ms.  
 Gains move linearly in dB on the audio processing thread, counted in sample frames.  
 Filter histories are retained; coefficients update every 32 frames during a transition and at its exact endpoint.  
-Retargeting begins from current gains, and unchanged settings do not restart the transition.  
+Retargeting begins from current gains and unchanged settings do not restart the transition.  
 A new stream format starts at the configured tuning. Bypass remains immediate.  
   
 Offline native tests compare the plotted response with the MFT impulse response at 44.1/48 kHz and verify ramp timing, retargeting, packet-size-independent audio output, VCL mode selection and input validation on Win32/Win64.  
@@ -76,7 +76,7 @@ The microphone/channel/loopback crossfade tests cover different slider ranges, b
   
 RDJ Pro can send its live stereo Masterdeck mix to a Denon or Marantz HEOS receiver.  
 The separate **HEOS Remote** window opens from the main **HEOS** button.  
-**Stream RDJ** is an on/off toggle: checked requests streaming, and clicking it again stops the local sender and queues a HEOS stop command.  
+**Stream RDJ** is an on/off toggle: checked requests streaming and clicking it again stops the local sender and queues a HEOS stop command.  
 A checked button is not proof that the receiver is already audible; check the status/log and HTTP request count while the receiver connects.  
   
 RDJ's channel decks and playlist editor manage playback.  
@@ -152,7 +152,7 @@ FactoryX-HEOS-CLI supplies `Heos.Cli`, `Heos.Commands`, `Heos.Discovery`, `Heos.
   
 The integration has been tested with Delphi XE7 up to 13.1 for Win32 and Win64.  
 Actual receiver buffering and listening level depend on the device and network.  
-See [HEOS integration notes](../HEOS-INTEGRATION.md) for operation and troubleshooting.  
+See [HEOS integration notes](HEOS-INTEGRATION.md) for operation and troubleshooting.  
   
 ## Browser Broadcast Flow  
   
@@ -167,11 +167,12 @@ The high-level flow is:
 5. RDJ Pro extracts init data and moof+mdat fragments.
 6. RDJ Pro patches fragment sequence and decode-time metadata for browser MSE playback.
 7. Several small internal Media Foundation fragments are grouped into larger public fragments.
-8. RDJPro writes `init.mp4`, `patched_frag_XXXXXX.m4s`, and `live.json`.
+8. RDJPro writes `init.mp4`, `patched_frag_XXXXXX.m4s` and `live.json`.
 9. A mirror thread copies those files to the Caddy server folder.
-10. The browser polls `live.json`, fetches the fragment files, and appends them to a MediaSource SourceBuffer.
+10. The browser polls `live.json`, fetches the fragment files and appends them to a MediaSource SourceBuffer.
   
-The public browser stream is therefore not one endlessly growing MP4 file. It is a moving set of small files:  
+The public browser stream is therefore not one endlessly growing MP4 file.  
+It is a moving set of small files:  
   
 - `init.mp4`
 - `live.json`
@@ -291,7 +292,7 @@ The basic browser behavior is:
 7. Keep polling `live.json` and append newer fragments.
 8. Drop old buffered ranges so playback stays near live.
   
-The browser also reads `nowplaying.json` for artist, title, cover art, DJ name, and listener count.  
+The browser also reads `nowplaying.json` for artist, title, cover art, DJ name and listener count.  
   
 ## Now Playing And Listener Count  
   
@@ -319,7 +320,7 @@ log {
 }
 ```
   
-RDJPro reads recent Caddy log entries, counts unique recent client IP addresses that request live stream URLs, and writes that count into `nowplaying.json`.  
+RDJPro reads recent Caddy log entries, counts unique recent client IP addresses that request live stream URLs and writes that count into `nowplaying.json`.  
   
 ## Reliability Measures  
   
@@ -363,7 +364,7 @@ RDJPro uses retry logic for file replacement because the web server, browsers, S
 Long-running broadcasts can produce a huge amount of debug text.  
 When running inside the Delphi IDE, the IDE debug-output buffer can become a problem by itself.  
 High-frequency logs are therefore throttled.  
-Important state changes, errors, and occasional progress markers remain visible, but per-fragment debug output is reduced.  
+Important state changes, errors and occasional progress markers remain visible, but per-fragment debug output is reduced.  
   
 ## Operational Checklist  
   
@@ -384,9 +385,9 @@ For a stable RDJPro browser broadcast:
   
 Main RDJPro files:
 
-- `frmMainMDI.pas` handles application-level setup, now-playing JSON, listener count, and global state.
-- `dlgMediaServer.pas` handles broadcast controls, web file publishing, live MSE manifest generation, and the mirror thread.
-- `RDJ.RdjPro.BroadcastFmp4Recorder.pas` handles Media Foundation fMP4 recording, byte-stream observation, fragment extraction, and fragment patching.
+- `frmMainMDI.pas` handles application-level setup, now-playing JSON, listener count and global state.
+- `dlgMediaServer.pas` handles broadcast controls, web file publishing, live MSE manifest generation and the mirror thread.
+- `RDJ.RdjPro.BroadcastFmp4Recorder.pas` handles Media Foundation fMP4 recording, byte-stream observation, fragment extraction and fragment patching.
 - `RDJ.JSon.pas` writes and reads browser JSON state.
 - `dlgHeosRemote.pas/.dfm` implements the separate HEOS Remote window and receiver controls.
 - `RDJ.HeosOutput.pas` queues the Masterdeck PCM copy and manages the AAC worker.
@@ -442,9 +443,9 @@ The needed hardware as the best configuration is:
   
 ## Summary  
     
-RDJ Pro uses Media Foundation for the hard media work: capture, encode, mux, and write fragmented MP4.  
+RDJ Pro uses Media Foundation for the hard media work: capture, encode, mux and write fragmented MP4.  
 RDJ Pro adds the live-broadcast layer around it: observing the fMP4 byte stream, extracting and patching fragments,
-grouping fragments for practical browser delivery, publishing a rolling manifest, mirroring to the web server, and feeding a browser MSE player.  
+grouping fragments for practical browser delivery, publishing a rolling manifest, mirroring to the web server and feeding a browser MSE player.  
 The result is a Windows desktop DJ application that can broadcast synchronized audio/video to modern browsers using standard web playback technology and FxServe or Caddy.  
   
 ## Background AAC audio  
@@ -452,7 +453,7 @@ The result is a Windows desktop DJ application that can broadcast synchronized a
 The public broadcast automatically supplies a separate AAC stream for audio-only listeners, with no extra controls.  
 Browser/PWA playback continues using MP4 fragments.  
 AAC follows broadcast start/stop and Master volume/balance, stays independent of private HEOS output and retries failures without stopping MP4.  
-See [background AAC setup and technical notes](https://github.com/FactoryXCode/FactoryX-RDJ/blob/main/RadioDJ/MfRdjPro/Docs/AUDIO-RADIO.md).  
+See [background AAC setup and technical notes](AUDIO-RADIO.md).  
 
 ---
   

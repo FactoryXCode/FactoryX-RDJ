@@ -78,7 +78,7 @@ Final listening/latency verification should be done with your receiver and norma
 - If HTTP requests arrive but audio is silent, check RDJ playback, both Master faders, receiver zone power, receiver mute and receiver volume.
 - Receiver buffering creates a delay from the local master output. HEOS is not a replacement for the immediate PFL/cue output.
   
-See the [technical handout](<Docs/RDJPro TechStuff.md>) for the full signal path and source-unit responsibilities, and the [setup guide](<Docs/RDJPro Step-by-Step Setup.md>)
+See the [technical handout](RDJPro%20TechStuff.md) for the full signal path and source-unit responsibilities, and the [setup guide](RDJPro%20Step-by-Step%20Setup.md)
 for component packages and project search paths.  
   
 ## Background AAC audio  
