@@ -134,7 +134,13 @@ For public HTTPS audio, configure FxServe's INI `[Radio]` section with
 not automatically enable this upstream. Allow the AAC listener through the
 appropriate firewall rule when FxServe runs on another PC. See the installed
 `Docs\RDJPro\AUDIO-RADIO.md` for settings and lifecycle details.
-
+  
+## Implementation of M3U8 (4.0.0.7)  
+  
+Added Import and export M3U8 playlistfiles in the Playlist editor.  
+M3U8 can be imported and will be a SQLite playlist. An export from an SQLite playlist will result in a M3U8 file.  
+  
+  
 This release also includes RDJ Pro's broadcast-recorder recovery changes and
 FxServe's corrected WAN response handling for continuous AAC streams.
 
