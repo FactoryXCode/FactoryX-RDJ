@@ -39,13 +39,10 @@ locations, network access and optional service registration. Existing settings,
 customized website files and recordings are preserved.
 
 See the [user guide](USER-GUIDE.md) for installation instructions and
-[maintenance guide](MAINTAINING.md) for building and updating Setup.
-
-
-
-## Download DJSuite [here](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.0.6-Setup.exe).
-
-
-
+  
+  
+## Download DJSuite [here](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.0.7-Setup.exe).
+  
+  
 Copyright © FactoryX. All rights reserved.
 
