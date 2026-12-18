@@ -60,22 +60,12 @@
 //==============================================================================
 unit RDJ.AudioCheckThread;
 
-{$IFDEF FPC}
-{$I MfPack.Fpc.inc}
-{$ENDIF}
-
 interface
 
 uses
-{$IFDEF FPC}
-  SysUtils,
-  Classes,
-  SyncObjs,
-{$ELSE}
   System.SysUtils,
   System.Classes,
   System.SyncObjs,
-{$ENDIF}
   RDJ.PlaylistTypes,
   RDJ.AudioValidation;
 

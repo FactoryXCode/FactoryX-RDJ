@@ -60,22 +60,12 @@
 //==============================================================================
 unit RDJ.AudioValidation;
 
-{$IFDEF FPC}
-{$I MfPack.Fpc.inc}
-{$ENDIF}
-
 interface
 
 uses
-{$IFDEF FPC}
-  Windows,
-  SysUtils,
-  Generics.Collections,
-{$ELSE}
   Winapi.Windows,
   System.SysUtils,
   System.Generics.Collections,
-{$ENDIF}
   RDJ.PlaylistTypes;
 
 type

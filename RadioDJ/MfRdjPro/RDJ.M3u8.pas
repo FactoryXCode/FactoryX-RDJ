@@ -60,24 +60,13 @@
 //==============================================================================
 unit RDJ.M3u8;
 
-{$IFDEF FPC}
-{$I MfPack.Fpc.inc}
-{$ENDIF}
-
 interface
 
 uses
-{$IFDEF FPC}
-  Windows,
-  SysUtils,
-  Classes,
-  Generics.Collections,
-{$ELSE}
   WinApi.Windows,
   System.SysUtils,
   System.Classes,
   System.Generics.Collections,
-{$ENDIF}
   RDJ.PlaylistTypes;
 
 type
@@ -99,7 +88,7 @@ implementation
 
 const
   MaximumDepth = 32;
-  ExportWriteThrough = $00000008; // MOVEFILE_WRITE_THROUGH; absent from some FPC Windows units.
+  ExportWriteThrough = $00000008; // MOVEFILE_WRITE_THROUGH.
   MaximumEntries = 10000;
   MaximumFileBytes = 8 * 1024 * 1024;
   MaximumTotalBytes = 32 * 1024 * 1024;
@@ -182,11 +171,7 @@ var
       DisplayTitle := '';
       DurationMs := 0;
 
-{$IFDEF FPC}
-      FormatSettings := DefaultFormatSettings;
-{$ELSE}
       FormatSettings := TFormatSettings.Create;
-{$ENDIF}
 
       FormatSettings.DecimalSeparator := '.';
 
