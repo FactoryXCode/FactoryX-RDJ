@@ -52,20 +52,8 @@ An FxAlert App running on smartphones or pc's is provided to watch FxRecord and 
 For a live sample, listen and watch [FactoryXradio](https://factoryxradio.asuscomm.com)  
 The camera is off and an artwork picture is shown, the audio is served by a playlist, FxServe is the proxy server being used.  
   
-  
-The current decks configuration has been limited to:
-- 16 Channel decks;
-- 4 Loopback decks;
-- 16 Effects slots, with 3 in use by 3-band EQ, Flanger/Echo and Compressor/Limiter MFTs;
-  
-The number of channel decks have been tested up to 22, without memory and latency issues on a Core i7 9th gen, 16 Gb laptop.  
-Changing those fixed limits can be done in RDJ.Setup.pas:  
-''const
-  
-MAX_CHANNELS = 16;  
-MAX_LOOPBACK_DECKS = 4;  
-MAX_FX_SLOTS = 16;''  
-
+**What brings RDJ Pro**
+Read the [features and comparison](Docs/RDJPRO-FEATURES-AND-COMPARISON.md)
   
 **Important note:**  
 Before opening the project in the IDE, make sure you have all needed components installed (see instructions).
@@ -116,9 +104,8 @@ Setup lets users choose components, application and data folders, recording loca
 Existing settings, customized website files and recordings are preserved.    
 See the user guide for installation instructions.  
   
-# Download the Windows Installer [here](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.0.6-Setup.exe)
-  
-\---
+# Download the Windows Installer [here](releases/download/DJSuite/FactoryX-DJSuite-4.0.0.8-Setup.zip)
+
   
 **Copyright (c) FactoryX. All rights reserved.**  
   
