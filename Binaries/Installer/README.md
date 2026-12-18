@@ -4,8 +4,8 @@
 
 DJSuite is a Windows setup application for installing the binaries RDJ or RDJ Pro and
 the optional tools needed to broadcast, serve and record a radio station.
-It can be used on a studio PC, server or another recording PC. Every
-installation includes either RDJ or RDJ Pro.
+It can be used on a studio PC, server or another recording PC.
+Every installation includes either RDJ or RDJ Pro.
 
 &#x20;
 
@@ -13,7 +13,7 @@ installation includes either RDJ or RDJ Pro.
 
 ## What's included
 
-* **RDJ** — audio radio broadcasting application.
+* **RDJ** — audio mixer application (supports IceCast and Caddy).
 * **RDJ Pro** — audio and video radio broadcasting application.
 * **FxServe** — optional web and broadcast server.
 * **FxServe Admin** — optional FxServe administration tool.
@@ -26,6 +26,9 @@ SQLite libraries and setup guides.
 
 &#x20;
 
+## HEOS and Chromecast
+RDJ Pro supports Denon remote and Chromecast devices, like Android TV, JBL speakers and others that has Chromecast implemented.
+
 &#x20;
 
 The FactoryX applications include **32-bit and 64-bit releases**. Bundled
@@ -35,14 +38,12 @@ check the [Caddy](https://caddyserver.com/download) and [Icecast](https://www.ic
 &#x20;
 
 Setup lets users choose components, application and data folders, recording
-locations, network access and optional service registration. Existing settings,
-customized website files and recordings are preserved.
+locations, network access and optional service registration.
+Existing settings, customized website files and recordings are preserved.
 
-See the [user guide](USER-GUIDE.md) for installation instructions and
-  
-  
-## Download DJSuite [here](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.0.7-Setup.exe).
-  
-  
+
+## Updates and documentation
+For the latest updates and documentation check: [FactoryX-RDJ on Github](https://github.com/FactoryXCode/FactoryX-RDJ)
+
 Copyright © FactoryX. All rights reserved.
 

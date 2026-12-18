@@ -8,14 +8,14 @@ Use Windows 10 22H2 or later. Windows N editions and Windows Server may need the
 After installing, choose the actual audio devices and broadcast settings in the
 mixer's setup; personal device assignments are not bundled.
   
-## 4.0.0.6 refresh — 09 December 2026
+## Version 4.0.0.8  — 18 December 2026
 
 This refreshed package includes the RDJ Pro microphone On/Off toggle, percentage-scaled relative crossfade,
 Masterdeck visualizer recovery and master EQ response graph with gain smoothing (Smooth, 30 ms, by default).  
 RDJ also includes the updated file browser and shared components.  
 All six FactoryX applications were rebuilt for 32-bit and 64-bit; the bundled third-party versions are unchanged.
 
-The installed RDJ Pro update notes and GUI guide describe the new controls. This is a refreshed build of 4.0.0.6.
+The installed RDJ Pro update notes and GUI guide describe the new controls. This is a refreshed build of 4.0.0.7.
 
 ## Install
   
@@ -77,7 +77,7 @@ Caddy is launched through **Caddy console**; this package does not pretend that
   
 ## RDJ Pro HEOS receiver output
 
-Version **4.0.0.5** includes RDJ Pro's integrated HEOS Remote for Denon/Marantz
+Version **4.0.0.8** includes RDJ Pro's integrated HEOS Remote for Denon/Marantz
 HEOS devices in both 32-bit and 64-bit releases. It is part of RDJ Pro; there
 is no separate installer component or Delphi package to install on the target PC.
 
@@ -120,7 +120,7 @@ operation; the source setup guide's Delphi package instructions apply only when
 building from source. End users need Windows Media Foundation with AAC encoding
 available, and no Delphi runtime packages or standalone HEOS executable.
 
-## Background AAC and broadcast recovery (4.0.0.6)
+## Background AAC and broadcast recovery
 
 RDJ Pro automatically supplies background AAC while its public broadcast is
 active. The default direct audio address is
@@ -135,7 +135,7 @@ not automatically enable this upstream. Allow the AAC listener through the
 appropriate firewall rule when FxServe runs on another PC. See the installed
 `Docs\RDJPro\AUDIO-RADIO.md` for settings and lifecycle details.
   
-## Implementation of M3U8 (4.0.0.7)  
+## Implementation of M3U8  
   
 Added Import and export M3U8 playlistfiles in the Playlist editor.  
 M3U8 can be imported and will be a SQLite playlist. An export from an SQLite playlist will result in a M3U8 file.  
