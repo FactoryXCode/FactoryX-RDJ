@@ -9,9 +9,6 @@ In the studio or listening room, send the mix to compatible Chromecast devices, 
 
 **Prepare the show. Follow the clock. Take the microphone. Keep your audience connected.**
 
-Feature review: **18 December 2026**. This guide describes the current Delphi and FPC Windows sources and the companion web deployment.
-Hardware, installed codecs, browser capabilities and server configuration determine which optional paths are available in a particular installation.
-
 ## RDJ Pro at a glance
 
 | Capability | What it brings to your station |
