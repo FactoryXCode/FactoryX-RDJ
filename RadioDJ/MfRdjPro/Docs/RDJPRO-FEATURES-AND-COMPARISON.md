@@ -1,4 +1,4 @@
-# RDJ Pro — Your studio. Your schedule. Your audience.
+# RDJ Pro — Your radio studio.
 
 ## Live radio, playlist automation and visual broadcasting in one workspace
 
