@@ -207,6 +207,8 @@ type
     Label1: TLabel;
 
 
+    btnDjBreakIn: TMPxpButton;
+    procedure btnDjBreakInClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure FormShow(Sender: TObject);
@@ -258,6 +260,12 @@ type
   private
     { Private declarations }
 
+    FDjBreakInActive: Boolean;
+    FBreakInPreviousRunning: Boolean;
+    FBreakInPreviousMuted: Boolean;
+    FBreakInPreviousVolume: Integer;
+    FBreakInMicOnEnabled: Boolean;
+    FBreakInMuteEnabled: Boolean;
     FEngine: TMfMicrophoneDeckEngine;
 
     FMixerRegistered: Boolean;
@@ -280,6 +288,7 @@ type
     procedure UpdateMeterUi();
     procedure ClearMeters();
 
+    procedure UpdateDjBreakInButton;
     procedure BuildDefaultUi();
     procedure ApplyAllSettings();
     procedure ApplyInputGain();
@@ -325,8 +334,6 @@ type
     function TrackToGateFloorDb(): Single;
     function TrackToGateHoldMs(): Single;
 
-    procedure StartEngine();
-    procedure StopEngine();
 
     procedure RegisterToMixer();
     procedure UnregisterFromMixer();
@@ -335,9 +342,18 @@ type
     procedure ApplyPflToMixer();
     procedure ApplyTwoDeckXFade(const ANewPos: Integer);
 
+  protected
+    procedure StartEngine(); virtual;
+    procedure StopEngine(); virtual;
+    function MicrophoneRunning(): Boolean; virtual;
+
   public
+    procedure BeginDjBreakIn;
+    procedure EndDjBreakIn;
+    property DjBreakInActive: Boolean read FDjBreakInActive;
     { Public declarations }
 
+    procedure StopForPlanner;
     procedure ApplyExternalCrossFadeDelta(const ADelta: Double);
 
     function MixerReadOutputPcmFloat32(const Frames: Integer;
@@ -398,6 +414,9 @@ end;
 procedure TFrmMicrophoneDeck.FormDestroy(Sender: TObject);
 begin
 
+  if FDjBreakInActive and (Owner is TMainMDIFrm) then
+    TMainMDIFrm(Owner).ReleaseDjBreakInDeck(Self);
+
   tmrUi.Enabled := False;
 
   StopEngine();
@@ -426,6 +445,9 @@ end;
 procedure TFrmMicrophoneDeck.FormClose(Sender: TObject;
                                        var Action: TCloseAction);
 begin
+
+  if FDjBreakInActive and (Owner is TMainMDIFrm) then
+    TMainMDIFrm(Owner).ReleaseDjBreakInDeck(Self);
 
   tmrUi.Enabled := False;
   StopEngine();
@@ -1653,6 +1675,103 @@ begin
 end;
 
 
+function TfrmMicrophoneDeck.MicrophoneRunning(): Boolean;
+begin
+
+  Result := Assigned(FEngine) and FEngine.IsRunning();
+end;
+
+
+procedure TfrmMicrophoneDeck.UpdateDjBreakInButton;
+begin
+
+  btnDjBreakIn.Checked := FDjBreakInActive;
+  if FDjBreakInActive then
+    btnDjBreakIn.Caption := 'BREAK-IN ACTIVE (Ctrl+Shift+B)'
+  else
+    btnDjBreakIn.Caption := 'DJ break-in (Ctrl+Shift+B)';
+end;
+
+
+procedure TfrmMicrophoneDeck.BeginDjBreakIn;
+begin
+
+  if FDjBreakInActive then
+    Exit;
+  FBreakInPreviousRunning := MicrophoneRunning();
+  FBreakInPreviousMuted := chkMute.Checked;
+  FBreakInPreviousVolume := tbVolume.Position;
+  FBreakInMicOnEnabled := chkMicOn.Enabled;
+  FBreakInMuteEnabled := chkMute.Enabled;
+  FDjBreakInActive := True;
+  chkMicOn.Enabled := False;
+  chkMute.Enabled := False;
+  UpdateDjBreakInButton;
+  try
+
+    if not FBreakInPreviousRunning then
+      StartEngine();
+    if not MicrophoneRunning() then
+      raise Exception.Create('The microphone did not start.');
+    if tbVolume.Position <= 0 then
+      tbVolume.Position := 100;
+    chkMute.Checked := False;
+    ApplyVolumeToMixer();
+    ApplyMute();
+    ApplyPFL();
+  except
+
+    // Keep break-in active if cleanup fails, so a failed mic stop cannot
+    // silently release the schedule or restore full programme audio.
+    EndDjBreakIn;
+    raise;
+  end;
+end;
+
+
+procedure TfrmMicrophoneDeck.EndDjBreakIn;
+begin
+
+  if not FDjBreakInActive then
+    begin
+
+      UpdateDjBreakInButton;
+      Exit;
+    end;
+  try
+
+    if not FBreakInPreviousRunning then
+      begin
+
+        StopEngine();
+        if MicrophoneRunning() then
+          raise Exception.Create('The microphone is still running. DJ break-in remains active.');
+      end;
+    chkMute.Checked := FBreakInPreviousMuted;
+    tbVolume.Position := FBreakInPreviousVolume;
+    ApplyVolumeToMixer();
+    ApplyMute();
+    ApplyPFL();
+    chkMicOn.Enabled := FBreakInMicOnEnabled;
+    chkMute.Enabled := FBreakInMuteEnabled;
+    FDjBreakInActive := False;
+  finally
+
+    UpdateDjBreakInButton;
+  end;
+end;
+
+
+procedure TfrmMicrophoneDeck.btnDjBreakInClick(Sender: TObject);
+begin
+
+  if Owner is TMainMDIFrm then
+    TMainMDIFrm(Owner).ToggleDjBreakIn
+  else
+    UpdateDjBreakInButton;
+end;
+
+
 procedure TfrmMicrophoneDeck.StartEngine();
 var
   setup: TRDJSetup;
@@ -1683,6 +1802,18 @@ begin
 
   RegisterToMixer();
   SetUiRunning(True);
+end;
+
+
+procedure TfrmMicrophoneDeck.StopForPlanner;
+begin
+
+  if FDjBreakInActive then
+    raise Exception.Create('DJ break-in is active; automatic microphone stop is blocked.');
+
+  StopEngine();
+  if Assigned(FEngine) and FEngine.IsRunning then
+    raise Exception.Create('Microphone capture is still running after stop.');
 end;
 
 
@@ -1720,6 +1851,7 @@ begin
         Exit;
     end;
 
+  Ch.DjBreakInExempt := True;
   Ch.DeckEngineObj := FEngine;
   Ch.OnReadOutputPcmFloat32 := MixerReadOutputPcmFloat32;
   Ch.Enabled := True;

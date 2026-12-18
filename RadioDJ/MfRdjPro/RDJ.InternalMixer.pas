@@ -91,6 +91,7 @@ type
     FEnabled: Boolean;
     FCueEnabled: Boolean;
     FMuted: Boolean;
+    FDjBreakInExempt: Boolean;
     FVolL: Single;
     FVolR: Single;
     FCueVolL: Single;
@@ -106,6 +107,7 @@ type
     property OnReadOutputPcmFloat32: TRDJReadOutputPcmFloat32Event read FOnReadOutputPcmFloat32 write FOnReadOutputPcmFloat32;
     property Enabled: Boolean read FEnabled write FEnabled;
     property CueEnabled: Boolean read FCueEnabled write FCueEnabled;
+    property DjBreakInExempt: Boolean read FDjBreakInExempt write FDjBreakInExempt;
     property Muted: Boolean read FMuted write FMuted;
     property VolL: Single read FVolL write FVolL;
     property VolR: Single read FVolR write FVolR;
@@ -121,6 +123,8 @@ type
     FChannels: TObjectList<TRDJMixerChannel>;
     FChannelSnapshot: TArray<TRDJMixerChannel>;
     FMasterRack: TMfWasApiEffectsRack;
+    FDjBreakInActive: Boolean;
+    FDjBreakInGain: Single;
     FSampleRate: Integer;
     FChannelCount: Integer;
     FSmallWorkBufHits: Integer;
@@ -138,6 +142,10 @@ type
     procedure ClearFloatBuffer(const pData: PSingle;
                                const SampleCount: Integer);
 
+    procedure MixAddDuckedStereo(const InBuf, OutBuf: PSingle;
+                                   const Frames: Integer;
+                                   const GainL, GainR: Single;
+                                   const StartGain, EndGain: Single);
     procedure MixAddStereo(const InBuf: PSingle;
                            const OutBuf: PSingle;
                            const Frames: Integer;
@@ -167,6 +175,7 @@ type
                       const OutMaster: PSingle;
                       const OutCue: PSingle): HRESULT;
 
+    property DjBreakInActive: Boolean read FDjBreakInActive write FDjBreakInActive;
     property MasterRack: TMfWasApiEffectsRack read FMasterRack write FMasterRack;
     property SampleRate: Integer read FSampleRate;
     property ChannelCount: Integer read FChannelCount;
@@ -190,6 +199,7 @@ begin
   FEnabled := True;
   FCueEnabled := False;
   FMuted := False;
+  FDjBreakInExempt := False;
   FVolL := 1.0;
   FVolR := 1.0;
   FCueVolL := 1.0;
@@ -207,6 +217,8 @@ begin
 
   FSampleRate := 0;
   FChannelCount := 2;
+  FDjBreakInGain := 1.0;
+  FDjBreakInActive := False;
   FSmallWorkBufHits := 0;
   FPullErrors := 0;
   FShuttingDown := False;
@@ -391,6 +403,41 @@ begin
 end;
 
 
+procedure TRDJInternalMixer.MixAddDuckedStereo(const InBuf, OutBuf: PSingle;
+                                                const Frames: Integer;
+                                                const GainL, GainR: Single;
+                                                const StartGain, EndGain: Single);
+var
+  Src, Dst: PSingle;
+  I: Integer;
+  Gain, Step: Single;
+
+begin
+
+  if Abs(EndGain - StartGain) < 0.000001 then
+    begin
+
+      MixAddStereo(InBuf, OutBuf, Frames, GainL * EndGain, GainR * EndGain);
+      Exit;
+    end;
+  Src := InBuf;
+  Dst := OutBuf;
+  Gain := StartGain;
+  Step := (EndGain - StartGain) / Frames;
+  for I := 0 to Frames - 1 do
+    begin
+
+      Dst^ := Dst^ + Src^ * GainL * Gain;
+      Inc(Src);
+      Inc(Dst);
+      Dst^ := Dst^ + Src^ * GainR * Gain;
+      Inc(Src);
+      Inc(Dst);
+      Gain := Gain + Step;
+    end;
+end;
+
+
 procedure TRDJInternalMixer.MixAddStereo(const InBuf: PSingle;
                                          const OutBuf: PSingle;
                                          const Frames: Integer;
@@ -483,6 +530,7 @@ var
   VolR: Single;
   CueVolL: Single;
   CueVolR: Single;
+  StartGain, EndGain, TargetGain, FadeStep: Single;
 
 begin
 
@@ -503,6 +551,17 @@ begin
 
   if FShuttingDown or FDestroying then
     Exit(S_OK);
+
+  StartGain := FDjBreakInGain;
+  TargetGain := 1.0;
+  if FDjBreakInActive then
+    TargetGain := 0.0;
+  FadeStep := Frames / Max(1, FSampleRate) * 5.0;
+  if StartGain < TargetGain then
+    EndGain := Min(TargetGain, StartGain + FadeStep)
+  else
+    EndGain := Max(TargetGain, StartGain - FadeStep);
+  FDjBreakInGain := EndGain;
 
   Snapshot := FChannelSnapshot;
 
@@ -547,11 +606,14 @@ begin
         begin
 
           if not Muted then
-            MixAddStereo(@Ch.FWorkBuf[0],
-                         OutMaster,
-                         Frames,
-                         VolL,
-                         VolR);
+            begin
+
+              if Ch.DjBreakInExempt then
+                MixAddStereo(@Ch.FWorkBuf[0], OutMaster, Frames, VolL, VolR)
+              else
+                MixAddDuckedStereo(@Ch.FWorkBuf[0], OutMaster, Frames,
+                                    VolL, VolR, StartGain, EndGain);
+            end;
 
           if CueEnabled then
             MixAddStereo(@Ch.FWorkBuf[0],

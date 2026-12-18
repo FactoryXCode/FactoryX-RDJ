@@ -833,10 +833,11 @@ object MainMDIFrm: TMainMDIFrm
     ShowCaption = False
     TabOrder = 1
     OnMouseDown = pnlCaptionMouseDown
+    ExplicitTop = 729
     object Panel1: TPanel
-      Left = 150
+      Left = 352
       Top = 1
-      Width = 1727
+      Width = 1525
       Height = 107
       Align = alRight
       BevelOuter = bvNone
@@ -1028,7 +1029,7 @@ object MainMDIFrm: TMainMDIFrm
       object mmoTextNotes: TMemo
         Left = 1204
         Top = 0
-        Width = 523
+        Width = 321
         Height = 107
         Hint = 'Notes'
         Align = alRight
@@ -1221,6 +1222,66 @@ object MainMDIFrm: TMainMDIFrm
         ParentShowHint = False
         ShowHint = True
         TabOrder = 6
+      end
+    end
+    object pnlPlanner: TPanel
+      ParentShowHint = False
+      ShowHint = True
+      Hint = 'Planner handovers: DJ TAKEOVER before live starts; PLANNER TAKEOVER before automation resumes. Both warnings use a five-minute countdown.'
+      Left = 1
+      Top = 1
+      Width = 351
+      Height = 107
+      Align = alLeft
+      Caption = 'pnlPlanner'
+      ShowCaption = False
+      TabOrder = 1
+      object lblPlannerSchedule: TLabel
+        ParentShowHint = False
+        ShowHint = True
+        Hint = 'Current/next schedule, five-minute handover warnings and the active DJ break-in. An announcement holds scheduled takeovers until released.'
+        Left = 1
+        Top = 1
+        Width = 349
+        Height = 24
+        Align = alTop
+        Alignment = taCenter
+        Caption = 'Planner schedule information'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWhite
+        Font.Height = -12
+        Font.Name = 'Segoe UI'
+        Font.Style = [fsBold]
+        ParentFont = False
+        Layout = tlCenter
+      end
+      object mmoPlannerScheduleInfo: TMemo
+        Left = 1
+        Top = 25
+        Width = 349
+        Height = 81
+        Hint = 'Planner handover countdowns and DJ BREAK-IN ACTIVE status. Ctrl+Shift+B releases a break-in; programme music stays silent and scheduled takeovers wait until release.'
+        Align = alClient
+        Alignment = taCenter
+        BevelInner = bvNone
+        BevelOuter = bvNone
+        BorderStyle = bsNone
+        Color = 9216
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = 6703871
+        Font.Height = -13
+        Font.Name = 'Segoe UI'
+        Font.Style = [fsBold]
+        Lines.Strings = (
+          'No active planner schedule')
+        ParentFont = False
+        ParentShowHint = False
+        ShowHint = True
+        ReadOnly = True
+        ScrollBars = ssVertical
+        TabOrder = 0
+        ExplicitLeft = 2
+        ExplicitTop = 27
       end
     end
   end

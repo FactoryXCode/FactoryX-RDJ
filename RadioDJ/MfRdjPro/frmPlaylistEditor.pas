@@ -89,12 +89,14 @@ uses
   Vcl.StdCtrls,
   Vcl.ExtCtrls,
   Vcl.Grids,
+  Vcl.ComCtrls,
   Vcl.Menus,
   {FireDAC}
   FireDAC.Stan.Factory,
   {Application}
   RDJ_Common,
   RDJ.PlaylistTypes,
+  frmPlaylistPlanner,
   RDJ.AudioValidation,
   RDJ.AudioCheckThread,
   RDJ.M3u8,
@@ -128,6 +130,7 @@ type
     btnCancelScan: TMPxpButton;
     btnClearLibrary: TMPxpButton;
     btnClearMissingTracks: TMPxpButton;
+    btnPlaylistPlanner: TMPxpButton;
     grdPlaylist: TStringGrid;
     pnlTop: TPanel;
     lblSearch: TLabel;
@@ -194,6 +197,7 @@ type
     procedure LoadedFilePopupClick(Sender: TObject);
     procedure btnClearLibraryClick(Sender: TObject);
     procedure btnClearMissingTracksClick(Sender: TObject);
+    procedure btnPlaylistPlannerClick(Sender: TObject);
     procedure btnCancelScanClick(Sender: TObject);
     procedure btnScanFolderClick(Sender: TObject);
     procedure pnlCaptionMouseDown(Sender: TObject; Button: TMouseButton;
@@ -203,6 +207,9 @@ type
     procedure btnMaxNormalClick(Sender: TObject);
 
   private
+
+    FOnVisibilityChanged: TNotifyEvent;
+    FPlannerDialog: TfrmPlaylistPlanner;
 
     FDb: TRDJPlaylistDb;
     FLibrary: TRDJTrackLibrary;
@@ -255,6 +262,7 @@ type
     function GetSelectedPlaylistIndex(): Integer;
     function GetCurrentPlaylistIDFromCombo(): Integer;
 
+    procedure PlannerVisibilityChanged(Sender: TObject);
     procedure CancelAudioChecks;
     procedure StartAudioChecks;
     procedure AudioCheckTimerTick(Sender: TObject);
@@ -367,8 +375,60 @@ begin
 end;
 
 
+procedure TfrmPlaylistEditor.btnPlaylistPlannerClick(Sender: TObject);
+begin
+
+  if Assigned(FPlannerDialog) then
+    if FPlannerDialog.Visible then
+      begin
+
+        FPlannerDialog.Hide;
+        Exit;
+      end;
+
+  try
+
+    if not Assigned(FPlannerDialog) then
+      begin
+
+        FPlannerDialog := TfrmPlaylistPlanner.Create(Self);
+        FPlannerDialog.OnVisibilityChanged := PlannerVisibilityChanged;
+        FPlannerDialog.Initialize(FDb, FPlaylistMgr, MainMDIFrm.PlaylistPlanner,
+                                    MainMDIFrm.GetChannelDeckCount());
+      end;
+
+    FPlannerDialog.Show;
+    FPlannerDialog.BringToFront;
+  except
+
+    on E: Exception do
+      begin
+
+        if Assigned(FPlannerDialog) then
+          FPlannerDialog.OnVisibilityChanged := nil;
+        FreeAndNil(FPlannerDialog);
+        btnPlaylistPlanner.Checked := False;
+        MessageDlg(E.Message, mtError, [mbOK], 0);
+      end;
+  end;
+end;
+
+
+procedure TfrmPlaylistEditor.PlannerVisibilityChanged(Sender: TObject);
+begin
+
+  btnPlaylistPlanner.Checked := Assigned(FPlannerDialog) and FPlannerDialog.Visible;
+end;
+
+
+
 procedure TfrmPlaylistEditor.FormDestroy(Sender: TObject);
 begin
+
+  if Assigned(FPlannerDialog) then
+    FPlannerDialog.OnVisibilityChanged := nil;
+  FreeAndNil(FPlannerDialog);
+
   CancelAudioChecks;
   FreeAndNil(FAudioCheckTimer);
 
@@ -397,6 +457,17 @@ procedure TfrmPlaylistEditor.FormShow(Sender: TObject);
 begin
 
   ApplyDarkWindowFrame(Handle);
+
+  SetWindowPos(Handle,
+               HWND_TOPMOST,
+               0,
+               0,
+               0,
+               0,
+               SWP_NOMOVE or SWP_NOSIZE or SWP_NOACTIVATE);
+
+  if Assigned(FOnVisibilityChanged) then
+    FOnVisibilityChanged(Self);
 
   if (cbPlaylists.Items.Count > 0) then
     cbPlaylistsChange(Self);
@@ -850,7 +921,10 @@ end;
 
 procedure TfrmPlaylistEditor.AudioCheckFormHide(Sender: TObject);
 begin
+
   CancelAudioChecks;
+  if Assigned(FPlannerDialog) then
+    FPlannerDialog.Hide;
 end;
 
 
@@ -1086,7 +1160,7 @@ begin
   edtSearch.Clear();
   RefreshLibraryGrid('');
   edFileName.Clear();
-  edFileName.Hint := '';
+  edFileName.Hint := 'Selected file: use Open File to choose a file, then right-click here for available actions.';
 end;
 
 
@@ -1128,7 +1202,7 @@ begin
   else
     begin
       edFileName.Text := '';
-      edFileName.Hint := '';
+      edFileName.Hint := 'Selected file: use Open File to choose a file, then right-click here for available actions.';
     end;
 end;
 
@@ -1255,7 +1329,7 @@ begin
     Exit;
 
   Idx := GetSelectedPlaylistIndex();
-  if Idx < 0 then
+  if (Idx < 0) then
     Exit;
 
   FPlaylistMgr.RemovePlaylistItem(FCurrentPlaylist,

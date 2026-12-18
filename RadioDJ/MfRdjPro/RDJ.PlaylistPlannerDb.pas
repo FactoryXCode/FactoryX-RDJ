@@ -63,9 +63,17 @@ unit RDJ.PlaylistPlannerDb;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.Generics.Collections,
-  FireDAC.Comp.Client, FireDAC.Stan.Param, FireDAC.DApt,
-  RDJ.PlaylistDb, RDJ.PlaylistPlanner;
+  {System}
+  System.SysUtils,
+  System.Classes,
+  System.Generics.Collections,
+  {DB}
+  FireDAC.Comp.Client,
+  FireDAC.Stan.Param,
+  FireDAC.DApt,
+  {Application}
+  RDJ.PlaylistDb,
+  RDJ.PlaylistPlanner;
 
 type
 
@@ -77,9 +85,11 @@ type
   TRDJPlannerDb = class
   private
     FDb: TRDJPlaylistDb;
+
     function NewQuery(const ASql: string): TFDQuery;
     procedure Exec(const ASql: string);
-    procedure EnsureRepeatDaysColumn;
+    procedure EnsureRepeatDaysColumn();
+    procedure EnsureItemKindColumn();
 
   public
     constructor Create(ADb: TRDJPlaylistDb);
@@ -91,18 +101,23 @@ type
     function CheckPlan(APlan: TRDJPlan): string;
   end;
 
+
 implementation
 
 constructor TRDJPlannerDb.Create(ADb: TRDJPlaylistDb);
 begin
 
   inherited Create;
+
   FDb := ADb;
+
   Exec('CREATE TABLE IF NOT EXISTS PlaylistPlans (' +
        'PlanID INTEGER PRIMARY KEY AUTOINCREMENT, ' +
        'Name TEXT NOT NULL, ChannelIndex INTEGER DEFAULT 0, ' +
        'RepeatDays INTEGER DEFAULT 0)');
-  EnsureRepeatDaysColumn;
+
+  EnsureRepeatDaysColumn();
+
   Exec('CREATE TABLE IF NOT EXISTS PlaylistPlanItems (' +
        'PlanID INTEGER NOT NULL, SortOrder INTEGER NOT NULL, ' +
        'PlaylistID INTEGER NOT NULL, Enabled INTEGER DEFAULT 1, ' +
@@ -111,10 +126,12 @@ begin
        'RepeatToFill INTEGER DEFAULT 1, BumperFile TEXT, ' +
        'ShowTitle TEXT, DjTitle TEXT, ArtworkFile TEXT, ' +
        'PRIMARY KEY (PlanID, SortOrder))');
+
+  EnsureItemKindColumn();
 end;
 
 
-procedure TRDJPlannerDb.EnsureRepeatDaysColumn;
+procedure TRDJPlannerDb.EnsureRepeatDaysColumn();
 var
   Query: TFDQuery;
   Found: Boolean;
@@ -123,23 +140,53 @@ begin
 
   Found := False;
   Query := NewQuery('PRAGMA table_info(PlaylistPlans)');
-  try
 
+  try
     Query.Open;
     while not Query.Eof do
       begin
-
         if SameText(Query.FieldByName('name').AsWideString, 'RepeatDays') then
           Found := True;
+
         Query.Next;
       end;
-  finally
 
+  finally
     Query.Free;
   end;
 
   if not Found then
     Exec('ALTER TABLE PlaylistPlans ADD COLUMN RepeatDays INTEGER DEFAULT 0');
+end;
+
+
+procedure TRDJPlannerDb.EnsureItemKindColumn();
+var
+  Query: TFDQuery;
+  Found: Boolean;
+
+begin
+
+  Found := False;
+  Query := NewQuery('PRAGMA table_info(PlaylistPlanItems)');
+
+  try
+    Query.Open;
+
+    while not Query.Eof do
+      begin
+        if SameText(Query.FieldByName('name').AsWideString, 'ItemKind') then
+          Found := True;
+
+        Query.Next;
+      end;
+
+  finally
+    Query.Free;
+  end;
+
+  if not Found then
+    Exec('ALTER TABLE PlaylistPlanItems ADD COLUMN ItemKind INTEGER DEFAULT 0');
 end;
 
 
@@ -159,11 +206,11 @@ var
 begin
 
   Query := NewQuery(ASql);
+
   try
+    Query.ExecSQL();
 
-    Query.ExecSQL;
   finally
-
     Query.Free;
   end;
 end;
@@ -178,26 +225,25 @@ begin
 
   Result := TList<TRDJPlanInfo>.Create;
   Query := NewQuery('SELECT PlanID, Name FROM PlaylistPlans ORDER BY Name, PlanID');
+
   try
-
     try
-
       Query.Open;
+
       while not Query.Eof do
         begin
-
           Info.PlanID := Query.FieldByName('PlanID').AsInteger;
           Info.Name := Query.FieldByName('Name').AsWideString;
           Result.Add(Info);
           Query.Next;
         end;
-    except
 
+    except
       Result.Free;
       raise;
     end;
-  finally
 
+  finally
     Query.Free;
   end;
 end;
@@ -212,13 +258,12 @@ var
 begin
 
   Result := TRDJPlan.Create;
-  Query := NewQuery('SELECT PlanID, Name, ChannelIndex, RepeatDays FROM PlaylistPlans ' +
-                    'WHERE PlanID = :ID');
+  Query := NewQuery('SELECT PlanID, Name, ChannelIndex, RepeatDays FROM PlaylistPlans ' + 'WHERE PlanID = :ID');
   try
     try
-
       Query.ParamByName('ID').AsInteger := APlanID;
-      Query.Open;
+      Query.Open();
+
       if Query.Eof then
         raise Exception.Create('The selected plan no longer exists.');
 
@@ -226,24 +271,32 @@ begin
       Result.Name := Query.FieldByName('Name').AsWideString;
       Result.ChannelIndex := Query.FieldByName('ChannelIndex').AsInteger;
       Result.RepeatWeekDays := RDJPlanWeekDaysFromMask(Query.FieldByName('RepeatDays').AsInteger);
-      Query.Close;
+      Query.Close();
+
       Query.SQL.Text := 'SELECT i.*, p.Name AS PlaylistName FROM PlaylistPlanItems i ' +
                         'LEFT JOIN Playlists p ON p.PlaylistID = i.PlaylistID ' +
                         'WHERE i.PlanID = :ID ORDER BY i.SortOrder';
+
       Query.ParamByName('ID').AsInteger := APlanID;
-      Query.Open;
+      Query.Open();
+
       while not Query.Eof do
         begin
-
           Item := RDJEmptyPlanItem();
+          Policy := Query.FieldByName('ItemKind').AsInteger;
+
+          if (Policy < Ord(Low(TRDJPlanItemKind))) or (Policy > Ord(High(TRDJPlanItemKind))) then
+            raise Exception.Create('The saved plan has an unknown entry type.');
+
+          Item.Kind := TRDJPlanItemKind(Policy);
           Item.PlaylistID := Query.FieldByName('PlaylistID').AsInteger;
           Item.PlaylistName := Query.FieldByName('PlaylistName').AsWideString;
           Item.Enabled := Query.FieldByName('Enabled').AsInteger <> 0;
           Item.StartMinute := Query.FieldByName('StartMinute').AsInteger;
           Item.EndMinute := Query.FieldByName('EndMinute').AsInteger;
           Policy := Query.FieldByName('EndPolicy').AsInteger;
-          if (Policy < Ord(Low(TRDJPlanEndPolicy))) or
-             (Policy > Ord(High(TRDJPlanEndPolicy))) then
+
+          if (Policy < Ord(Low(TRDJPlanEndPolicy))) or (Policy > Ord(High(TRDJPlanEndPolicy))) then
             raise Exception.Create('The saved plan has an unknown transition setting.');
 
           Item.EndPolicy := TRDJPlanEndPolicy(Policy);
@@ -254,15 +307,16 @@ begin
           Item.DjTitle := Query.FieldByName('DjTitle').AsWideString;
           Item.ArtworkFile := Query.FieldByName('ArtworkFile').AsWideString;
           Result.Items.Add(Item);
-          Query.Next;
-        end;
-    except
 
+          Query.Next();
+        end;
+
+    except
       Result.Free;
       raise;
     end;
-  finally
 
+  finally
     Query.Free;
   end;
 end;
@@ -272,23 +326,25 @@ procedure TRDJPlannerDb.SavePlan(APlan: TRDJPlan);
 var
   Query: TFDQuery;
   Item: TRDJPlanItem;
-  I, SavedID: Integer;
+  I: Integer;
+  SavedID: Integer;
 
 begin
 
   APlan.Validate;
   SavedID := APlan.PlanID;
   Query := NewQuery('');
+
   try
 
     FDb.BeginTx;
     try
 
-      if SavedID = 0 then
+      if (SavedID = 0) then
         begin
-
           Query.SQL.Text := 'INSERT INTO PlaylistPlans (Name, ChannelIndex, RepeatDays) ' +
                             'VALUES (:Name, :Channel, :RepeatDays)';
+
           Query.ParamByName('Name').AsWideString := APlan.Name;
           Query.ParamByName('Channel').AsInteger := APlan.ChannelIndex;
           Query.ParamByName('RepeatDays').AsInteger := RDJPlanWeekDaysMask(APlan.RepeatWeekDays);
@@ -296,34 +352,38 @@ begin
           Query.SQL.Text := 'SELECT last_insert_rowid() AS NewID';
           Query.Open;
           SavedID := Query.FieldByName('NewID').AsInteger;
-          Query.Close;
+          Query.Close();
         end
       else
         begin
 
           Query.SQL.Text := 'UPDATE PlaylistPlans SET Name = :Name, ' +
                             'ChannelIndex = :Channel, RepeatDays = :RepeatDays WHERE PlanID = :ID';
+
           Query.ParamByName('Name').AsWideString := APlan.Name;
           Query.ParamByName('Channel').AsInteger := APlan.ChannelIndex;
           Query.ParamByName('ID').AsInteger := SavedID;
           Query.ParamByName('RepeatDays').AsInteger := RDJPlanWeekDaysMask(APlan.RepeatWeekDays);
-          Query.ExecSQL;
+          Query.ExecSQL();
         end;
 
       Query.SQL.Text := 'DELETE FROM PlaylistPlanItems WHERE PlanID = :ID';
       Query.ParamByName('ID').AsInteger := SavedID;
-      Query.ExecSQL;
+      Query.ExecSQL();
+
       Query.SQL.Text := 'INSERT INTO PlaylistPlanItems ' +
                         '(PlanID, SortOrder, PlaylistID, Enabled, StartMinute, EndMinute, ' +
-                        'EndPolicy, FadeSeconds, RepeatToFill, BumperFile, ShowTitle, DjTitle, ArtworkFile) ' +
+                        'EndPolicy, FadeSeconds, RepeatToFill, BumperFile, ShowTitle, DjTitle, ArtworkFile, ItemKind) ' +
                         'VALUES (:ID, :SortOrder, :PlaylistID, :Enabled, :StartMinute, :EndMinute, ' +
-                        ':Policy, :Fade, :RepeatFill, :Bumper, :Show, :Dj, :Artwork)';
+                        ':Policy, :Fade, :RepeatFill, :Bumper, :Show, :Dj, :Artwork, :ItemKind)';
+
       for I := 0 to APlan.Items.Count - 1 do
         begin
 
           Item := APlan.Items[I];
           Query.ParamByName('ID').AsInteger := SavedID;
           Query.ParamByName('SortOrder').AsInteger := I + 1;
+          Query.ParamByName('ItemKind').AsInteger := Ord(Item.Kind);
           Query.ParamByName('PlaylistID').AsInteger := Item.PlaylistID;
           Query.ParamByName('Enabled').AsInteger := Ord(Item.Enabled);
           Query.ParamByName('StartMinute').AsInteger := Item.StartMinute;
@@ -335,18 +395,18 @@ begin
           Query.ParamByName('Show').AsWideString := Item.ShowTitle;
           Query.ParamByName('Dj').AsWideString := Item.DjTitle;
           Query.ParamByName('Artwork').AsWideString := Item.ArtworkFile;
-          Query.ExecSQL;
+          Query.ExecSQL();
         end;
 
       FDb.CommitTx;
       APlan.PlanID := SavedID;
-    except
 
+    except
       FDb.RollbackTx;
       raise;
     end;
-  finally
 
+  finally
     Query.Free;
   end;
 end;
@@ -359,24 +419,23 @@ var
 begin
 
   Query := NewQuery('DELETE FROM PlaylistPlanItems WHERE PlanID = :ID');
+
   try
-
-    FDb.BeginTx;
+    FDb.BeginTx();
     try
-
       Query.ParamByName('ID').AsInteger := APlanID;
       Query.ExecSQL;
       Query.SQL.Text := 'DELETE FROM PlaylistPlans WHERE PlanID = :ID';
       Query.ParamByName('ID').AsInteger := APlanID;
-      Query.ExecSQL;
-      FDb.CommitTx;
-    except
+      Query.ExecSQL();
+      FDb.CommitTx();
 
-      FDb.RollbackTx;
+    except
+      FDb.RollbackTx();
       raise;
     end;
-  finally
 
+  finally
     Query.Free;
   end;
 end;
@@ -390,30 +449,36 @@ var
 
 begin
 
-  APlan.Validate;
-  Result := '';
-  Query := NewQuery('SELECT COUNT(*) AS TrackCount FROM PlaylistItems WHERE PlaylistID = :ID');
-  try
+  Result := APlan.ValidationError();
 
+  if (Result <> '') then
+    Exit;
+
+  Query := NewQuery('SELECT COUNT(*) AS TrackCount FROM PlaylistItems WHERE PlaylistID = :ID');
+
+  try
     for I := 0 to APlan.Items.Count - 1 do
       begin
-
         Item := APlan.Items[I];
+
         if not Item.Enabled then
           Continue;
 
-        Query.Close;
+        Query.Close();
         Query.ParamByName('ID').AsInteger := Item.PlaylistID;
-        Query.Open;
-        if Query.FieldByName('TrackCount').AsInteger = 0 then
+        Query.Open();
+
+        if (Item.Kind = pikPlaylist) and (Query.FieldByName('TrackCount').AsInteger = 0) then
           Result := Result + Format('Entry %d: playlist is empty or missing.', [I + 1]) + sLineBreak;
-        if (Item.BumperFile <> '') and not FileExists(Item.BumperFile) then
+
+        if (Item.Kind = pikPlaylist) and (Item.BumperFile <> '') and not FileExists(Item.BumperFile) then
           Result := Result + Format('Entry %d: bumper file is missing.', [I + 1]) + sLineBreak;
+
         if (Item.ArtworkFile <> '') and not FileExists(Item.ArtworkFile) then
           Result := Result + Format('Entry %d: artwork file is missing.', [I + 1]) + sLineBreak;
       end;
-  finally
 
+  finally
     Query.Free;
   end;
 end;

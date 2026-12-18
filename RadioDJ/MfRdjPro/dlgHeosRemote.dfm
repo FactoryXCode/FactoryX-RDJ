@@ -4,7 +4,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
   BorderIcons = []
   BorderStyle = bsSingle
   Caption = 'HEOS Remote'
-  ClientHeight = 557
+  ClientHeight = 573
   ClientWidth = 596
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -24,11 +24,12 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
     Left = 0
     Top = 39
     Width = 596
-    Height = 518
+    Height = 534
     Align = alClient
     Color = 5850948
     ParentBackground = False
     TabOrder = 0
+    ExplicitHeight = 518
     object Bevel4: TBevel
       Left = 20
       Top = 242
@@ -82,7 +83,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
     end
     object FStatus: TLabel
       Left = 1
-      Top = 328
+      Top = 344
       Width = 594
       Height = 23
       Align = alBottom
@@ -320,7 +321,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
     end
     object memFLog: TMemo
       Left = 1
-      Top = 351
+      Top = 367
       Width = 594
       Height = 166
       Align = alBottom
@@ -338,6 +339,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       ReadOnly = True
       ScrollBars = ssVertical
       TabOrder = 5
+      ExplicitTop = 351
     end
     object btnSelectInput: TDnButton
       Tag = 7
@@ -444,12 +446,12 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
     Left = 0
     Top = 39
     Width = 596
-    Height = 518
+    Height = 534
     Align = alClient
     Color = 4865081
     ParentBackground = False
     TabOrder = 1
-    ExplicitLeft = -1
+    ExplicitHeight = 518
     object Bevel7: TBevel
       Left = 136
       Top = 24
@@ -476,7 +478,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
     end
     object lblStreamInfo: TLabel
       Left = 1
-      Top = 492
+      Top = 508
       Width = 594
       Height = 25
       Align = alBottom

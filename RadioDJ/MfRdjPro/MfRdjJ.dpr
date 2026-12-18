@@ -53,7 +53,6 @@ uses
   RDJ.RdjPro.SampleConverter in 'RDJ.RdjPro.SampleConverter.pas',
   RDJ.RdjPro.Mp4Recorder in 'RDJ.RdjPro.Mp4Recorder.pas',
   RDJ.RdjPro.BroadcastFmp4Recorder in 'RDJ.RdjPro.BroadcastFmp4Recorder.pas',
-  RDJ.RdjPro.CastFmp4Rebaser in 'RDJ.RdjPro.CastFmp4Rebaser.pas',
   RDJ.EqPlot in 'RDJ.EqPlot.pas',
   RDJ.Log in 'RDJ.Log.pas',
   RDJ.BackgroundAudio in 'RDJ.BackgroundAudio.pas',
@@ -62,9 +61,16 @@ uses
   RDJ.AudioCheckThread in 'RDJ.AudioCheckThread.pas',
   frmPlaylistEditor in 'frmPlaylistEditor.pas' {frmPlaylistEditor},
   RDJ.AudioValidation in 'RDJ.AudioValidation.pas',
-  RDJ.PlaylistManager in 'RDJ.PlaylistManager.pas',
   RDJ.PlaylistDb in 'RDJ.PlaylistDb.pas',
-  RDJ.M3u8 in 'RDJ.M3u8.pas';
+  RDJ.M3u8 in 'RDJ.M3u8.pas',
+  frmPlaylistPlanner in 'frmPlaylistPlanner.pas' {frmPlaylistPlanner},
+  RDJ.PlaylistPlanner in 'RDJ.PlaylistPlanner.pas',
+  RDJ.PlaylistPlannerDb in 'RDJ.PlaylistPlannerDb.pas',
+  RDJ.PlaylistPlannerPlayback in 'RDJ.PlaylistPlannerPlayback.pas',
+  RDJ.PlaylistManager in 'RDJ.PlaylistManager.pas',
+  RDJ.RdjPro.CastFmp4Rebaser in 'RDJ.RdjPro.CastFmp4Rebaser.pas',
+  RDJ.RdjPro.MirrorPlaylist in 'RDJ.RdjPro.MirrorPlaylist.pas',
+  RDJ.BroadcastUiTiming in 'RDJ.BroadcastUiTiming.pas';
 
 {$R *.res}
 

@@ -2014,6 +2014,9 @@ object frmMicrophoneDeck: TfrmMicrophoneDeck
       end
     end
     object chkMicOn: TMPxpButton
+      ParentShowHint = False
+      ShowHint = True
+      Hint = 'Normal microphone On/Off. During DJ break-in, finish with the break-in toggle or Ctrl+Shift+B so the previous microphone state is restored.'
       Left = 7
       Top = 6
       Width = 94
@@ -2490,6 +2493,9 @@ object frmMicrophoneDeck: TfrmMicrophoneDeck
       end
     end
     object chkMute: TMPxpButton
+      ParentShowHint = False
+      ShowHint = True
+      Hint = 'Mute the microphone. DJ break-in temporarily unmutes it and restores this setting when released.'
       Left = 77
       Top = 87
       Width = 67
@@ -2830,6 +2836,29 @@ object frmMicrophoneDeck: TfrmMicrophoneDeck
       ShadowColor = clAqua
       SlowDecease = True
       OnClick = chkPFLClick
+    end
+    object btnDjBreakIn: TMPxpButton
+      Left = 108
+      Top = 6
+      Width = 190
+      Height = 53
+      Caption = 'DJ break-in (Ctrl+Shift+B)'
+      Hint = 'Ctrl+Shift+B toggles DJ break-in. Programme music fades fully silent while the playlist continues; the microphone takes over. Release restores the prior mic state and follows the current slot.'
+      Alignment = taCenter
+      AllowAllUp = True
+      Behavior = bbCheckBox
+      Color = 6303744
+      ColorWhenDown = 2631872
+      ColorWhenUp = 6303744
+      Font.Color = clWhite
+      Font.Height = -13
+      Font.Name = 'Tahoma'
+      Font.Style = [fsBold]
+      ParentFont = False
+      ParentShowHint = False
+      ShowHint = True
+      WordWrap = True
+      OnClick = btnDjBreakInClick
     end
   end
   object pnlCaption: TPanel

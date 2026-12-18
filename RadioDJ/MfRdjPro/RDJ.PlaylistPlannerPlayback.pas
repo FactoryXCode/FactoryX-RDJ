@@ -63,8 +63,14 @@ unit RDJ.PlaylistPlannerPlayback;
 interface
 
 uses
-  System.SysUtils, System.Classes, Vcl.ExtCtrls,
-  RDJ.PlaylistPlanner, frmChannelDeck;
+  {System}
+  System.SysUtils,
+  System.Classes,
+  {Vcl}
+  Vcl.ExtCtrls,
+  {Application}
+  RDJ.PlaylistPlanner,
+  frmChannelDeck;
 
 type
 
@@ -74,56 +80,90 @@ type
     FTimer: TTimer;
     FDeck: TfrmChannelDeck;
     FChanging: Boolean;
+    FInLiveShow: Boolean;
     FPreviousRepeat: Boolean;
     FMetadataIndex: Integer;
     FMetadataOccurrence: Integer;
     FError: string;
 
     function PlayItem(Sender: TObject;
-                       const AItem: TRDJPlanItem;
-                       const ABumper: Boolean): Boolean;
+                      const AItem: TRDJPlanItem;
+                      const ABumper: Boolean): Boolean;
+
     procedure StopAudio(Sender: TObject);
     procedure SetGain(Sender: TObject;
-                       const AGain: Double);
+                      const AGain: Double);
+
     procedure TimerTick(Sender: TObject);
+
     procedure PlaybackBoundary(Sender: TObject;
-                                var AHandled: Boolean);
+                               var AHandled: Boolean);
+
     procedure PlaylistFinished(Sender: TObject);
     procedure PlaybackFault(Sender: TObject);
     procedure ManualOverride(Sender: TObject);
-    procedure ReleaseDeck;
+
+    procedure HandleFailure(const AAction: string;
+                            E: Exception);
+
+    procedure LiveShowChanged(Sender: TObject;
+                              const AItem: TRDJPlanItem;
+                              const AStarting: Boolean;
+                              const ANow: TDateTime);
+
+    procedure PublishScheduleInfo();
+    procedure ReleaseDeck();
     function GetStatus(): string;
 
   protected
+
+    function PlannerTime(): TDateTime; virtual;
+    procedure StopLiveSources; virtual;
     function ResolveDeck(const AIndex: Integer): TfrmChannelDeck; virtual;
+
     procedure Notification(AComponent: TComponent;
-                            Operation: TOperation); override;
+                           Operation: TOperation); override;
 
   public
+
     constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
+    destructor Destroy(); override;
+
+    function TryStartPlan(APlan: TRDJPlan;
+                          const AScheduled: Boolean;
+                          out AError: string;
+                          const ARepeatWeekDays: Boolean = True;
+                          const AStartToday: Boolean = False): Boolean;
 
     procedure StartPlan(APlan: TRDJPlan;
-                         const AScheduled: Boolean);
-    procedure StopPlan;
-    procedure SkipCurrent;
+                        const AScheduled: Boolean);
+
+    procedure SetDjBreakIn(const AActive: Boolean);
+    procedure StopPlan();
+    procedure SkipCurrent();
 
     property Planner: TRDJPlanner read FPlanner;
     property Status: string read GetStatus;
   end;
 
+
 implementation
 
 uses
-  Winapi.Windows,
-  frmMainMDI, RDJ.Log;
+  {WinApi}
+  WinApi.Windows,
+  {Application}
+  frmMainMDI,
+  RDJ.Log;
 
 
 constructor TRDJPlannerPlayback.Create(AOwner: TComponent);
 begin
 
   inherited Create(AOwner);
+
   FPlanner := TRDJPlanner.Create;
+  FPlanner.OnLiveShow := LiveShowChanged;
   FPlanner.OnPlay := PlayItem;
   FPlanner.OnStop := StopAudio;
   FPlanner.OnGain := SetGain;
@@ -134,12 +174,14 @@ begin
 end;
 
 
-destructor TRDJPlannerPlayback.Destroy;
+destructor TRDJPlannerPlayback.Destroy();
 begin
 
   FTimer.Enabled := False;
   StopPlan;
+  FTimer.Enabled := False;
   FPlanner.Free;
+
   inherited Destroy;
 end;
 
@@ -148,13 +190,17 @@ procedure TRDJPlannerPlayback.Notification(AComponent: TComponent;
                                            Operation: TOperation);
 begin
 
-  inherited Notification(AComponent, Operation);
+  inherited Notification(AComponent,
+                         Operation);
+
   if (Operation = opRemove) and (AComponent = FDeck) then
     begin
 
       FDeck := nil;
+
       if Assigned(FPlanner) then
         FPlanner.Stop(False);
+
       if Assigned(FTimer) then
         FTimer.Enabled := False;
     end;
@@ -165,7 +211,8 @@ function TRDJPlannerPlayback.GetStatus(): string;
 begin
 
   Result := FError;
-  if Result = '' then
+
+  if (Result = '') then
     Result := FPlanner.Status;
 end;
 
@@ -177,8 +224,137 @@ begin
 end;
 
 
-procedure TRDJPlannerPlayback.ReleaseDeck;
+procedure TRDJPlannerPlayback.HandleFailure(const AAction: string;
+                                            E: Exception);
 begin
+
+  FError := 'Planner error - ' + AAction + ': ' + E.Message;
+  FTimer.Enabled := False;
+
+  try
+    FPlanner.Stop;
+
+  except
+    on StopError: Exception do
+      FError := FError + ' | Stop failed: ' + StopError.Message;
+  end;
+
+  try
+    ReleaseDeck();
+
+  except
+    on ReleaseError: Exception do
+      FError := FError + ' | Release failed: ' + ReleaseError.Message;
+  end;
+
+  FPlanner.History.Add(FormatDateTime('hh:nn:ss', Now) + ' ' + FError);
+
+  while FPlanner.History.Count > 500 do
+    FPlanner.History.Delete(0);
+
+  RDJLog('Planner',
+         FError);
+
+  PublishScheduleInfo();
+end;
+
+function TRDJPlannerPlayback.PlannerTime(): TDateTime;
+begin
+
+  Result := Now;
+end;
+
+
+procedure TRDJPlannerPlayback.StopLiveSources;
+begin
+
+  if Owner is TMainMDIFrm then
+    TMainMDIFrm(Owner).StopPlannerLiveSources;
+end;
+
+
+procedure TRDJPlannerPlayback.LiveShowChanged(Sender: TObject;
+                                              const AItem: TRDJPlanItem;
+                                              const AStarting: Boolean;
+                                              const ANow: TDateTime);
+var
+  Next: TRDJPlanItem;
+  Start: TDateTime;
+
+begin
+
+  FChanging := True;
+
+  try
+    if AStarting then
+      begin
+        if not FInLiveShow and Assigned(FDeck) then
+          begin
+            FInLiveShow := True;
+            FDeck.StopForPlanner;
+            FDeck.SetPlannerGain(1.0);
+            FDeck.chkRepeatPlay.Checked := FPreviousRepeat;
+          end;
+
+        if Owner is TMainMDIFrm then
+          TMainMDIFrm(Owner).ApplyPlannerIdentity(AItem.ShowTitle,
+                                                  AItem.DjTitle,
+                                                  AItem.ArtworkFile);
+
+        FMetadataIndex := FPlanner.ItemIndex;
+        FMetadataOccurrence := FPlanner.OccurrenceNumber;
+      end
+    else
+      begin
+
+        // Consecutive live shows share the live input without cutting it.
+        if not (FPlanner.NextItem(ANow,
+                                  Next,
+                                  Start) and (Next.Kind = pikLiveShow) and (Start <= ANow)) then
+          begin
+            StopLiveSources();
+            FInLiveShow := False;
+          end;
+      end;
+
+  finally
+    FChanging := False;
+  end;
+end;
+
+
+procedure TRDJPlannerPlayback.PublishScheduleInfo;
+var
+  Text: string;
+  Seconds: Integer;
+  LiveSeconds: Integer;
+
+begin
+
+  if not (Owner is TMainMDIFrm) then
+    Exit;
+
+  Text := FError;
+
+  if (Text = '') or FPlanner.DjBreakInActive then
+    Text := FPlanner.ScheduleInfo(PlannerTime());
+
+  Seconds := FPlanner.TakeoverSeconds(PlannerTime());
+  LiveSeconds := FPlanner.LiveStartSeconds(PlannerTime());
+
+  TMainMDIFrm(Owner).UpdatePlannerScheduleInfo(Text,
+                                               FPlanner.DjBreakInActive or
+                                               ((Seconds >= 0) and
+                                               (Seconds <= 300)) or
+                                               ((LiveSeconds >= 0) and
+                                               (LiveSeconds <= 300)));
+end;
+
+
+procedure TRDJPlannerPlayback.ReleaseDeck();
+begin
+
+  FInLiveShow := False;
 
   if not Assigned(FDeck) then
     Exit;
@@ -187,70 +363,118 @@ begin
   FDeck.OnPlannerPlaylistFinished := nil;
   FDeck.OnPlannerManualOverride := nil;
   FDeck.OnPlannerFault := nil;
-  FDeck.SetPlannerGain(1.0);
-  FDeck.chkRepeatPlay.Checked := FPreviousRepeat;
-  FDeck.RemoveFreeNotification(Self);
-  FDeck := nil;
+
+  try
+    FDeck.SetPlannerGain(1.0);
+
+  finally
+    FDeck.chkRepeatPlay.Checked := FPreviousRepeat;
+    FDeck.RemoveFreeNotification(Self);
+    FDeck := nil;
+  end;
+end;
+
+
+function TRDJPlannerPlayback.TryStartPlan(APlan: TRDJPlan;
+                                          const AScheduled: Boolean;
+                                          out AError: string;
+                                          const ARepeatWeekDays: Boolean;
+                                          const AStartToday: Boolean): Boolean;
+begin
+
+  Result := False;
+  AError := '';
+
+  if FPlanner.DjBreakInActive then
+    begin
+      AError := 'Release DJ break-in before starting or arming a plan.';
+      Exit;
+    end;
+
+  if FPlanner.Active then
+    AError := 'Stop the running plan before starting another plan.'
+  else
+    if not Assigned(APlan) then
+      AError := 'Select a plan first.'
+    else
+      AError := APlan.ValidationError(AScheduled);
+
+  if (AError <> '') then
+    Exit;
+
+  try
+
+    ReleaseDeck();
+    FDeck := ResolveDeck(APlan.ChannelIndex);
+
+    if not Assigned(FDeck) then
+      begin
+        AError := 'The selected channel is not available. Initialize RDJ Pro first.';
+        Exit;
+      end;
+
+    FPreviousRepeat := FDeck.chkRepeatPlay.Checked;
+    FDeck.FreeNotification(Self);
+    FDeck.OnPlannerBoundary := PlaybackBoundary;
+    FDeck.OnPlannerPlaylistFinished := PlaylistFinished;
+    FDeck.OnPlannerManualOverride := ManualOverride;
+    FDeck.OnPlannerFault := PlaybackFault;
+    FMetadataIndex := -1;
+    FMetadataOccurrence := -1;
+    FError := '';
+    FPlanner.Start(APlan, PlannerTime(), AScheduled, ARepeatWeekDays, AStartToday);
+    FTimer.Enabled := FPlanner.Active;
+
+    if not FPlanner.Active then
+      ReleaseDeck;
+
+    RDJLog('Planner', FPlanner.Status);
+    PublishScheduleInfo();
+    Result := True;
+
+  except
+    on E: Exception do
+      begin
+        HandleFailure('Start plan', E);
+        AError := FError;
+      end;
+  end;
 end;
 
 
 procedure TRDJPlannerPlayback.StartPlan(APlan: TRDJPlan;
                                         const AScheduled: Boolean);
+var
+  Issue: string;
+
 begin
 
-  if FPlanner.Active then
-    raise Exception.Create('Stop the running plan before starting another plan.');
-
-  APlan.Validate;
-  ReleaseDeck;
-  FDeck := ResolveDeck(APlan.ChannelIndex);
-  if not Assigned(FDeck) then
-    raise Exception.Create('The selected channel is not available. Initialize RDJ Pro first.');
-
-  FPreviousRepeat := FDeck.chkRepeatPlay.Checked;
-  FDeck.FreeNotification(Self);
-  FDeck.OnPlannerBoundary := PlaybackBoundary;
-  FDeck.OnPlannerPlaylistFinished := PlaylistFinished;
-  FDeck.OnPlannerManualOverride := ManualOverride;
-  FDeck.OnPlannerFault := PlaybackFault;
-  FMetadataIndex := -1;
-  FMetadataOccurrence := -1;
-  FError := '';
-  try
-
-    FPlanner.Start(APlan, Now, AScheduled);
-    FTimer.Enabled := FPlanner.Active;
-    if not FPlanner.Active then
-      ReleaseDeck;
-    RDJLog('Planner', FPlanner.Status);
-  except
-
-    FPlanner.Stop(False);
-    ReleaseDeck;
-    raise;
-  end;
+  if not TryStartPlan(APlan,
+                      AScheduled,
+                      Issue) then
+    raise Exception.Create(Issue);
 end;
 
 
 function TRDJPlannerPlayback.PlayItem(Sender: TObject;
-                                       const AItem: TRDJPlanItem;
-                                       const ABumper: Boolean): Boolean;
+                                      const AItem: TRDJPlanItem;
+                                      const ABumper: Boolean): Boolean;
 var
   Hr: HRESULT;
 
 begin
 
   Result := False;
+
   if not Assigned(FDeck) then
     Exit;
 
   FChanging := True;
-  try
 
+  try
     if (FMetadataIndex <> FPlanner.ItemIndex) or
        (FMetadataOccurrence <> FPlanner.OccurrenceNumber) then
       begin
-
         TMainMDIFrm(Owner).ApplyPlannerIdentity(AItem.ShowTitle,
                                                 AItem.DjTitle,
                                                 AItem.ArtworkFile);
@@ -259,18 +483,20 @@ begin
       end;
 
     FDeck.chkRepeatPlay.Checked := False;
-    FDeck.StopPlaylistMode();
-    FDeck.btnStopClick(nil);
+    FDeck.StopForPlanner;
+
     if ABumper then
-      Hr := FDeck.LoadSingleTrack(AItem.BumperFile, True)
+      Hr := FDeck.LoadSingleTrack(AItem.BumperFile,
+                                  True)
     else
       Hr := FDeck.PlayPlaylistByID(AItem.PlaylistID);
 
     Result := Hr >= 0;
     if not Result then
-      RDJLog('Planner', Format('Cannot play "%s": 0x%.8x', [AItem.PlaylistName, Cardinal(Hr)]));
-  finally
+      RDJLog('Planner', Format('Cannot play "%s": 0x%.8x',
+                               [AItem.PlaylistName, Cardinal(Hr)]));
 
+  finally
     FChanging := False;
   end;
 end;
@@ -283,12 +509,11 @@ begin
     Exit;
 
   FChanging := True;
+
   try
+    FDeck.StopForPlanner;
 
-    FDeck.StopPlaylistMode();
-    FDeck.btnStopClick(nil);
   finally
-
     FChanging := False;
   end;
 end;
@@ -307,25 +532,20 @@ procedure TRDJPlannerPlayback.TimerTick(Sender: TObject);
 begin
 
   try
+    FPlanner.Tick(PlannerTime());
 
-    FPlanner.Tick(Now);
-  except
-
-    on E: Exception do
+    if not FPlanner.Active and not FPlanner.DjBreakInActive then
       begin
-
-        FError := 'Planner stopped: ' + E.Message;
-        RDJLog('Planner', FError);
-        FPlanner.Stop;
+        FTimer.Enabled := False;
+        ReleaseDeck();
       end;
+
+    PublishScheduleInfo;
+
+  except
+    on E: Exception do
+      HandleFailure('Scheduled playback', E);
   end;
-
-  if not FPlanner.Active then
-    begin
-
-      FTimer.Enabled := False;
-      ReleaseDeck;
-    end;
 end;
 
 
@@ -333,56 +553,137 @@ procedure TRDJPlannerPlayback.PlaybackBoundary(Sender: TObject;
                                                var AHandled: Boolean);
 begin
 
-  if FChanging or not (FPlanner.State in [psBumper, psPlaying, psFinishingTrack]) then
-    Exit;
+  try
+    if FChanging or not (FPlanner.State in [psBumper, psPlaying, psFinishingTrack]) then
+      Exit;
 
-  FDeck.chkRepeatPlay.Checked := False;
-  AHandled := FPlanner.TrackEnded(Now);
+    FDeck.chkRepeatPlay.Checked := False;
+    AHandled := FPlanner.TrackEnded(PlannerTime());
+
+  except
+    on E: Exception do
+      begin
+        AHandled := True;
+        HandleFailure('Track transition', E);
+      end;
+  end;
 end;
 
 
 procedure TRDJPlannerPlayback.PlaylistFinished(Sender: TObject);
 begin
 
-  if not FChanging and (FPlanner.State in [psPlaying, psFinishingTrack]) then
-    FPlanner.PlaylistEnded(Now);
+  try
+    if not FChanging and (FPlanner.State in [psPlaying, psFinishingTrack]) then
+      FPlanner.PlaylistEnded(PlannerTime());
+
+  except
+    on E: Exception do
+      HandleFailure('Playlist transition', E);
+  end;
 end;
 
 
 procedure TRDJPlannerPlayback.PlaybackFault(Sender: TObject);
 begin
 
-  if not FChanging and (FPlanner.State in [psBumper, psPlaying, psFinishingTrack]) then
-    FPlanner.SkipCurrent(Now);
+  try
+    if not FChanging and FPlanner.DjBreakInActive then
+      begin
+        FPlanner.DjBreakInTransportChanged;
+        Exit;
+      end;
+
+    if not FChanging and (FPlanner.State in [psBumper, psPlaying, psFinishingTrack]) then
+      FPlanner.SkipCurrent(PlannerTime());
+
+  except
+
+    on E: Exception do
+      HandleFailure('Playback recovery', E);
+  end;
 end;
 
 
 procedure TRDJPlannerPlayback.ManualOverride(Sender: TObject);
 begin
 
-  if FChanging then
-    Exit;
+  try
+    if FChanging then
+      Exit;
 
-  FPlanner.Stop(False);
-  FTimer.Enabled := False;
-  ReleaseDeck;
-  RDJLog('Planner', 'Manual channel control stopped the plan.');
+    if FPlanner.DjBreakInActive then
+      begin
+        FPlanner.DjBreakInTransportChanged;
+        Exit;
+      end;
+
+    if FInLiveShow then
+      Exit;
+
+    FPlanner.Stop(False);
+    FTimer.Enabled := False;
+    ReleaseDeck;
+    RDJLog('Planner',
+           'Manual channel control stopped the plan.');
+
+  except
+    on E: Exception do
+      HandleFailure('Manual channel control',
+                    E);
+  end;
 end;
 
 
-procedure TRDJPlannerPlayback.StopPlan;
+procedure TRDJPlannerPlayback.SetDjBreakIn(const AActive: Boolean);
 begin
 
-  FTimer.Enabled := False;
-  FPlanner.Stop;
-  ReleaseDeck;
+  try
+    if AActive then
+      FPlanner.BeginDjBreakIn(PlannerTime())
+    else
+      FPlanner.EndDjBreakIn(PlannerTime());
+
+    FTimer.Enabled := FPlanner.Active or FPlanner.DjBreakInActive;
+    PublishScheduleInfo();
+
+  except
+    on E: Exception do
+      HandleFailure('DJ break-in handover', E);
+  end;
 end;
 
 
-procedure TRDJPlannerPlayback.SkipCurrent;
+procedure TRDJPlannerPlayback.StopPlan();
 begin
 
-  FPlanner.SkipCurrent(Now);
+  try
+    FTimer.Enabled := False;
+    FPlanner.Stop();
+    ReleaseDeck();
+    FTimer.Enabled := FPlanner.DjBreakInActive;
+    PublishScheduleInfo();
+
+  except
+    on E: Exception do
+      HandleFailure('Stop plan', E);
+  end;
 end;
+
+
+procedure TRDJPlannerPlayback.SkipCurrent();
+begin
+
+  try
+    FPlanner.SkipCurrent(PlannerTime());
+    PublishScheduleInfo();
+
+  except
+    on E: Exception do
+      HandleFailure('Skip entry',
+                    E);
+  end;
+end;
+
 
 end.

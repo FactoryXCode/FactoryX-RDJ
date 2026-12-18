@@ -130,7 +130,8 @@ uses
   dlgMediaServer,
   dlgHeosRemote,
   RDJ.HeosOutput,
-  RDJ.BackgroundAudio;
+  RDJ.BackgroundAudio,
+  RDJ.PlaylistPlannerPlayback;
 
 const
 
@@ -205,6 +206,9 @@ type
     Label3: TLabel;
     mmoActivityTitle: TMemo;
     Label4: TLabel;
+    pnlPlanner: TPanel;
+    mmoPlannerScheduleInfo: TMemo;
+    lblPlannerSchedule: TLabel;
 
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
@@ -228,6 +232,14 @@ type
     procedure chkHeosRemoteClick(Sender: TObject);
 
   private
+
+    FDjBreakInChanging: Boolean;
+    FDjBreakInError: string;
+    FPreviousShortCut: TShortCutEvent;
+    FPlannerScheduleText: string;
+    FPlannerScheduleColor: TColor;
+    FPlaylistPlanner: TRDJPlannerPlayback;
+
 
     FAppClosing: Boolean;
     FHeosOutput: TRdjHeosOutput;
@@ -303,6 +315,7 @@ type
     FCoverJpg: string;
 
     // FX ----------------------------------------------------------------------
+    function GetPlaylistPlanner(): TRDJPlannerPlayback;
     procedure ClearMasterFxObjects();
     function CreateFxByKind(const AFxKind: TRDJFxKind): TMfWasApiFxComponentBase;
     procedure AddMasterRackSlot(AEffect: TMfWasApiFxComponentBase;
@@ -419,7 +432,13 @@ type
                            pwfx: PWAVEFORMATEX;
                            out Flags: DWORD): HRESULT;
 
-   public
+  protected
+    function BreakInMixer(): TRDJInternalMixer; virtual;
+    function BreakInMicrophone(): TfrmMicrophoneDeck; virtual;
+    procedure Notification(AComponent: TComponent;
+                             Operation: TOperation); override;
+
+  public
 
     FChannelDecks: array of TfrmChannelDeck;
 
@@ -449,6 +468,25 @@ type
     procedure RefreshMainButtonStates();
     procedure SetMediaServerButtonChecked(const AChecked: Boolean);
     procedure SetHeosMasterGains(ALeft: Single; ARight: Single);
+
+    procedure ToggleDjBreakIn;
+    procedure ReleaseDjBreakInDeck(ADeck: TfrmMicrophoneDeck);
+    function HandleDjBreakInShortcut(const AKey: Word;
+                                       const AShift: TShiftState;
+                                       const ARepeated: Boolean): Boolean;
+    procedure DjBreakInShortcut(var Message: TWMKey;
+                                  var Handled: Boolean);
+    procedure InstallDjBreakInShortcut;
+    procedure RemoveDjBreakInShortcut;
+    procedure UpdatePlannerScheduleInfo(const AText: string;
+                                          const AWarning: Boolean);
+    procedure StopPlannerLiveSources;
+    procedure ApplyPlannerIdentity(const AShowTitle,
+                                    ADjTitle,
+                                    AArtworkFile: string);
+
+    property PlaylistPlanner: TRDJPlannerPlayback
+      read GetPlaylistPlanner;
 
     property BackgroundAudio: TRdjBackgroundAudio read FBackgroundAudio;
 
@@ -1110,6 +1148,8 @@ end;
 
 procedure TMainMDIFrm.FormCreate(Sender: TObject);
 begin
+
+  FPlannerScheduleColor := mmoPlannerScheduleInfo.Font.Color;
   InitializeCriticalSection(FCueBufferLock);
 
   RDJLog('Lifecycle',
@@ -1136,6 +1176,7 @@ begin
   ApplyRdjExecutionState();
 
   // Do not create childforms here!
+  InstallDjBreakInShortcut;
 end;
 
 
@@ -1144,6 +1185,11 @@ var
   i: Integer;
 
 begin
+
+  FAppClosing := True;
+  RemoveDjBreakInShortcut;
+
+  FreeAndNil(FPlaylistPlanner);
 
   if Assigned(tmrUiRefresh) then
     tmrUiRefresh.Enabled := False;
@@ -2834,6 +2880,297 @@ begin
 end;
 
 
+function TMainMDIFrm.GetPlaylistPlanner(): TRDJPlannerPlayback;
+begin
+
+  if not Assigned(FPlaylistPlanner) then
+    FPlaylistPlanner := TRDJPlannerPlayback.Create(Self);
+  Result := FPlaylistPlanner;
+end;
+
+
+function TMainMDIFrm.BreakInMixer(): TRDJInternalMixer;
+begin
+
+  Result := FInternalMixer;
+end;
+
+
+function TMainMDIFrm.BreakInMicrophone(): TfrmMicrophoneDeck;
+begin
+
+  Result := FMicrophoneDeck;
+end;
+
+
+function TMainMDIFrm.HandleDjBreakInShortcut(const AKey: Word;
+                                             const AShift: TShiftState;
+                                             const ARepeated: Boolean): Boolean;
+begin
+
+  Result := (AKey = Ord('B')) and (ssCtrl in AShift) and
+            (ssShift in AShift) and not (ssAlt in AShift);
+  if Result and not ARepeated then
+    ToggleDjBreakIn;
+end;
+
+
+procedure TMainMDIFrm.DjBreakInShortcut(var Message: TWMKey;
+                                         var Handled: Boolean);
+var
+  Shift: TShiftState;
+
+begin
+
+  Shift := [];
+  if GetKeyState(VK_CONTROL) < 0 then
+    Include(Shift, ssCtrl);
+  if GetKeyState(VK_SHIFT) < 0 then
+    Include(Shift, ssShift);
+  if GetKeyState(VK_MENU) < 0 then
+    Include(Shift, ssAlt);
+  if HandleDjBreakInShortcut(Message.CharCode, Shift,
+       (Message.KeyData and $40000000) <> 0) then
+    Handled := True
+  else
+    if Assigned(FPreviousShortCut) then
+      FPreviousShortCut(Message, Handled);
+end;
+
+
+procedure TMainMDIFrm.InstallDjBreakInShortcut;
+begin
+
+  FPreviousShortCut := Application.OnShortCut;
+  Application.OnShortCut := DjBreakInShortcut;
+end;
+
+
+procedure TMainMDIFrm.RemoveDjBreakInShortcut;
+var
+  Current, Own: TShortCutEvent;
+
+begin
+
+  Current := Application.OnShortCut;
+  Own := DjBreakInShortcut;
+  if (TMethod(Current).Code = TMethod(Own).Code) and
+     (TMethod(Current).Data = TMethod(Own).Data) then
+    Application.OnShortCut := FPreviousShortCut;
+end;
+
+
+procedure TMainMDIFrm.ToggleDjBreakIn;
+var
+  Mic: TfrmMicrophoneDeck;
+  Mixer: TRDJInternalMixer;
+
+begin
+
+  if FAppClosing or FDjBreakInChanging then
+    Exit;
+  FDjBreakInChanging := True;
+  FDjBreakInError := '';
+  Mic := nil;
+  try
+    try
+
+      Mixer := BreakInMixer();
+      Mic := BreakInMicrophone();
+      if not Assigned(Mic) or not Assigned(Mixer) then
+        begin
+
+          FDjBreakInError := 'DJ break-in unavailable. Initialize RDJ Pro audio and enable/configure the microphone deck in Setup.';
+          UpdatePlannerScheduleInfo('Planner schedule unchanged.', True);
+          Exit;
+        end;
+      if Mic.DjBreakInActive then
+        begin
+
+          // Restore the mic first. A due scheduled live handover can then
+          // stop it as part of returning to playlist automation.
+          Mic.EndDjBreakIn;
+          GetPlaylistPlanner().SetDjBreakIn(False);
+          Mixer.DjBreakInActive := False;
+        end
+      else
+        begin
+
+          GetPlaylistPlanner().SetDjBreakIn(True);
+          Mixer.DjBreakInActive := True;
+          try
+
+            Mic.BeginDjBreakIn;
+          except
+
+            if not Mic.DjBreakInActive then
+              begin
+
+                GetPlaylistPlanner().SetDjBreakIn(False);
+                Mixer.DjBreakInActive := False;
+              end;
+            raise;
+          end;
+        end;
+    except
+
+      on E: Exception do
+        begin
+
+          FDjBreakInError := 'DJ break-in: ' + E.Message;
+          RDJLog('Planner', FDjBreakInError);
+          if Assigned(Mic) and Mic.DjBreakInActive and Assigned(FPlaylistPlanner) then
+            UpdatePlannerScheduleInfo(FPlaylistPlanner.Planner.ScheduleInfo(Now), True)
+          else
+            UpdatePlannerScheduleInfo('Check the microphone and retry the break-in toggle.', True);
+        end;
+    end;
+  finally
+
+    FDjBreakInChanging := False;
+  end;
+end;
+
+
+procedure TMainMDIFrm.ReleaseDjBreakInDeck(ADeck: TfrmMicrophoneDeck);
+var
+  Mixer: TRDJInternalMixer;
+
+begin
+
+  try
+
+    ADeck.EndDjBreakIn;
+  except
+
+    on E: Exception do
+      FDjBreakInError := 'Closing microphone break-in: ' + E.Message;
+  end;
+  if Assigned(FPlaylistPlanner) then
+    begin
+
+      if FAppClosing then
+        FPlaylistPlanner.StopPlan;
+      FPlaylistPlanner.SetDjBreakIn(False);
+    end;
+  Mixer := BreakInMixer();
+  if Assigned(Mixer) then
+    Mixer.DjBreakInActive := False;
+end;
+
+
+procedure TMainMDIFrm.Notification(AComponent: TComponent;
+                                    Operation: TOperation);
+begin
+
+  inherited Notification(AComponent, Operation);
+  if (Operation = opRemove) and (AComponent = FMicrophoneDeck) then
+    FMicrophoneDeck := nil;
+end;
+
+
+procedure TMainMDIFrm.UpdatePlannerScheduleInfo(const AText: string;
+                                                 const AWarning: Boolean);
+var
+  Display: string;
+  Warning: Boolean;
+
+begin
+
+  if FAppClosing or not Assigned(mmoPlannerScheduleInfo) then
+    Exit;
+  Display := AText;
+  Warning := AWarning or (FDjBreakInError <> '');
+  if FDjBreakInError <> '' then
+    Display := FDjBreakInError + sLineBreak + Display;
+  if FPlannerScheduleText <> Display then
+    begin
+
+      mmoPlannerScheduleInfo.Lines.Text := Display;
+      mmoPlannerScheduleInfo.SelStart := 0;
+      mmoPlannerScheduleInfo.Perform(EM_SCROLLCARET, 0, 0);
+      FPlannerScheduleText := Display;
+    end;
+  if Warning then
+    begin
+
+      mmoPlannerScheduleInfo.Font.Color := clYellow;
+      if not pnlFooter.Visible then
+        begin
+
+          btnFooterPnl.Checked := True;
+          pnlFooter.Visible := True;
+        end;
+    end
+  else
+    mmoPlannerScheduleInfo.Font.Color := FPlannerScheduleColor;
+end;
+
+
+procedure TMainMDIFrm.StopPlannerLiveSources;
+var
+  I: Integer;
+  Errors: string;
+
+begin
+
+  Errors := '';
+  if Assigned(FMicrophoneDeck) then
+    try
+
+      FMicrophoneDeck.StopForPlanner;
+    except
+
+      on E: Exception do
+        Errors := Errors + 'Microphone: ' + E.Message + sLineBreak;
+    end;
+  for I := 0 to High(FLoopbackDecks) do
+    if Assigned(FLoopbackDecks[I]) then
+      try
+
+        FLoopbackDecks[I].StopForPlanner;
+      except
+
+        on E: Exception do
+          Errors := Errors + 'Loopback: ' + E.Message + sLineBreak;
+      end;
+  for I := 0 to High(FChannelDecks) do
+    if Assigned(FChannelDecks[I]) then
+      try
+
+        FChannelDecks[I].StopForPlanner;
+      except
+
+        on E: Exception do
+          Errors := Errors + 'Channel: ' + E.Message + sLineBreak;
+      end;
+  // Keep the master output and public broadcast running during the handover.
+  if Errors <> '' then
+    raise Exception.Create('Live takeover could not stop all sources: ' + Errors);
+end;
+
+
+procedure TMainMDIFrm.ApplyPlannerIdentity(const AShowTitle,
+                                           ADjTitle,
+                                           AArtworkFile: string);
+begin
+
+  if Trim(AShowTitle) <> '' then
+    mmoShow.Text := AShowTitle;
+  if Trim(ADjTitle) <> '' then
+    mmoDjName.Text := ADjTitle;
+  if Trim(AArtworkFile) <> '' then
+    begin
+
+      imgDjShowLogo.Picture.LoadFromFile(AArtworkFile);
+      FCoverFileName := AArtworkFile;
+    end;
+
+  FDjName := Trim(mmoDjName.Text);
+  FShowName := Trim(mmoShow.Text);
+  btnSetDjNameAndShowTitleClick(nil);
+end;
+
 procedure TMainMDIFrm.btnSetDjNameAndShowTitleClick(Sender: TObject);
 begin
 
@@ -3037,6 +3374,9 @@ var
   i: Integer;
 
 begin
+
+  if Assigned(FPlaylistPlanner) then
+    FPlaylistPlanner.StopPlan;
 
   // IMPORTANT:  Graph rebuild instructions
   // 1. Stop MASTER render engine
