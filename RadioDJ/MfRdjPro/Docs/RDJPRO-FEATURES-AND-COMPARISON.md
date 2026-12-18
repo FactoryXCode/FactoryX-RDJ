@@ -1,6 +1,4 @@
-# RDJ Pro — Your radio studio.
-
-## Live radio, playlist automation and visual broadcasting in one workspace
+# RDJ Pro — Creating your radio studio with Live radio, playlist automation and visual broadcasting in one workspace.
 
 Build your music library, prepare your shows, welcome a live presenter and take your programme to the web. **RDJ Pro brings playback, mixing, microphone processing, scheduling, recording and live audio/video broadcasting together in one Windows application.**
 
