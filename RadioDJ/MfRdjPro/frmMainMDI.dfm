@@ -5,7 +5,7 @@ object MainMDIFrm: TMainMDIFrm
   Caption = 'RDJ Pro'
   ClientHeight = 836
   ClientWidth = 1878
-  Color = 5850948
+  Color = 4865081
   DefaultMonitor = dmPrimary
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -237,7 +237,7 @@ object MainMDIFrm: TMainMDIFrm
       Font.Height = -13
       Font.Name = 'Segoe UI'
       Font.Style = [fsBold]
-      GlyphTransparentColor = clFuchsia
+      GlyphTransparentColor = clBlack
       GlyphTransparent = True
       HotTrackColor = clWhite
       HotTrackFont.Charset = DEFAULT_CHARSET
@@ -245,14 +245,13 @@ object MainMDIFrm: TMainMDIFrm
       HotTrackFont.Height = -18
       HotTrackFont.Name = 'Segoe UI'
       HotTrackFont.Style = []
-      Layout = blGlyphRight
+      Layout = blGlyphTop
       LightColor = 12348265
       ParentColor = False
       ParentFont = False
       ParentShowHint = False
       ShadowColor = clSkyBlue
       ShowHint = True
-      Style = bsModern
       Transparent = True
       OnClick = btnSetupClick
     end
@@ -294,7 +293,6 @@ object MainMDIFrm: TMainMDIFrm
       ParentShowHint = False
       ShadowColor = clSkyBlue
       ShowHint = True
-      Style = bsModern
       Transparent = True
       OnClick = btnPlaylistClick
     end
@@ -440,7 +438,6 @@ object MainMDIFrm: TMainMDIFrm
       ParentShowHint = False
       ShadowColor = clSkyBlue
       ShowHint = True
-      Style = bsModern
       Transparent = True
       OnClick = btnEffectsClick
     end
@@ -695,7 +692,6 @@ object MainMDIFrm: TMainMDIFrm
       ParentShowHint = False
       ShadowColor = clSkyBlue
       ShowHint = True
-      Style = bsModern
       Transparent = True
       OnClick = chkMediaServerClick
     end
@@ -817,38 +813,39 @@ object MainMDIFrm: TMainMDIFrm
       ParentShowHint = False
       ShadowColor = clSkyBlue
       ShowHint = True
-      Style = bsModern
       Transparent = True
       OnClick = chkHeosRemoteClick
     end
   end
   object pnlFooter: TPanel
     Left = 0
-    Top = 727
+    Top = 726
     Width = 1878
-    Height = 109
+    Height = 110
     Align = alBottom
     Color = 4865081
     ParentBackground = False
     ShowCaption = False
     TabOrder = 1
     OnMouseDown = pnlCaptionMouseDown
-    ExplicitTop = 729
     object Panel1: TPanel
-      Left = 352
+      Left = 411
       Top = 1
-      Width = 1525
-      Height = 107
-      Align = alRight
+      Width = 1466
+      Height = 108
+      Align = alClient
       BevelOuter = bvNone
       Color = 4865081
       ParentBackground = False
       ShowCaption = False
       TabOrder = 0
+      ExplicitLeft = 412
+      ExplicitTop = 3
+      ExplicitHeight = 124
       object imgDjShowLogo: TImage
-        Left = 954
+        Left = 914
         Top = 4
-        Width = 175
+        Width = 155
         Height = 99
         Hint = 'DoubleClick to select an image.'
         ParentShowHint = False
@@ -857,9 +854,9 @@ object MainMDIFrm: TMainMDIFrm
         OnDblClick = imgDjShowLogoDblClick
       end
       object lblDjName: TLabel
-        Left = 302
+        Left = 248
         Top = 5
-        Width = 57
+        Width = 63
         Height = 19
         Margins.Left = 0
         Margins.Top = 0
@@ -885,9 +882,9 @@ object MainMDIFrm: TMainMDIFrm
         WordWrap = True
       end
       object lblShow: TLabel
-        Left = 280
-        Top = 50
-        Width = 79
+        Left = 236
+        Top = 52
+        Width = 75
         Height = 21
         Margins.Left = 0
         Margins.Top = 0
@@ -912,38 +909,10 @@ object MainMDIFrm: TMainMDIFrm
         Transparent = True
         WordWrap = True
       end
-      object Label1: TLabel
-        Left = -71
-        Top = -229
-        Width = 57
-        Height = 19
-        Margins.Left = 0
-        Margins.Top = 0
-        Margins.Right = 0
-        Margins.Bottom = 0
-        ParentCustomHint = False
-        Alignment = taRightJustify
-        AutoSize = False
-        BiDiMode = bdLeftToRight
-        Caption = 'DJ Name'
-        Color = 4865081
-        Font.Charset = DEFAULT_CHARSET
-        Font.Color = clWhite
-        Font.Height = -13
-        Font.Name = 'Segoe UI'
-        Font.Style = [fsBold]
-        ParentBiDiMode = False
-        ParentColor = False
-        ParentFont = False
-        ParentShowHint = False
-        ShowHint = False
-        Transparent = True
-        WordWrap = True
-      end
       object Label2: TLabel
-        Left = 638
+        Left = 582
         Top = 5
-        Width = 52
+        Width = 61
         Height = 19
         Margins.Left = 0
         Margins.Top = 0
@@ -969,9 +938,9 @@ object MainMDIFrm: TMainMDIFrm
         WordWrap = True
       end
       object Label3: TLabel
-        Left = 638
+        Left = 582
         Top = 50
-        Width = 52
+        Width = 61
         Height = 21
         Margins.Left = 0
         Margins.Top = 0
@@ -996,9 +965,9 @@ object MainMDIFrm: TMainMDIFrm
         Transparent = True
         WordWrap = True
       end
-      object Label4: TLabel
-        Left = 1020
-        Top = 43
+      object lblEvent: TLabel
+        Left = 966
+        Top = 41
         Width = 46
         Height = 19
         Hint = 'DoubleClick to select an image.'
@@ -1027,11 +996,11 @@ object MainMDIFrm: TMainMDIFrm
         OnDblClick = imgDjShowLogoDblClick
       end
       object mmoTextNotes: TMemo
-        Left = 1204
+        Left = 1145
         Top = 0
         Width = 321
-        Height = 107
-        Hint = 'Notes'
+        Height = 108
+        Hint = 'Edit notitions, like reminders etc.'
         Align = alRight
         Alignment = taCenter
         BevelInner = bvNone
@@ -1048,9 +1017,12 @@ object MainMDIFrm: TMainMDIFrm
         ScrollBars = ssVertical
         ShowHint = True
         TabOrder = 0
+        ExplicitLeft = 1150
+        ExplicitTop = 10
+        ExplicitHeight = 59
       end
       object btnClearMemo: TMPxpButton
-        Left = 1132
+        Left = 1074
         Top = 4
         Width = 71
         Height = 99
@@ -1089,8 +1061,8 @@ object MainMDIFrm: TMainMDIFrm
         OnClick = btnClearMemoClick
       end
       object mmoShow: TMemo
-        Left = 362
-        Top = 49
+        Left = 318
+        Top = 50
         Width = 261
         Height = 54
         Hint = 'Show Title'
@@ -1113,7 +1085,7 @@ object MainMDIFrm: TMainMDIFrm
         TabOrder = 2
       end
       object mmoDjName: TMemo
-        Left = 362
+        Left = 318
         Top = 4
         Width = 261
         Height = 40
@@ -1137,10 +1109,11 @@ object MainMDIFrm: TMainMDIFrm
         TabOrder = 3
       end
       object btnSetDjNameAndShowTitle: TMPxpButton
-        Left = 207
+        Left = 163
         Top = 5
         Width = 71
         Height = 99
+        Hint = 'Click to set the DJ, Showtitle, Event and Title.'
         Margins.Left = 2
         Margins.Top = 2
         Margins.Right = 2
@@ -1169,14 +1142,16 @@ object MainMDIFrm: TMainMDIFrm
         LightColor = 12348265
         ParentColor = False
         ParentFont = False
+        ParentShowHint = False
         ShadowColor = clSkyBlue
+        ShowHint = True
         Style = bsModern
         Transparent = True
         WordWrap = True
         OnClick = btnSetDjNameAndShowTitleClick
       end
       object mmoEventTitle: TMemo
-        Left = 693
+        Left = 649
         Top = 3
         Width = 261
         Height = 40
@@ -1200,11 +1175,11 @@ object MainMDIFrm: TMainMDIFrm
         TabOrder = 5
       end
       object mmoActivityTitle: TMemo
-        Left = 693
+        Left = 649
         Top = 49
         Width = 261
         Height = 54
-        Hint = 'Show Title'
+        Hint = 'Event Title'
         Alignment = taCenter
         BevelInner = bvNone
         BevelOuter = bvNone
@@ -1225,42 +1200,58 @@ object MainMDIFrm: TMainMDIFrm
       end
     end
     object pnlPlanner: TPanel
-      ParentShowHint = False
-      ShowHint = True
-      Hint = 'Planner handovers: DJ TAKEOVER before live starts; PLANNER TAKEOVER before automation resumes. Both warnings use a five-minute countdown.'
       Left = 1
       Top = 1
-      Width = 351
-      Height = 107
+      Width = 410
+      Height = 108
+      Hint = 
+        'Planner handovers: DJ TAKEOVER before live starts; PLANNER TAKEO' +
+        'VER before automation resumes. Both warnings use a five-minute c' +
+        'ountdown.'
       Align = alLeft
       Caption = 'pnlPlanner'
+      ParentShowHint = False
       ShowCaption = False
+      ShowHint = True
       TabOrder = 1
+      ExplicitHeight = 124
       object lblPlannerSchedule: TLabel
-        ParentShowHint = False
-        ShowHint = True
-        Hint = 'Current/next schedule, five-minute handover warnings and the active DJ break-in. An announcement holds scheduled takeovers until released.'
         Left = 1
         Top = 1
-        Width = 349
-        Height = 24
+        Width = 408
+        Height = 26
+        Hint = 
+          'Current/next schedule, five-minute handover warnings and the act' +
+          'ive DJ break-in. An announcement holds scheduled takeovers until' +
+          ' released.'
         Align = alTop
         Alignment = taCenter
+        AutoSize = False
         Caption = 'Planner schedule information'
+        Color = 4865081
         Font.Charset = DEFAULT_CHARSET
         Font.Color = clWhite
         Font.Height = -12
         Font.Name = 'Segoe UI'
         Font.Style = [fsBold]
+        ParentColor = False
         ParentFont = False
+        ParentShowHint = False
+        ShowHint = True
+        Transparent = False
         Layout = tlCenter
+        ExplicitTop = 3
+        ExplicitWidth = 349
       end
       object mmoPlannerScheduleInfo: TMemo
         Left = 1
-        Top = 25
-        Width = 349
-        Height = 81
-        Hint = 'Planner handover countdowns and DJ BREAK-IN ACTIVE status. Ctrl+Shift+B releases a break-in; programme music stays silent and scheduled takeovers wait until release.'
+        Top = 27
+        Width = 408
+        Height = 80
+        Hint = 
+          'Planner handover countdowns and DJ BREAK-IN ACTIVE status. Ctrl+' +
+          'Shift+B releases a break-in; programme music stays silent and sc' +
+          'heduled takeovers wait until release.'
         Align = alClient
         Alignment = taCenter
         BevelInner = bvNone
@@ -1276,12 +1267,13 @@ object MainMDIFrm: TMainMDIFrm
           'No active planner schedule')
         ParentFont = False
         ParentShowHint = False
-        ShowHint = True
         ReadOnly = True
         ScrollBars = ssVertical
+        ShowHint = True
         TabOrder = 0
-        ExplicitLeft = 2
-        ExplicitTop = 27
+        ExplicitTop = 16
+        ExplicitWidth = 349
+        ExplicitHeight = 90
       end
     end
   end
@@ -1293,7 +1285,8 @@ object MainMDIFrm: TMainMDIFrm
   end
   object FileBrowser: TMfLWFileBrowser
     FileFilter = fbxGraphics
-    Left = 1132
-    Top = 740
+    Title = 'Select an image for the show'#39's logo'
+    Left = 1342
+    Top = 730
   end
 end

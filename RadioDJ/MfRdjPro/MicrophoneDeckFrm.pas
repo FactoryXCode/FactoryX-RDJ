@@ -205,9 +205,8 @@ type
     chkCrossFade: TMPxpButton;
     lblBalMaster: TLabel;
     Label1: TLabel;
-
-
     btnDjBreakIn: TMPxpButton;
+
     procedure btnDjBreakInClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
@@ -277,18 +276,21 @@ type
     FApplyingXFade: Boolean;
     FLastXFadePosition: Integer;
     FXFadeRemainder: Double;
+
     // Parametric eq
     FAudioRack: TMfWasApiEffectsRack;
     FUpdatingAudioRackGui: Boolean;
+
     // Parametric eq
     function GetEqEffect(): TMfParametricEqEffect;
     procedure BindAudioRack();
     procedure LoadAudioRackToGui();
+
     // VU
     procedure UpdateMeterUi();
     procedure ClearMeters();
 
-    procedure UpdateDjBreakInButton;
+    procedure UpdateDjBreakInButton();
     procedure BuildDefaultUi();
     procedure ApplyAllSettings();
     procedure ApplyInputGain();
@@ -347,11 +349,10 @@ type
     procedure StopEngine(); virtual;
     function MicrophoneRunning(): Boolean; virtual;
 
+  { Public declarations }
   public
-    procedure BeginDjBreakIn;
-    procedure EndDjBreakIn;
-    property DjBreakInActive: Boolean read FDjBreakInActive;
-    { Public declarations }
+    procedure BeginDjBreakIn();
+    procedure EndDjBreakIn();
 
     procedure StopForPlanner;
     procedure ApplyExternalCrossFadeDelta(const ADelta: Double);
@@ -360,6 +361,7 @@ type
                                        const OutBuffer: PSingle;
                                        out Flags: DWORD): HResult;
 
+    property DjBreakInActive: Boolean read FDjBreakInActive;
   end;
 
 
@@ -368,8 +370,11 @@ implementation
 {$R *.dfm}
 
 uses
+  {System}
   System.Math,
+  {CoreAudioApi}
   WinApi.CoreAudioApi.AudioClient,
+  {Application}
   frmMainMDI,
   frmChannelDeck,
   frmLoopbackDeck;
@@ -435,7 +440,7 @@ begin
                 GWL_STYLE,
                 GetWindowLong(Handle, GWL_STYLE) and not WS_CAPTION or WS_BORDER);
  // Height := 1538;
-//  Width := 479 - 10;
+ //  Width := 479 - 10;
 
   LoadAudioRackToGui();
   UpdateAllCaptions();
@@ -491,14 +496,15 @@ begin
           if TfrmChannelDeck(Screen.Forms[I]).chkCrossFade.Checked then
             Inc(Count);
         end
-      else if Screen.Forms[I] is TfrmLoopbackDeck then
-        begin
-          if TfrmLoopbackDeck(Screen.Forms[I]).chkCrossFade.Checked then
-            Inc(Count);
-        end;
+      else
+        if Screen.Forms[I] is TfrmLoopbackDeck then
+          begin
+            if TfrmLoopbackDeck(Screen.Forms[I]).chkCrossFade.Checked then
+              Inc(Count);
+          end;
     end;
 
-  if Count > 2 then
+  if (Count > 2) then
     begin
       for I := 0 to Screen.FormCount - 1 do
         begin
@@ -510,14 +516,15 @@ begin
                   Break;
                 end;
             end
-          else if Screen.Forms[I] is TfrmLoopbackDeck then
-            begin
-              if TfrmLoopbackDeck(Screen.Forms[I]).chkCrossFade.Checked then
-                begin
-                  TfrmLoopbackDeck(Screen.Forms[I]).chkCrossFade.Checked := False;
-                  Break;
-                end;
-            end;
+          else
+            if Screen.Forms[I] is TfrmLoopbackDeck then
+              begin
+                if TfrmLoopbackDeck(Screen.Forms[I]).chkCrossFade.Checked then
+                  begin
+                    TfrmLoopbackDeck(Screen.Forms[I]).chkCrossFade.Checked := False;
+                    Break;
+                  end;
+              end;
         end;
     end;
 end;
@@ -540,12 +547,13 @@ begin
     Exit;
 
   Range := tbVolume.Maximum - tbVolume.Minimum;
-  if Range <= 0 then
+
+  if (Range <= 0) then
     Exit;
 
   // Move the other fader by the same percentage, from its current level.
   Delta := (ANewPos - PreviousPosition) / Range;
-  if Delta = 0.0 then
+  if (Delta = 0.0) then
     Exit;
 
   FXFadeRemainder := 0.0;
@@ -563,22 +571,24 @@ begin
               Exit;
             end;
         end
-      else if Screen.Forms[I] is TfrmLoopbackDeck then
-        begin
-          if TfrmLoopbackDeck(Screen.Forms[I]).chkCrossFade.Checked then
+      else
+        if Screen.Forms[I] is TfrmLoopbackDeck then
+          begin
+            if TfrmLoopbackDeck(Screen.Forms[I]).chkCrossFade.Checked then
+              begin
+                TfrmLoopbackDeck(Screen.Forms[I]).ApplyExternalCrossFadeDelta(Delta);
+                Exit;
+              end;
+          end
+        else
+          if Screen.Forms[I] is TFrmMicrophoneDeck then
             begin
-              TfrmLoopbackDeck(Screen.Forms[I]).ApplyExternalCrossFadeDelta(Delta);
-              Exit;
+              if TFrmMicrophoneDeck(Screen.Forms[I]).chkCrossFade.Checked then
+                begin
+                  TFrmMicrophoneDeck(Screen.Forms[I]).ApplyExternalCrossFadeDelta(Delta);
+                  Exit;
+                end;
             end;
-        end
-      else if Screen.Forms[I] is TFrmMicrophoneDeck then
-        begin
-          if TFrmMicrophoneDeck(Screen.Forms[I]).chkCrossFade.Checked then
-            begin
-              TFrmMicrophoneDeck(Screen.Forms[I]).ApplyExternalCrossFadeDelta(Delta);
-              Exit;
-            end;
-        end;
     end;
 end;
 
@@ -589,23 +599,26 @@ var
 
 begin
 
-  if ADelta = 0.0 then
+  if (ADelta = 0.0) then
     Exit;
 
-  Position := tbVolume.Position + FXFadeRemainder -
-              ADelta * (tbVolume.Maximum - tbVolume.Minimum);
-  if Position < tbVolume.Minimum then
+  Position := tbVolume.Position + FXFadeRemainder - ADelta * (tbVolume.Maximum - tbVolume.Minimum);
+
+  if (Position < tbVolume.Minimum) then
     Position := tbVolume.Minimum
-  else if Position > tbVolume.Maximum then
-    Position := tbVolume.Maximum;
+  else
+    if (Position > tbVolume.Maximum) then
+      Position := tbVolume.Maximum;
 
   FApplyingXFade := True;
+
   try
     tbVolume.Position := Round(Position);
     FLastXFadePosition := tbVolume.Position;
     // Retain sub-step movement, but discard excess travel at either endpoint.
     FXFadeRemainder := Position - tbVolume.Position;
     ApplyVolumeAndBalance();
+
   finally
     FApplyingXFade := False;
   end;
@@ -925,10 +938,8 @@ begin
     begin
 
       Fx := TMfWasApiFxSlot(FAudioRack.Slots[I]).Effect;
-      if Assigned(Fx) and
-         (Fx is TMfParametricEqEffect) then
+      if Assigned(Fx) and (Fx is TMfParametricEqEffect) then
         begin
-
           Result := TMfParametricEqEffect(Fx);
           Exit;
         end;
@@ -1101,6 +1112,7 @@ begin
   PeakL := EnsureRange(FEngine.GetMeterPeakL(),
                        0.0,
                        1.0);
+
   PeakR := EnsureRange(FEngine.GetMeterPeakR(),
                        0.0,
                        1.0);
@@ -1113,6 +1125,7 @@ begin
   FillChar(MeterWfx,
            SizeOf(MeterWfx),
            0);
+
   MeterWfx.wFormatTag := WAVE_FORMAT_IEEE_FLOAT;
   MeterWfx.nChannels := 2;
   MeterWfx.nSamplesPerSec := 44100;
@@ -1127,6 +1140,7 @@ begin
 
   //SampleR[0] := PeakR;
   //SampleR[1] := PeakR;
+
   // This gives a smoother VU effect.
   for I := 0 to 7 do
     begin
@@ -1469,7 +1483,6 @@ begin
 
   if ALive then
     begin
-
       shpSignal.Pen.Color := ON_COLOR;
       shpSignalCap.Pen.Color := ON_COLOR;
       lblSignal.Font.Color := ON_BRIGHT_COLOR;
@@ -1477,7 +1490,6 @@ begin
     end
   else
     begin
-
       shpSignal.Pen.Color := OFF_COLOR;
       shpSignalCap.Pen.Color := OFF_COLOR;
       lblSignal.Font.Color := OFF_COLOR;
@@ -1682,7 +1694,7 @@ begin
 end;
 
 
-procedure TfrmMicrophoneDeck.UpdateDjBreakInButton;
+procedure TfrmMicrophoneDeck.UpdateDjBreakInButton();
 begin
 
   btnDjBreakIn.Checked := FDjBreakInActive;
@@ -1693,11 +1705,12 @@ begin
 end;
 
 
-procedure TfrmMicrophoneDeck.BeginDjBreakIn;
+procedure TfrmMicrophoneDeck.BeginDjBreakIn();
 begin
 
   if FDjBreakInActive then
     Exit;
+
   FBreakInPreviousRunning := MicrophoneRunning();
   FBreakInPreviousMuted := chkMute.Checked;
   FBreakInPreviousVolume := tbVolume.Position;
@@ -1706,19 +1719,23 @@ begin
   FDjBreakInActive := True;
   chkMicOn.Enabled := False;
   chkMute.Enabled := False;
-  UpdateDjBreakInButton;
-  try
+  UpdateDjBreakInButton();
 
+  try
     if not FBreakInPreviousRunning then
       StartEngine();
+
     if not MicrophoneRunning() then
       raise Exception.Create('The microphone did not start.');
-    if tbVolume.Position <= 0 then
+
+    if (tbVolume.Position <= 0) then
       tbVolume.Position := 100;
+
     chkMute.Checked := False;
     ApplyVolumeToMixer();
     ApplyMute();
     ApplyPFL();
+
   except
 
     // Keep break-in active if cleanup fails, so a failed mic stop cannot
@@ -1729,24 +1746,23 @@ begin
 end;
 
 
-procedure TfrmMicrophoneDeck.EndDjBreakIn;
+procedure TfrmMicrophoneDeck.EndDjBreakIn();
 begin
 
   if not FDjBreakInActive then
     begin
-
-      UpdateDjBreakInButton;
+      UpdateDjBreakInButton();
       Exit;
     end;
-  try
 
+  try
     if not FBreakInPreviousRunning then
       begin
-
         StopEngine();
         if MicrophoneRunning() then
           raise Exception.Create('The microphone is still running. DJ break-in remains active.');
       end;
+
     chkMute.Checked := FBreakInPreviousMuted;
     tbVolume.Position := FBreakInPreviousVolume;
     ApplyVolumeToMixer();
@@ -1755,8 +1771,8 @@ begin
     chkMicOn.Enabled := FBreakInMicOnEnabled;
     chkMute.Enabled := FBreakInMuteEnabled;
     FDjBreakInActive := False;
-  finally
 
+  finally
     UpdateDjBreakInButton;
   end;
 end;
@@ -1845,8 +1861,8 @@ begin
   Ch := MainMDIFrm.InternalMixer.FindChannelByDeckEngine(FEngine);
   if (Ch = nil) then
     begin
-
       Ch := MainMDIFrm.InternalMixer.AddChannel();
+
       if (Ch = nil) then
         Exit;
     end;
@@ -1877,9 +1893,7 @@ begin
   if not FMixerRegistered then
     Exit;
 
-  if Assigned(MainMDIFrm) and
-     Assigned(MainMDIFrm.InternalMixer) and
-     Assigned(FEngine) then
+  if Assigned(MainMDIFrm) and Assigned(MainMDIFrm.InternalMixer) and Assigned(FEngine) then
     begin
       Ch := MainMDIFrm.InternalMixer.FindChannelByDeckEngine(FEngine);
       if (Ch <> nil) then
@@ -1891,7 +1905,7 @@ begin
 end;
 
 
-procedure TfrmMicrophoneDeck.ApplyVolumeToMixer;
+procedure TfrmMicrophoneDeck.ApplyVolumeToMixer();
 var
   Vol: Single;
   Bal: Single;
@@ -1909,13 +1923,11 @@ begin
 
   if (Bal < 0.0) then
     begin
-
       L := Vol;
       R := Vol * (1.0 + Bal);
     end
   else
     begin
-
       L := Vol * (1.0 - Bal);
       R := Vol;
     end;
@@ -1934,15 +1946,11 @@ begin
                                   L,
                                   R])));
   }
-  if Assigned(MainMDIFrm) and
-     Assigned(MainMDIFrm.InternalMixer) and
-     Assigned(FEngine) then
+  if Assigned(MainMDIFrm) and Assigned(MainMDIFrm.InternalMixer) and Assigned(FEngine) then
     begin
-
       Ch := MainMDIFrm.InternalMixer.FindChannelByDeckEngine(FEngine);
       if (Ch <> nil) then
         begin
-
           Ch.VolL := L;
           Ch.VolR := R;
         end;
@@ -1957,6 +1965,7 @@ begin
     begin
       try
         StartEngine();
+
       except
         StopEngine();
         raise;
@@ -1976,12 +1985,10 @@ begin
   if not FMixerRegistered then
     Exit;
 
-  if Assigned(MainMDIFrm) and
-     Assigned(MainMDIFrm.InternalMixer) and
-     Assigned(FEngine) then
+  if Assigned(MainMDIFrm) and Assigned(MainMDIFrm.InternalMixer) and Assigned(FEngine) then
     begin
-
       Ch := MainMDIFrm.InternalMixer.FindChannelByDeckEngine(FEngine);
+
       if (Ch <> nil) then
         Ch.Muted := chkMute.Checked;
     end;
@@ -2002,8 +2009,7 @@ begin
   if not FMixerRegistered then
     Exit;
 
-  if not Assigned(MainMDIFrm) or
-     not Assigned(MainMDIFrm.InternalMixer) then
+  if not Assigned(MainMDIFrm) or not Assigned(MainMDIFrm.InternalMixer) then
     Exit;
 
   Ch := MainMDIFrm.InternalMixer.FindChannelByDeckEngine(FEngine);
@@ -2025,13 +2031,11 @@ begin
 
       if (Bal < 0.0) then
         begin
-
           L := Vol;
           R := Vol * (1.0 + Bal);
         end
       else
         begin
-
           L := Vol * (1.0 - Bal);
           R := Vol;
         end;
@@ -2039,13 +2043,13 @@ begin
       L := EnsureRange(L,
                        0.0,
                        2.0);
+
       R := EnsureRange(R,
                        0.0,
                        2.0);
 
       if Assigned(chkMute) and chkMute.Checked then
         begin
-
           L := 0.0;
           R := 0.0;
         end;
@@ -2055,7 +2059,6 @@ begin
     end
   else
     begin
-
       Ch.CueVolL := 0.0;
       Ch.CueVolR := 0.0;
     end;
@@ -2073,13 +2076,12 @@ begin
      (Frames <= 0) then
     Exit(S_OK);
 
-  if not Assigned(FEngine) or
-     not FEngine.IsRunning then
+  if not Assigned(FEngine) or not FEngine.IsRunning then
     begin
-
       FillChar(OutBuffer^,
                Frames * 2 * SizeOf(Single),
                0);
+
       Flags := AUDCLNT_BUFFERFLAGS_SILENT;
       Exit(S_OK);
     end;
@@ -2089,10 +2091,10 @@ begin
 
   if Failed(Result) then
     begin
-
       FillChar(OutBuffer^,
                Frames * 2 * SizeOf(Single),
                0);
+
       Flags := AUDCLNT_BUFFERFLAGS_SILENT;
       Result := S_OK;
     end;

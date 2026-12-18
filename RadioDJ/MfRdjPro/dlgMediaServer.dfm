@@ -167,6 +167,7 @@ object frmMediaServer: TfrmMediaServer
         ParentBackground = False
         ShowCaption = False
         TabOrder = 2
+        ExplicitTop = 48
         object Bevel1: TBevel
           Left = 11
           Top = 16
@@ -231,8 +232,7 @@ object frmMediaServer: TfrmMediaServer
           Font.Name = 'Terminal'
           Font.Style = [fsBold]
           ParentFont = False
-          ExplicitTop = 94
-          ExplicitWidth = 791
+          ExplicitTop = 92
         end
         object edRdjProRecFileName: TEdit
           Left = 324
@@ -427,6 +427,7 @@ object frmMediaServer: TfrmMediaServer
         Color = 4865081
         ParentBackground = False
         TabOrder = 3
+        ExplicitTop = 48
         object Bevel4: TBevel
           Left = 4
           Top = 5
@@ -487,7 +488,7 @@ object frmMediaServer: TfrmMediaServer
         object btnCastDiscover: TMPxpButton
           Left = 281
           Top = 10
-          Width = 90
+          Width = 91
           Height = 41
           Margins.Left = 2
           Margins.Top = 2
@@ -495,7 +496,7 @@ object frmMediaServer: TfrmMediaServer
           Margins.Bottom = 2
           Alignment = taCenter
           AllowAllUp = True
-          Caption = 'Discover'
+          Caption = 'Discover...'
           Color = 5914932
           ColorWhenDown = 11363625
           ColorWhenUp = 5914932
@@ -518,13 +519,12 @@ object frmMediaServer: TfrmMediaServer
           ParentColor = False
           ParentFont = False
           ShadowColor = clSkyBlue
-          Style = bsModern
           Transparent = True
           OnClick = btnCastDiscoverClick
         end
         object btnCastLive: TMPxpButton
           Left = 12
-          Top = 66
+          Top = 67
           Width = 90
           Height = 41
           Margins.Left = 2
@@ -562,7 +562,7 @@ object frmMediaServer: TfrmMediaServer
         end
         object btnCastStop: TMPxpButton
           Left = 117
-          Top = 66
+          Top = 67
           Width = 90
           Height = 41
           Margins.Left = 2
@@ -787,21 +787,56 @@ object frmMediaServer: TfrmMediaServer
         ParentBackground = False
         ShowCaption = False
         TabOrder = 0
+        ExplicitLeft = -1
+        ExplicitTop = 43
+        ExplicitHeight = 120
         object Bevel3: TBevel
           Left = 12
-          Top = 12
+          Top = 24
           Width = 119
-          Height = 56
+          Height = 63
         end
         object Bevel2: TBevel
           Left = 137
-          Top = 12
+          Top = 24
           Width = 228
-          Height = 56
+          Height = 62
+        end
+        object Label1: TLabel
+          Left = 145
+          Top = 13
+          Width = 50
+          Height = 20
+          Alignment = taCenter
+          AutoSize = False
+          Caption = 'Video'
+          Font.Charset = DEFAULT_CHARSET
+          Font.Color = clWhite
+          Font.Height = -13
+          Font.Name = 'Segoe UI'
+          Font.Style = [fsBold]
+          ParentFont = False
+          Transparent = False
+        end
+        object Label2: TLabel
+          Left = 20
+          Top = 13
+          Width = 65
+          Height = 20
+          Alignment = taCenter
+          AutoSize = False
+          Caption = 'Transmit'
+          Font.Charset = DEFAULT_CHARSET
+          Font.Color = clWhite
+          Font.Height = -13
+          Font.Name = 'Segoe UI'
+          Font.Style = [fsBold]
+          ParentFont = False
+          Transparent = False
         end
         object chkBroadcast: TMPxpButton
           Left = 22
-          Top = 20
+          Top = 39
           Width = 100
           Height = 40
           Hint = 'Start/Stop Broadcasing'
@@ -920,7 +955,7 @@ object frmMediaServer: TfrmMediaServer
         end
         object chkRdjProCamera: TMPxpButton
           Left = 145
-          Top = 20
+          Top = 39
           Width = 100
           Height = 40
           Hint = 'Start/stop camera preview.'
@@ -1038,7 +1073,7 @@ object frmMediaServer: TfrmMediaServer
         end
         object chkRdjProStaticImage: TMPxpButton
           Left = 256
-          Top = 20
+          Top = 39
           Width = 100
           Height = 40
           Hint = 'Use a static image instead of the camera.'
@@ -1162,7 +1197,7 @@ object frmMediaServer: TfrmMediaServer
           Align = alRight
           Color = 9216
           Font.Charset = DEFAULT_CHARSET
-          Font.Color = 13229826
+          Font.Color = 9889633
           Font.Height = -11
           Font.Name = 'Tahoma'
           Font.Style = []
@@ -1172,7 +1207,7 @@ object frmMediaServer: TfrmMediaServer
           OnChange = memLogChange
         end
       end
-      object pnlAudioEndPoints: TPanel
+      object pnlTabs: TPanel
         Left = 0
         Top = 0
         Width = 845
@@ -1188,8 +1223,9 @@ object frmMediaServer: TfrmMediaServer
         ParentBackground = False
         ShowCaption = False
         TabOrder = 1
+        ExplicitTop = 1
         object chkServerCtrl: TMPxpButton
-          Left = 5
+          Left = 8
           Top = 4
           Width = 107
           Height = 38
@@ -1305,7 +1341,7 @@ object frmMediaServer: TfrmMediaServer
           OnClick = chkServerCtrlClick
         end
         object chkRecorderCtrl: TMPxpButton
-          Left = 225
+          Left = 221
           Top = 4
           Width = 107
           Height = 38
@@ -1424,6 +1460,7 @@ object frmMediaServer: TfrmMediaServer
           Top = 4
           Width = 107
           Height = 38
+          Hint = 'Stream to a Chromecast device'
           Alignment = taCenter
           Caption = 'Cast'
           Color = 6899524
@@ -1529,7 +1566,9 @@ object frmMediaServer: TfrmMediaServer
           LightColor = clSkyBlue
           ParentColor = False
           ParentFont = False
+          ParentShowHint = False
           ShadowColor = clAqua
+          ShowHint = True
           SlowDecease = True
           WordWrap = True
           OnClick = chkCastCtrlClick
@@ -1560,7 +1599,7 @@ object frmMediaServer: TfrmMediaServer
     end
     object lblCaption: TLabel
       Left = 4
-      Top = 11
+      Top = 10
       Width = 137
       Height = 16
       Hint = 'Master deck'
@@ -1767,7 +1806,7 @@ object frmMediaServer: TfrmMediaServer
   object FileBrowser: TMfLWFileBrowser
     FileFilter = fbxGraphics
     Title = 'Select an artwork image'
-    Left = 432
-    Top = 100
+    Left = 588
+    Top = 218
   end
 end

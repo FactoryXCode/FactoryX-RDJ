@@ -200,12 +200,11 @@ type
     imgDjShowLogo: TImage;
     chkMediaServer: TMPxpButton;
     chkHeosRemote: TMPxpButton;
-    Label1: TLabel;
     Label2: TLabel;
     mmoEventTitle: TMemo;
     Label3: TLabel;
     mmoActivityTitle: TMemo;
-    Label4: TLabel;
+    lblEvent: TLabel;
     pnlPlanner: TPanel;
     mmoPlannerScheduleInfo: TMemo;
     lblPlannerSchedule: TLabel;
@@ -2969,21 +2968,24 @@ begin
 
   if FAppClosing or FDjBreakInChanging then
     Exit;
+
   FDjBreakInChanging := True;
   FDjBreakInError := '';
   Mic := nil;
+
   try
     try
-
       Mixer := BreakInMixer();
       Mic := BreakInMicrophone();
+
       if not Assigned(Mic) or not Assigned(Mixer) then
         begin
-
           FDjBreakInError := 'DJ break-in unavailable. Initialize RDJ Pro audio and enable/configure the microphone deck in Setup.';
-          UpdatePlannerScheduleInfo('Planner schedule unchanged.', True);
+          UpdatePlannerScheduleInfo('Planner schedule unchanged.',
+                                    True);
           Exit;
         end;
+
       if Mic.DjBreakInActive then
         begin
 
@@ -2995,38 +2997,38 @@ begin
         end
       else
         begin
-
           GetPlaylistPlanner().SetDjBreakIn(True);
           Mixer.DjBreakInActive := True;
-          try
 
+          try
             Mic.BeginDjBreakIn;
+
           except
 
             if not Mic.DjBreakInActive then
               begin
-
                 GetPlaylistPlanner().SetDjBreakIn(False);
                 Mixer.DjBreakInActive := False;
               end;
             raise;
           end;
         end;
-    except
 
+    except
       on E: Exception do
         begin
-
           FDjBreakInError := 'DJ break-in: ' + E.Message;
           RDJLog('Planner', FDjBreakInError);
           if Assigned(Mic) and Mic.DjBreakInActive and Assigned(FPlaylistPlanner) then
-            UpdatePlannerScheduleInfo(FPlaylistPlanner.Planner.ScheduleInfo(Now), True)
+            UpdatePlannerScheduleInfo(FPlaylistPlanner.Planner.ScheduleInfo(Now),
+                                      True)
           else
-            UpdatePlannerScheduleInfo('Check the microphone and retry the break-in toggle.', True);
+            UpdatePlannerScheduleInfo('Check the microphone and retry the break-in toggle.',
+                                      True);
         end;
     end;
-  finally
 
+  finally
     FDjBreakInChanging := False;
   end;
 end;

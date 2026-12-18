@@ -319,7 +319,7 @@ type
     lblRecorderStatus: TLabel;
     lblIcecastServerStatus: TLabel;
     pnlServerCtrl: TPanel;
-    pnlAudioEndPoints: TPanel;
+    pnlTabs: TPanel;
     chkServerCtrl: TMPxpButton;
     chkRecorderCtrl: TMPxpButton;
     Bevel3: TBevel;
@@ -353,6 +353,8 @@ type
     trkCastVolume: TMfTrackBar;
     chkCastMuted: TMPxpButton;
     StaticText1: TStaticText;
+    Label1: TLabel;
+    Label2: TLabel;
 
     procedure FormShow(Sender: TObject);
     procedure FormCreate(Sender: TObject);
