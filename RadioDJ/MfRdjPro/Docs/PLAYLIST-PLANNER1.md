@@ -181,20 +181,12 @@ Later scheduled slots retain their original end times even if an earlier track r
 
 ### Example: two one-hour shows
 
+| Order | Playlist    | Start | End   | Suggested transition   | Live show | Bumper                 |
+| :---: | ----------- | :---: | :---: | ---------------------- | --------- | ---------------------- |
+| 1     | Night Mix   | 01:00 | 02:00 | Fade at exact end time |           | Optional Night Mix intro |
+| 2     | Early Hours | 02:00 | 03:00 | Finish current track   |           | Early Hours intro      |
 
-| Order | Playlist    | Start | End   | Suggested transition   | Live show                |
-| ----- | ----------- | ----- | ----- | ---------------------- | ------------------------ |
-| 1     | Night Mix   | 01:00 | 02:00 | Fade at exact end time | Optional Night Mix intro |
-| 2     | Early Hours | 02:00 | 03:00 | Finish current track   | Early Hours intro        |
-
-
-
-
-| Order | Playlist | Start | End | Suggested transition | Live show | A timed entry that suspends automation and hands control back at its deadline. |
-| Bumper |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Night Mix | 01:00 | 02:00 | Fade at exact end time | Optional Night Mix intro |
-| 2 | Early Hours | 02:00 | 03:00 | Finish current track | Early Hours intro |
+**Live show:** A timed entry that suspends automation and hands control back at its deadline.
 
 Enable **Repeat playlist to fill time slot** on both rows. Set each row's show details, apply the edits, save, then arm the schedule before 01:00.
 
