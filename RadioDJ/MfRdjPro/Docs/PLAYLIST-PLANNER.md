@@ -1,4 +1,4 @@
-﻿# RDJ Pro Playlist Planner — User Manual
+# RDJ Pro Playlist Planner — User Manual
 
 This guide explains the **Playlist planner** window (`frmPlaylistPlanner`). For the main RDJ Pro controls, audio outputs and broadcasting settings, see the [RDJ Pro User Manual](:/0295bc050c3f479bb6d09e56eb065606).
 
@@ -181,20 +181,12 @@ Later scheduled slots retain their original end times even if an earlier track r
 
 ### Example: two one-hour shows
 
+| Order | Playlist    | Start | End   | Suggested transition   | Live show | Bumper                 |
+| :---: | ----------- | :---: | :---: | ---------------------- | --------- | ---------------------- |
+| 1     | Night Mix   | 01:00 | 02:00 | Fade at exact end time |           | Optional Night Mix intro |
+| 2     | Early Hours | 02:00 | 03:00 | Finish current track   |           | Early Hours intro      |
 
-| Order | Playlist    | Start | End   | Suggested transition   | Live show                |
-| ----- | ----------- | ----- | ----- | ---------------------- | ------------------------ |
-| 1     | Night Mix   | 01:00 | 02:00 | Fade at exact end time | Optional Night Mix intro |
-| 2     | Early Hours | 02:00 | 03:00 | Finish current track   | Early Hours intro        |
-
-
-
-
-| Order | Playlist | Start | End | Suggested transition | Live show | A timed entry that suspends automation and hands control back at its deadline. |
-| Bumper |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Night Mix | 01:00 | 02:00 | Fade at exact end time | Optional Night Mix intro |
-| 2 | Early Hours | 02:00 | 03:00 | Finish current track | Early Hours intro |
+**Live show:** A timed entry that suspends automation and hands control back at its deadline.
 
 Enable **Repeat playlist to fill time slot** on both rows. Set each row's show details, apply the edits, save, then arm the schedule before 01:00.
 
@@ -437,6 +429,3 @@ Closing or hiding the Planner window does not end break-in. Closing the micropho
 ### If the microphone reports a problem
 
 Problems appear inside the MDI memo; no error dialog interrupts the programme. If the microphone cannot start, the planner hold and programme mute are rolled back when microphone cleanup succeeds.
-
-If the microphone cannot stop during release, break-in stays active and programme audio remains muted. Correct the reported problem and press the toggle or shortcut again to retry. The checked toggle and MDI message continue to indicate that the override is active.
-

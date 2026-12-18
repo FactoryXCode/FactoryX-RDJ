@@ -37,8 +37,6 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
     Color = 5850948
     ParentBackground = False
     TabOrder = 0
-    ExplicitWidth = 1337
-    ExplicitHeight = 1078
     object lblStatus: TLabel
       Left = 0
       Top = 1020
@@ -69,14 +67,13 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       Left = 0
       Top = 0
       Width = 1327
-      Height = 231
+      Height = 217
       Hint = 'Select, save, check and control a plan.'
       Align = alTop
       BevelOuter = bvNone
       Color = 5850948
       ParentBackground = False
       TabOrder = 0
-      ExplicitWidth = 1337
       object Bevel3: TBevel
         Left = 6
         Top = 148
@@ -120,14 +117,38 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object Bevel2: TBevel
         Left = 6
-        Top = 78
+        Top = 80
         Width = 1325
         Height = 60
         Hint = 'Choose a playback channel and control the planned sequence.'
       end
+      object Label1: TLabel
+        Left = 10
+        Top = 88
+        Width = 120
+        Height = 18
+        Hint = 
+          'Select future repeat days for timed plans. Start now also starts' +
+          ' today even if today is unchecked. A 00:00 first entry starts at' +
+          ' midnight on each selected day.'
+        AutoSize = False
+        Caption = 'Mixer Channel'
+      end
+      object Label2: TLabel
+        Left = 10
+        Top = 20
+        Width = 120
+        Height = 18
+        Hint = 
+          'Select future repeat days for timed plans. Start now also starts' +
+          ' today even if today is unchecked. A 00:00 first entry starts at' +
+          ' midnight on each selected day.'
+        AutoSize = False
+        Caption = 'Plan list'
+      end
       object PlannerPlans: TComboBox
         Left = 10
-        Top = 30
+        Top = 40
         Width = 230
         Height = 22
         Hint = 
@@ -146,7 +167,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object PlannerName: TEdit
         Left = 250
-        Top = 30
+        Top = 38
         Width = 300
         Height = 24
         Hint = 'Enter the name used to save and identify this plan.'
@@ -308,7 +329,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object PlannerChannels: TComboBox
         Left = 10
-        Top = 96
+        Top = 108
         Width = 130
         Height = 22
         Hint = 
@@ -327,7 +348,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object btnStartNow: TMPxpButton
         Left = 152
-        Top = 88
+        Top = 90
         Width = 80
         Height = 40
         Hint = 
@@ -365,7 +386,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object btnArmSchedule: TMPxpButton
         Left = 238
-        Top = 88
+        Top = 90
         Width = 80
         Height = 40
         Hint = 
@@ -403,7 +424,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object btnStopPlan: TMPxpButton
         Left = 324
-        Top = 88
+        Top = 90
         Width = 80
         Height = 40
         Hint = 
@@ -443,7 +464,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object btnSkipEntry: TMPxpButton
         Left = 410
-        Top = 88
+        Top = 90
         Width = 80
         Height = 40
         Hint = 
@@ -483,7 +504,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object btnRefreshPlaylists: TMPxpButton
         Left = 496
-        Top = 88
+        Top = 90
         Width = 80
         Height = 40
         Hint = 
@@ -1358,8 +1379,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       Color = 5850948
       ParentBackground = False
       TabOrder = 2
-      ExplicitTop = 673
-      ExplicitWidth = 1337
+      ExplicitTop = 665
       object lblEntryKind: TLabel
         Left = 10
         Top = 14
@@ -1400,7 +1420,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object lblFadeSeconds: TLabel
         Left = 780
-        Top = 53
+        Top = 55
         Width = 90
         Height = 18
         Hint = 
@@ -1452,6 +1472,29 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
           'urrent artwork.'
         AutoSize = False
         Caption = 'Artwork (blank keeps current)'
+      end
+      object Label3: TLabel
+        Left = 10
+        Top = 53
+        Width = 250
+        Height = 21
+        Hint = 
+          'Choose the saved library playlist for this entry. The same playl' +
+          'ist can appear more than once in a plan.'
+        AutoSize = False
+        Caption = 'Saved library playlists'
+      end
+      object Label4: TLabel
+        Left = 550
+        Top = 53
+        Width = 220
+        Height = 18
+        Hint = 
+          'Playlist entries only: finish the track or fade at the slot end.' +
+          ' Live shows use a fixed deadline with a five-minute PLANNER TAKE' +
+          'OVER warning.'
+        AutoSize = False
+        Caption = 'End policy'
       end
       object cbEntryKind: TComboBox
         Left = 90
@@ -1733,7 +1776,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object btnAddEntry: TMPxpButton
         Left = 10
-        Top = 236
+        Top = 229
         Width = 120
         Height = 40
         Hint = 
@@ -1769,7 +1812,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object btnApplyEntry: TMPxpButton
         Left = 140
-        Top = 236
+        Top = 229
         Width = 120
         Height = 40
         Hint = 
@@ -1805,7 +1848,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object btnRemoveEntry: TMPxpButton
         Left = 270
-        Top = 236
+        Top = 229
         Width = 120
         Height = 40
         Hint = 
@@ -1841,7 +1884,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object btnMoveUp: TMPxpButton
         Left = 400
-        Top = 236
+        Top = 229
         Width = 100
         Height = 40
         Hint = 'Move the selected entry one position earlier in the sequence.'
@@ -1875,7 +1918,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object btnMoveDown: TMPxpButton
         Left = 510
-        Top = 236
+        Top = 229
         Width = 100
         Height = 40
         Hint = 'Move the selected entry one position later in the sequence.'
@@ -1909,7 +1952,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object chkEnabled: TMPxpButton
         Left = 890
-        Top = 62
+        Top = 56
         Width = 59
         Height = 40
         Hint = 
@@ -2026,7 +2069,7 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       end
       object chkRepeatToFill: TMPxpButton
         Left = 955
-        Top = 60
+        Top = 56
         Width = 59
         Height = 40
         Hint = 
@@ -2156,14 +2199,12 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       ReadOnly = True
       ScrollBars = ssVertical
       TabOrder = 3
-      ExplicitTop = 955
-      ExplicitWidth = 1337
     end
     object PlannerGrid: TStringGrid
       Left = 0
-      Top = 231
+      Top = 217
       Width = 1327
-      Height = 432
+      Height = 446
       Align = alClient
       Color = 5850948
       ColCount = 10
@@ -2176,8 +2217,8 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       ShowHint = False
       TabOrder = 1
       OnSelectCell = GridSelect
-      ExplicitWidth = 1337
-      ExplicitHeight = 442
+      ExplicitTop = 231
+      ExplicitHeight = 432
       ColWidths = (
         50
         65
@@ -2210,7 +2251,6 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
     ShowHint = True
     TabOrder = 1
     OnMouseDown = pnlCaptionMouseDown
-    ExplicitWidth = 1337
     object lblCaption: TLabel
       Left = 1
       Top = 1
@@ -2294,7 +2334,6 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       Style = bsModern
       Transparent = True
       OnClick = btnMinimizeClick
-      ExplicitLeft = 1203
     end
     object btnMaxNormal: TMPxpButton
       Left = 1126
@@ -2350,7 +2389,6 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       Style = bsModern
       Transparent = True
       OnClick = btnMaxNormalClick
-      ExplicitLeft = 1136
     end
     object btnExit: TMPxpButton
       Left = 1260
@@ -2408,7 +2446,6 @@ object frmPlaylistPlanner: TfrmPlaylistPlanner
       Style = bsModern
       Transparent = True
       OnClick = btnExitClick
-      ExplicitLeft = 1270
     end
   end
   object tmrRefresh: TTimer

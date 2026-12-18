@@ -356,6 +356,7 @@ type
 
   protected
 
+    procedure TogglePlayback();
     function OpenPlaylistMedia(const AFileName: string): HRESULT; virtual;
     function AdvancePlaylistEntry(const ADirection: Integer;
                                   const AAutoStart: Boolean): HRESULT;
@@ -423,13 +424,20 @@ end;
 
 
 procedure TfrmChannelDeck.btnPlayPauseClick(Sender: TObject);
-var
-  hr: HResult;
-
 begin
 
   if Assigned(FOnPlannerManualOverride) then
     FOnPlannerManualOverride(Self);
+
+  TogglePlayback();
+end;
+
+
+procedure TfrmChannelDeck.TogglePlayback();
+var
+  hr: HResult;
+
+begin
 
   if not Assigned(FDeckEngine) then
     Exit;
@@ -1735,8 +1743,9 @@ begin
 
   Result := S_OK;
 
+  // Automatic track changes retain the planner's ownership of this channel.
   if AAutoStart then
-    btnPlayPauseClick(Self);
+    TogglePlayback();
 end;
 
 

@@ -626,6 +626,7 @@ begin
     ReleaseDeck;
     RDJLog('Planner',
            'Manual channel control stopped the plan.');
+    PublishScheduleInfo();
 
   except
     on E: Exception do

@@ -158,6 +158,10 @@ type
     btnMinimize: TMPxpButton;
     btnMaxNormal: TMPxpButton;
     btnExit: TMPxpButton;
+    Label1: TLabel;
+    Label2: TLabel;
+    Label3: TLabel;
+    Label4: TLabel;
 
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
