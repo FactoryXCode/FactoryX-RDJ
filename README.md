@@ -53,7 +53,7 @@ For a live sample, listen and watch [FactoryXradio](https://factoryxradio.asusco
 The camera is off and an artwork picture is shown, the audio is served by a playlist, FxServe is the proxy server being used.  
   
 **What brings RDJ Pro**
-Read the [features and comparison](FactoryX-RDJ/RadioDJ/Docs/RDJPRO-FEATURES-AND-COMPARISON.md)
+Read the [features and comparison](https://github.com/FactoryXCode/FactoryX-RDJ/blob/main/RadioDJ/MfRdjPro/Docs/RDJPRO-FEATURES-AND-COMPARISON.md)
   
 **Important note:**  
 Before opening the project in the IDE, make sure you have all needed components installed (see instructions).
@@ -104,8 +104,7 @@ Setup lets users choose components, application and data folders, recording loca
 Existing settings, customized website files and recordings are preserved.    
 See the user guide for installation instructions.  
   
-# Download the Windows Installer [here](FactoryX-RDJ/RadioDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.0.8-Setup.zip)
-
+# Download the Windows Installer [here](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.0.8-Setup.zip)
   
 **Copyright (c) FactoryX. All rights reserved.**  
   
