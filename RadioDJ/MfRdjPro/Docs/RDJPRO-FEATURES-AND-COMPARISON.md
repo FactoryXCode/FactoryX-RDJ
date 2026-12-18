@@ -6,11 +6,13 @@ Build your music library, prepare your shows, welcome a live presenter and take 
 
 Run an ordered playlist sequence or a recurring weekly programme. Give each show its own introduction, presenter name and artwork. See the countdown before a live handover. When an urgent announcement cannot wait, use **DJ break-in** to put the microphone in charge while the music continues silently underneath.
 
-Your audience can follow the broadcast through the companion browser/PWA experience. In the studio or listening room, send the mix to compatible Cast devices or a Denon/Marantz HEOS receiver.
+Your audience can follow the broadcast through the companion browser/PWA experience.
+In the studio or listening room, send the mix to compatible Chromecast devices, such as Android TV, JBL speakers and other devices supporting Chromecast or Denon/Marantz HEOS devices.
 
 **Prepare the show. Follow the clock. Take the microphone. Keep your audience connected.**
 
-Feature review: **18 December 2026**. This guide describes the current Delphi and FPC Windows sources and the companion web deployment. Hardware, installed codecs, browser capabilities and server configuration determine which optional paths are available in a particular installation.
+Feature review: **18 December 2026**. This guide describes the current Delphi and FPC Windows sources and the companion web deployment.
+Hardware, installed codecs, browser capabilities and server configuration determine which optional paths are available in a particular installation.
 
 ## RDJ Pro at a glance
 
@@ -22,14 +24,13 @@ Feature review: **18 December 2026**. This guide describes the current Delphi an
 | Separate master and PFL/cue output | Prepare and monitor sources through headphones. |
 | Saved playlist plans | Arrange shows in the order you want. |
 | Clock slots and selected weekdays | Build recurring daily and weekly programmes. |
-| Live-show handovers | Prepare the presenter with five-minute countdowns in both directions. |
-| **DJ break-in** | Give an urgent microphone announcement priority over programme audio. |
+| Live-show/playlist handovers | Prepare the presenter with five-minute countdowns in both directions. |
+| **DJ break-in** | Give an urgent microphone announcement priority over automated programme audio. |
 | Audio and video broadcasting | Share a camera or still image alongside your programme. |
 | Browser/PWA presentation | Deliver your station identity, artwork, stream and listener count through the web deployment. |
 | Independent background AAC output | Provide an audio-only listening address alongside the browser broadcast. |
 | Chromecast and HEOS output | Reach compatible network receivers. |
 | WAV, FLAC and MP4 recording paths | Preserve audio programmes and supported video sessions. |
-| Delphi and FPC distributions | Maintain the Windows application with either supported source distribution. |
 
 ## 1. A working studio on your desktop
 
@@ -51,7 +52,7 @@ Choose the deck count your workflow needs, then use individual source controls a
 | PFL level and mute | Set a comfortable preview level separately. |
 | Linked crossfaders | Link supported channel, microphone and loopback deck faders for coordinated level changes. |
 | Adjustable audio buffer | Balance responsiveness and buffering for the installed system. |
-| Sleep override | Keep the computer awake while RDJ Pro is running when the option is enabled. |
+| Sleep override | Keep the computer awake while RDJ Pro is running when this option is enabled. |
 | Modeless utility windows | Work with playlist, planner, tag and receiver controls alongside the studio. |
 
 The programme mixer is stereo. The presence of many decks does not imply a separate physical sound-card output for every deck.
@@ -67,7 +68,7 @@ Configure and test the master and cue routes you intend to use.
 | Position control | View elapsed/duration information and seek within supported files. |
 | Previous and next | Navigate playlist entries. |
 | Playlist loop | Repeat a playlist when Loop is enabled. |
-| Shuffle | Vary playlist order using the channel's shuffle setting. |
+| Shuffle | Random playlist order using the channel's shuffle setting. |
 | Pitch control | Adjust playback speed on supported decks. |
 | Auto Cue | Start playback through the configured fader-start behaviour. |
 | BPM and beat indication | Follow the engine's detected tempo and beat information. |
@@ -79,7 +80,7 @@ Configure and test the master and cue routes you intend to use.
 Supported decoding is established by Windows Media Foundation on the actual computer.
 A recognised extension alone does not guarantee that its container and audio codec can be decoded.
 
-## 3. Your music library, organised for everyday use
+## 3. The music library, organised for everyday use
 
 Prepare programmes from a searchable local database rather than repeatedly assembling files from folders.
 
@@ -100,7 +101,9 @@ Prepare programmes from a searchable local database rather than repeatedly assem
 | Useful tag fields | Artist, title, album, album artist, genre, composer, comment, year, track/disc number and supported BPM/key/gain fields. |
 | File and network browsing | Select local files and accessible network locations through the shared browser. |
 
-The current library reader resolves normal artist/title information from filenames. Do not promise complete automatic embedded-tag import across every format. File tag editing and database metadata are separate operations, and individual tag fields depend on the target format.
+The current library reader resolves normal artist/title information from filenames.
+Do not promise complete automatic embedded-tag import across every format.
+File tag editing and database metadata are separate operations and individual tag fields depend on the target format.
 
 ## 4. Import playlists with confidence
 
@@ -133,9 +136,13 @@ Nested lists are expanded into ordinary playlist entries, giving you an editable
 | Unsupported / unreadable | The container, codec or first audio sample could not be decoded. |
 | Not checked | No completed result is available yet. |
 
-Opening a database playlist automatically starts background checks, allowing normal editing to continue. **Clean Playlist** removes entries already marked missing, without audio, or unsupported from the selected playlist. It preserves other playlists, shared library tracks and original media files.
+Opening a database playlist automatically starts background checks, allowing normal editing to continue.
+**Clean Playlist** removes entries already marked missing, without audio, or unsupported from the selected playlist.
+It preserves other playlists, shared library tracks and original media files.
 
-Validation checks the first decodable sample; it is not a full-file corruption scan. Reopening the playlist refreshes results after files, connectivity or codecs change. See [M3U8 playlists](M3U8-PLAYLISTS.md) for precise import and validation rules.
+Validation checks the first decodable sample; it is not a full-file corruption scan.
+Reopening the playlist refreshes results after files, connectivity or codecs change.
+See [M3U8 playlists](M3U8-PLAYLISTS.md) for precise import and validation rules.
 
 ## 5. Turn playlists into a programme schedule
 
