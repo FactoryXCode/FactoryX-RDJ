@@ -4,9 +4,13 @@
 
 **User manual · Version 1.3.0**
 
-FactoryX PWA Edit lets you change the appearance of the FactoryX RDJ and RDJ Pro radio websites. Choose your colours, add station artwork, and prepare the icons listeners see when they install your radio PWA. You do not need to edit HTML, CSS or JavaScript.
+PWA Edit lets you change the appearance of the RDJ and RDJ Pro radio websites.
+Choose your colours, add station artwork, and prepare the icons listeners see when they install your radio PWA.
+You do not need to edit HTML, CSS or JavaScript.
 
-A **PWA** is a website that listeners can install like an app. This editor works with a local copy of that website. When you finish, it creates a separate themed website folder for you to review and publish.
+A **PWA** is a website that listeners can install like an app.
+This editor works with a local copy of that website.
+When you finish, it creates a separate themed website folder for you to review and publish.
 
 ![The editor with a website open and the Colours and layout tab selected](Images/editor-overview.jpg)
 
@@ -29,7 +33,8 @@ A **PWA** is a website that listeners can install like an app. This editor works
 
 ## Your first theme
 
-Allow a few minutes for your first attempt. You need the extracted files of a supported FactoryX radio website and any pictures you want to use.
+Allow a few minutes for your first attempt.
+You need the extracted files of a supported FactoryX radio website and any pictures you want to use.
 
 1. **Start the editor.** Open `FactoryXPwaEdit.exe`. The project includes both Win32 and Win64 Release builds. On a 64-bit Windows computer, use the Win64 build.
 2. **Open your website.** Click **Open website...** and select the folder containing its main `index.html`. For an FxServe project this may be its `www` folder. Choose the extracted folder rather than a ZIP archive or the folder containing the RDJ Pro executable. The editor displays the detected template below the source path.
@@ -277,11 +282,14 @@ Saving a portable copy does not change your current theme's save location or cle
 
 ## Undo, redo and defaults
 
-Click **Undo** to step back through theme changes, including image choices, presets and Defaults. **Redo** restores an undone change. The editor keeps up to **100 undo steps**. Individual text edits may each create a step.
+Click **Undo** to step back through theme changes, including image choices, presets and Defaults. **Redo** restores an undone change.
+The editor keeps up to **100 undo steps**. Individual text edits may each create a step.
 
-Making a new change after Undo discards the old Redo branch. Opening a different website or loading a theme starts a new history. Saving a theme keeps the current history and marks the saved state; Undo or Redo back to that state removes the asterisk from the title.
+Making a new change after Undo discards the old Redo branch. Opening a different website or loading a theme starts a new history.
+Saving a theme keeps the current history and marks the saved state; Undo or Redo back to that state removes the asterisk from the title.
 
-**Defaults** resets the app name, colours, font and layout to the editor's defaults and clears selected replacement images. It does not restore an earlier custom theme. Use **Undo** if you clicked Defaults by mistake.
+**Defaults** resets the app name, colours, font and layout to the editor's defaults and clears selected replacement images.
+It does not restore an earlier custom theme. Use **Undo** if you clicked Defaults by mistake.
 
 History is held only while the editor is open. Save a theme to preserve your work between sessions.
 
@@ -297,11 +305,16 @@ When you are happy with the preview:
 6. Publish the exported files using your normal FxServe or other server procedure. Preserve or reconnect the live files your server generates according to that procedure.
 7. Open the deployed site in a browser. Check playback, live track information, artwork, buttons and mobile layout. Then check an installed PWA as well.
 
-The editor copies static website assets, applies your theme and versions the existing service-worker cache. Production playback scripts and live-media URLs are retained. Broadcast media, recordings, runtime now-playing/status/listener data, log/data folders and private `.fxpwa.json` project files are excluded from the copy.
+The editor copies static website assets, applies your theme and versions the existing service-worker cache.
+Production playback scripts and live-media URLs are retained.
+Broadcast media, recordings, runtime now-playing/status/listener data, log/data folders and private `.fxpwa.json` project files are excluded from the copy.
 
-The source website is left unchanged. The editor does not upload files, update a running server or restart FxServe. A failed operation can leave a partly written output folder; choose another empty folder for your next attempt.
+The source website is left unchanged. The editor does not upload files, update a running server or restart FxServe.
+A failed operation can leave a partly written output folder; choose another empty folder for your next attempt.
 
-Existing installed PWAs and browser tabs may take time to receive new cached files, names or icons. Close and reopen the PWA and check its normal update cycle. Appearance editing does not configure HTTPS or certificates; those remain part of your server configuration.
+Existing installed PWAs and browser tabs may take time to receive new cached files, names or icons.
+Close and reopen the PWA and check its normal update cycle.
+Appearance editing does not configure HTTPS or certificates; those remain part of your server configuration.
 
 ## Keyboard shortcuts
 
@@ -312,7 +325,8 @@ Existing installed PWAs and browser tabs may take time to receive new cached fil
 | Ctrl+Shift+Z | Redo a theme change. |
 | F1 | Open this manual. |
 
-The Undo/Redo buttons are disabled when no corresponding theme-history step is available. You can also click **User manual** on the toolbar. Windows opens the Markdown file in the application associated with `.md` files.
+The Undo/Redo buttons are disabled when no corresponding theme-history step is available.
+You can also click **User manual** on the toolbar. Windows opens the Markdown file in the application associated with `.md` files.
 
 ## When something does not work
 
@@ -334,5 +348,5 @@ For implementation details and test coverage, see [Technical notes](TECHNICAL.md
 
 ---
 
-FactoryX PWA Edit · Copyright © FactoryX. All rights reserved.
+Copyright © FactoryX. All rights reserved.
 
