@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Full PWA preview - {{STATION}}</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#e8eef5;color:#182a3c;font:15px Segoe UI,Arial,sans-serif}
+    header{padding:18px 24px;background:#102235;color:#fff}h1{font-size:22px;margin:0 0 8px}p{margin:8px 0}
+    .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button,.open{padding:9px 16px;border:1px solid #5b778f;border-radius:8px;cursor:pointer;background:#fff;color:#102235;font:inherit;text-decoration:none}
+    button[aria-pressed=true]{background:#4bdcf5;border-color:#4bdcf5}.open{margin-left:auto}
+    details{background:#19344b;border-radius:10px;padding:12px 16px}summary{cursor:pointer;font-weight:600}
+    .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
+    label{display:flex;flex-direction:column;gap:5px;font-size:13px}input,select{width:100%;padding:8px;border:1px solid #87a1b5;border-radius:6px;font:inherit;background:#fff;color:#102235}
+    main{padding:20px;overflow:auto}iframe{display:block;width:1280px;height:1100px;margin:0 auto;border:1px solid #94a8ba;border-radius:12px;background:white}
+    .note{font-size:13px;color:#c7d9e8}#size{font-size:13px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>{{STATION}} - full GUI preview</h1>
+    <p>Review the complete PWA, including the player. Demo controls use local silent media and sample information.</p>
+    <div class="toolbar" role="group" aria-label="Preview width">
+      <button data-width="390" aria-pressed="false">Phone - 390 px</button>
+      <button data-width="768" aria-pressed="false">Tablet - 768 px</button>
+      <button data-width="1280" aria-pressed="true">Desktop - 1280 px</button>
+      <button data-width="100%" aria-pressed="false">Fit window</button>
+      <a class="open" href="index.html" target="_blank" rel="noopener">Open full page</a>
+    </div>
+    <details open>
+      <summary>Sample show and playback state</summary>
+      <div class="fields">
+        <label>Show title<input id="show" value="Evening Session" maxlength="160"></label>
+        <label>DJ name<input id="dj" value="DJ Preview" maxlength="160"></label>
+        <label>Artist<input id="artist" value="Sample Artist" maxlength="160"></label>
+        <label>Track title<input id="track" value="Your next favourite track" maxlength="160"></label>
+        <label>Listeners<input id="listeners" type="number" min="0" max="9999999" value="42"></label>
+        <label>Connection state<select id="mode"><option value="onair">On air</option><option value="connecting">Connecting</option><option value="offline">Offline</option></select></label>
+      </div>
+    </details>
+    <p class="note">Sample values stay in this preview. Export uses the normal live PWA; no radio server is contacted here.</p>
+    <p id="refreshStatus" class="note">Snapshot preview</p>
+    <p id="size">Viewport: 1280 CSS pixels wide</p>
+  </header>
+  <main><iframe id="preview" src="index.html" sandbox="allow-scripts allow-same-origin" title="Full PWA GUI preview"></iframe></main>
+  <script>
+    const frame = document.getElementById('preview');
+    const label = document.getElementById('size');
+    const live = new URLSearchParams(location.search).get('live') === '1' && location.hostname === '127.0.0.1';
+    let currentPage = frame.getAttribute('src');
+    let revision = Number(currentPage.match(/^r\/(\d+)\//)?.[1] || 0);
+    const keys = ['show', 'dj', 'artist', 'track', 'listeners', 'mode'];
+    function update() {
+      const state = Object.fromEntries(keys.map(key => [key, document.getElementById(key).value]));
+      frame.contentWindow.postMessage({type: 'FACTORYX_PREVIEW_STATE', state}, '*');
+      document.querySelector('.open').href = currentPage + '?' + (live ? 'live=1&' : '') + 'sample=' + encodeURIComponent(JSON.stringify(state));
+    }
+    document.querySelectorAll('button[data-width]').forEach(button => button.addEventListener('click', () => {
+      const width = button.dataset.width;
+      frame.style.height = '450px';
+      frame.style.width = width === '100%' ? width : width + 'px';
+      label.textContent = width === '100%' ? 'Viewport: available window width' : 'Viewport: ' + width + ' CSS pixels wide';
+      document.querySelectorAll('button[data-width]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+    }));
+    keys.forEach(key => document.getElementById(key).addEventListener('input', update));
+    frame.addEventListener('load', update);
+    window.addEventListener('message', event => {
+      if (event.source === frame.contentWindow && event.data?.type === 'FACTORYX_PREVIEW_READY') update();
+      if (event.source === frame.contentWindow && event.data?.type === 'FACTORYX_PREVIEW_SIZE' && Number.isFinite(event.data.height))
+        frame.style.height = Math.min(12000, Math.max(450, event.data.height)) + 'px';
+    });
+    async function refreshPreview() {
+      let delay = 700;
+      try {
+        const response = await fetch('/state', {cache:'no-store', signal:AbortSignal.timeout(4000)});
+        if (!response.ok) throw new Error('Editor unavailable');
+        const data = await response.json();
+        if (typeof data.station === 'string' && data.station) {
+          document.querySelector('header h1').textContent = data.station + ' - full GUI preview';
+          document.title = 'Full PWA preview - ' + data.station;
+        }
+        if (data.revision > revision && /^r\/[1-9][0-9]*\/index\.html$/.test(data.page)) {
+          revision = data.revision;
+          currentPage = data.page;
+          frame.src = currentPage;
+          update();
+        }
+        document.getElementById('refreshStatus').textContent = data.busy ? 'Updating preview in the background...' :
+          data.error ? 'Preview waiting: ' + data.error : 'Automatic refresh is on. Edit colours, images or layout in the editor.';
+      } catch (_) {
+        delay = 2000;
+        document.getElementById('refreshStatus').textContent = 'Editor disconnected. Reopen the preview from the editor to resume automatic updates.';
+      }
+      setTimeout(refreshPreview, delay);
+    }
+    if (live) refreshPreview();
+  </script>
+</body>
+</html>
