@@ -1,6 +1,6 @@
 # FactoryX PWA Edit 1.3.0
 
-A Delphi XE7 VCL application for editing the appearance of the FactoryX RDJ
+A Delphi VCL application for editing the appearance of the FactoryX RDJ
 and RDJ Pro radio PWAs without manually editing HTML, CSS or JavaScript.
 
 Choose banners, default artwork, backgrounds and PWA icons; change colours,
