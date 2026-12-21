@@ -1,14 +1,16 @@
-# FactoryX PWA Edit 1.3.0
+# PWA Edit 1.3.0
 
 ## Structure
 
-- `FactoryXPwaEdit.dproj`: Delphi XE7 Win32/Win64 VCL project.
+- `FactoryXPwaEdit.dproj`: Delphi Win32/Win64 VCL project.
 - `Source/MainForm.pas` / `.dfm`: editor, image selection, dirty-state prompts and browser preview.
 - `Source/PwaEdit.Theme.pas`: schema-1 theme settings, validation and save/load backups.
 - `Source/PwaEdit.Export.pas`: template detection, isolated export, image conversion and theme adapter.
 - `Tests/PwaEditTests.dpr` / `Run-Tests.py`: native exporter/model regressions.
 
-Code follows the MfPack Pascal indentation style. The app links the matching MfLWFileBrowser source. The design package is needed to edit those components in the designer; no runtime BPL is needed. Its UI uses VCL form resources; no runtime
+Code follows the MfPack Pascal indentation style.
+The app links the matching MfLWFileBrowser source.
+The design package is needed to edit those components in the designer; no runtime BPL is needed. Its UI uses VCL form resources; no runtime
 control creation builds the application layout.
 
 ## Supported templates
@@ -58,7 +60,8 @@ No deployment, service restart or live-site patch is performed by the editor.
 Full GUI previews are separate copies below the Windows temporary folder's
 `FactoryX-PWA-Edit` directory. Original scripts and event handlers are
 removed, and root-relative asset links are adapted for the local file preview.
-Local demo media and sample metadata exercise the full GUI. Live broadcast playback remains a deployment check. Live preview sessions clean up their owned temporary folders on shutdown.
+Local demo media and sample metadata exercise the full GUI.
+Live broadcast playback remains a deployment check. Live preview sessions clean up their owned temporary folders on shutdown.
 
 Forms use OldCreateOrder=False, PrintScale=poNone and Scaled=False. There is no
 embedded Internet Explorer/WebView dependency: the default browser opens previews.
@@ -178,8 +181,4 @@ RequiredFile shows index.html availability and controls folder acceptance. Outpu
 mode exposes the designer-owned New folder button. Save theme retains the normal
 Save dialog for new filenames and overwrite prompts.
 
-Build and native test scripts accept -MfPackRoot and -ComponentRoot overrides.
-The matching MfPack source tree is required; no runtime BPL or embedded browser
-is required. Install its design package to edit the nonvisual browser components.
-See VERIFICATION.md for native, real-browser and remote-folder coverage.
 
