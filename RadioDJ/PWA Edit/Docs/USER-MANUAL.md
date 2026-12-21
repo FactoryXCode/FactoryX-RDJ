@@ -1,4 +1,4 @@
-# FactoryX PWA Edit
+# PWA Edit
 
 ## Make your radio station look like your radio station
 
@@ -31,10 +31,11 @@ When you finish, it creates a separate themed website folder for you to review a
 11. [Keyboard shortcuts](#keyboard-shortcuts)
 12. [When something does not work](#when-something-does-not-work)
 
-## Your first theme
+## Your first theme example
 
 Allow a few minutes for your first attempt.
 You need the extracted files of a supported FactoryX radio website and any pictures you want to use.
+These files are included [here](https://github.com/FactoryXCode/FactoryX-RDJ/tree/main/RadioDJ/PWA%20Edit/Docs/Sample%20Artwork)
 
 1. **Start the editor.** Open `FactoryXPwaEdit.exe`. The project includes both Win32 and Win64 Release builds. On a 64-bit Windows computer, use the Win64 build.
 2. **Open your website.** Click **Open website...** and select the folder containing its main `index.html`. For an FxServe project this may be its `www` folder. Choose the extracted folder rather than a ZIP archive or the folder containing the RDJ Pro executable. The editor displays the detected template below the source path.
@@ -60,23 +61,27 @@ The left side has three tabs:
 | Images | Choose replacements for the banner, fallback artwork, logo, background and app icons. |
 | Presets and checks | Apply a coordinated look, review colour contrast and save a portable theme. |
 
-**Selected image** on the right shows the image selected in the Images tab, its dimensions and its file path. It is an image viewer rather than a preview of the entire website. Use **Preview full PWA** for the complete page.
+**Selected image** on the right shows the image selected in the Images tab, its dimensions and its file path.
+It is an image viewer rather than a preview of the entire website. Use **Preview full PWA** for the complete page.
 
-The status bar at the bottom reports completed actions and problems. Hover over buttons and settings to see their hints. An asterisk `*` in the window title means the current theme differs from the last saved or opened theme.
+The status bar at the bottom reports completed actions and problems. Hover over buttons and settings to see their hints.
+An asterisk `*` in the window title means the current theme differs from the last saved or opened theme.
 
 ## Browse website folders and images
 
 **Open website**, **Choose image**, **Load theme**, **Save portable theme** and
-**Export PWA copy** use MfLWFileBrowser. Select a folder in the tree or enter its
-path. For a known server folder, enter its complete UNC path, for example
+**Export PWA copy**. Select a folder in the tree or enter its path.
+For a known server folder, enter its complete UNC path, for example
 `\\PCHP001\FxServe\www`, rather than searching the whole network.
 
 The website chooser lists `index.html` when present. Its status confirms
-**index.html found**, and **Select folder** is available only for a folder
-containing that file. A server name alone is not a website folder: select its
-share and the folder containing the website.
+**index.html found**, and **Select folder** is available only for a folder containing that file.
+A server name alone is not a website folder: select its share and the folder containing the website.
 
-Network discovery starts automatically in the background when a browsing dialog opens. The progress line shows the scan and its results; open Location to choose a discovered computer. Use **Scan network** above Location to refresh the list. Known UNC folders still open directly, remote branches expand as needed, and automatic address lookup stays disabled. An inaccessible or offline share can still take time to respond through Windows networking.
+Network discovery starts automatically in the background when a browsing dialog opens.
+The progress line shows the scan and its results; open Location to choose a discovered computer.
+Use **Scan network** above Location to refresh the list. Known UNC folders still open directly, remote branches expand as needed and automatic address lookup stays disabled.
+An inaccessible or offline share can still take time to respond through Windows networking.
 
 For export or a portable theme, choose an empty folder. **New folder** creates a
 child folder without leaving the dialog. **Save theme** uses the normal Windows
@@ -102,7 +107,8 @@ Presets give you a coordinated starting point. Open **Presets and checks**, sele
 | Signal Red | Dark plum panels with a vivid pink-red accent. |
 | Daylight | Light background and white panels with a blue-green accent. |
 
-Applying a preset changes the six colours, font, corner radius and card spacing. It keeps your app name and selected replacement images. All four presets use Segoe UI, a corner radius of 20 pixels and card spacing of 22 pixels.
+Applying a preset changes the six colours, font, corner radius and card spacing. It keeps your app name and selected replacement images.
+All four presets use Segoe UI, a corner radius of 20 pixels and card spacing of 22 pixels.
 
 You can change any setting afterwards. If you prefer your previous look, click **Undo** once.
 
@@ -133,7 +139,8 @@ The exact elements affected depend on the supported template. Preview the actual
 
 ## Replace images and app icons
 
-Open **Images**, click the row you want to change, then click **Choose image...**. You can also double-click a row to choose its replacement. The right-hand viewer shows the selected picture.
+Open **Images**, click the row you want to change, then click **Choose image...**.
+You can also double-click a row to choose its replacement. The right-hand viewer shows the selected picture.
 
 ![The Images tab with the six editable image slots](Images/image-workflow.jpg)
 
@@ -146,15 +153,24 @@ Open **Images**, click the row you want to change, then click **Choose image...*
 | PWA icon 192 | The smaller installable app icon, exported at 192 × 192 pixels. |
 | PWA icon 512 | The larger installable app icon, exported at 512 × 512 pixels. |
 
-Supported replacement formats are **PNG, JPEG, GIF and BMP**. Images must be no larger than **8192 × 8192 pixels**. GIF replacements are exported as a static picture. SVG is not a replacement-image format in this version.
+Supported replacement formats are **PNG, JPEG, GIF and BMP**. Images must be no larger than **8192 × 8192 pixels**.
+GIF replacements are exported as a static picture. SVG is not a replacement-image format in this version.
 
-For icons, choose a clear square logo with room around important details. The editor fits the image into the required square while preserving its proportions and fills unused space with the page background colour. Replacement images are rendered on that background during conversion, so do not depend on transparent areas staying transparent in the exported image. You may select the same source picture for both icon sizes.
+For icons, choose a clear square logo with room around important details.
+The editor fits the image into the required square while preserving its proportions and fills unused space with the page background colour.
+Replacement images are rendered on that background during conversion, so do not depend on transparent areas staying transparent in the exported image.
+You may select the same source picture for both icon sizes.
 
-Other replacements use the template's existing image slot and file format. A square picture in a wide banner slot can therefore look different from a properly prepared wide banner. Use the existing banner's dimensions, shown below the viewer, as a guide.
+Other replacements use the template's existing image slot and file format.
+A square picture in a wide banner slot can therefore look different from a properly prepared wide banner.
+Use the existing banner's dimensions, shown below the viewer, as a guide.
 
-Click **Use original image** to clear the replacement for the selected row. The original source-website picture is used again. For Page background, this removes your additional background picture.
+Click **Use original image** to clear the replacement for the selected row.
+The original source-website picture is used again. For Page background, this removes your additional background picture.
 
-Some templates have no separate slot for a particular image. The editor reports this when you try to select a replacement. A logo or banner slot is not added automatically to a template that does not use it.
+Some templates have no separate slot for a particular image.
+The editor reports this when you try to select a replacement.
+A logo or banner slot is not added automatically to a template that does not use it.
 
 ## Check colour readability
 
@@ -166,15 +182,20 @@ The **Colour contrast - live feedback** panel on **Presets and checks** updates 
 - Accent text against the panel background.
 - The live indicator against the panel background.
 
-Each line shows a ratio, such as `9.20:1`, and **OK** or **Review**. A higher ratio means a stronger difference between the two colours. The display follows your Windows decimal separator.
+Each line shows a ratio, such as `9.20:1`, and **OK** or **Review**.
+A higher ratio means a stronger difference between the two colours. The display follows your Windows decimal separator.
 
-The editor uses **4.5:1** as its text reference and **3:1** as its indicator reference. These are useful starting points drawn from [W3C's text contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [non-text contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
+The editor uses **4.5:1** as its text reference and **3:1** as its indicator reference.
+These are useful starting points drawn from [W3C's text contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [non-text contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
 
-If a line says **Review**, try making the foreground lighter and the background darker, or the reverse. Preview the result and check that less prominent labels remain comfortable to read.
+If a line says **Review**, try making the foreground lighter and the background darker, or the reverse.
+Preview the result and check that less prominent labels remain comfortable to read.
 
-The label uses the full calculated ratio; the displayed number is rounded to two decimals. A value just below the threshold can display `4.50:1` and still say **Review**.
+The label uses the full calculated ratio; the displayed number is rounded to two decimals.
+A value just below the threshold can display `4.50:1` and still say **Review**.
 
-> This panel compares flat colours. It does not evaluate text over photographs, transparency, font size, focus states or every element of the website. An **OK** result is a useful colour check, not a complete accessibility assessment.
+> This panel compares flat colours. It does not evaluate text over photographs, transparency, font size, focus states or every element of the website.
+> An **OK** result is a useful colour check, not a complete accessibility assessment.
 
 ## Preview on different screen sizes
 
@@ -195,8 +216,8 @@ player and a short silent loop for audio-only players. Try the player controls,
 pause/resume and the PWA's audio toggle. These actions change the demo interface;
 no broadcast sound is played and no radio server is contacted.
 
-Expand **Sample show and playback state** to edit the show title, DJ name, artist,
-track title and listener count. Try long names to see whether they wrap neatly.
+Expand **Sample show and playback state** to edit the show title, DJ name, artist, track title and listener count.
+Try long names to see whether they wrap neatly.
 Choose **On air**, **Connecting** or **Offline** to inspect sample player states.
 The embedded player receives the same sample information and audio-toggle state.
 
@@ -217,28 +238,27 @@ The preview frame adjusts its height to show the full page, including its footer
 On a smaller browser window, fixed desktop widths can require horizontal scrolling.
 These widths help review responsive layout; they do not simulate phone hardware.
 
-Click **Open full page** to view the PWA in a separate tab without the editor's
-preview toolbar. The sample values you entered are carried into that tab. Resize
-that browser window to inspect the layout directly.
+Click **Open full page** to view the PWA in a separate tab without the editor's preview toolbar.
+The sample values you entered are carried into that tab.
+Resize that browser window to inspect the layout directly.
 
 ### Automatic refresh while you edit
 
 Open the preview once and leave its browser tab open. Colours, images, app name,
 layout, presets, Defaults, loading themes and Undo/Redo refresh it automatically
-shortly after you pause editing. Your selected width and sample information stay
-selected. A separately opened **Open full page** tab updates too.
+shortly after you pause editing. Your selected width and sample information stay selected.
+A separately opened **Open full page** tab updates too.
 
 The first preview copies the website in the background. Later colour and layout
 changes reuse a local cached copy, avoiding repeated reads from a remote server.
 Replacement images are cached as well. If you change website files or pictures
-outside the editor, click **Preview full PWA** again to reread them. Choosing an
-image also reloads its contents, even when you choose the same filename.
+outside the editor, click **Preview full PWA** again to reread them.
+Choosing an image also reloads its contents, even when you choose the same filename.
 
 The browser and editor status lines show update progress. An unfinished invalid
-edit, such as an empty app name, leaves the last good preview visible. Correct
-the setting and automatic updates continue. Closing the editor ends the session;
-the browser reports that the editor is disconnected. Open a new preview after
-restarting the editor.
+edit, such as an empty app name, leaves the last good preview visible.
+Correct the setting and automatic updates continue. Closing the editor ends the session;
+the browser reports that the editor is disconnected. Open a new preview after restarting the editor.
 
 The source website's scripts are replaced by the editor's local demo runtime.
 Production stream connections, service workers, installation prompts and external
@@ -265,7 +285,8 @@ Click **Save theme...**, choose a location, and enter a descriptive name. The ed
 
 A normal theme file refers to your selected images. It does not contain them or back them up. Moving or deleting those images can prevent the theme from reopening. Keep them in a stable project folder.
 
-To reopen your work, first open a compatible website, then click **Load theme...** and select the `.fxpwa.json` file. Opening a website or loading another theme starts a new Undo/Redo history. If you have unsaved changes, the editor asks whether to save them first.
+To reopen your work, first open a compatible website, then click **Load theme...** and select the `.fxpwa.json` file.
+Opening a website or loading another theme starts a new Undo/Redo history. If you have unsaved changes, the editor asks whether to save them first.
 
 ### Make a portable theme
 
@@ -274,11 +295,14 @@ To reopen your work, first open a compatible website, then click **Load theme...
 3. Choose a new empty folder outside the source website.
 4. Copy or archive that **entire folder**, including its `images` subfolder.
 
-On the other computer, open a compatible FactoryX PWA template in the editor. Click **Load theme...** and select `theme.fxpwa.json` inside the portable folder. Its image paths are relative to that folder, so they continue to work after moving the whole folder.
+On the other computer, open a compatible FactoryX PWA template in the editor. Click **Load theme...** and select `theme.fxpwa.json` inside the portable folder.
+Its image paths are relative to that folder, so they continue to work after moving the whole folder.
 
-Only selected replacement images are included. Original website images and the website template itself are not packaged. An image slot with no replacement continues to use the destination template's original picture.
+Only selected replacement images are included. Original website images and the website template itself are not packaged.
+An image slot with no replacement continues to use the destination template's original picture.
 
-Saving a portable copy does not change your current theme's save location or clear its unsaved-change marker. Use **Save theme** as well if you want to save the current editing session. Alternatively, load the portable file to continue editing that copy.
+Saving a portable copy does not change your current theme's save location or clear its unsaved-change marker.
+Use **Save theme** as well if you want to save the current editing session. Alternatively, load the portable file to continue editing that copy.
 
 ## Undo, redo and defaults
 
@@ -344,7 +368,7 @@ You can also click **User manual** on the toolbar. Windows opens the Markdown fi
 | The app name is empty | Enter a name before saving, previewing or exporting. Undo can restore the previous name. |
 | F1 cannot open the manual | Keep the `Docs` folder beside the executable and open `Docs/USER-MANUAL.md` manually in a Markdown viewer or text editor. Check the Windows `.md` file association. |
 
-For implementation details and test coverage, see [Technical notes](TECHNICAL.md) and [Verification](VERIFICATION.md).
+For implementation details, see [Technical notes](TECHNICAL.md).
 
 ---
 
