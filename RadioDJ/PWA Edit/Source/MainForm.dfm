@@ -109,7 +109,7 @@ object PwaEditForm: TPwaEditForm
       OnClick = RedoClick
     end
     object btnHelp: TButton
-      Left = 906
+      Left = 904
       Top = 10
       Width = 120
       Height = 32
@@ -383,10 +383,6 @@ object PwaEditForm: TPwaEditForm
       object tabImages: TTabSheet
         Caption = 'Images'
         ImageIndex = 1
-        ExplicitLeft = 0
-        ExplicitTop = 0
-        ExplicitWidth = 0
-        ExplicitHeight = 0
         object lblImagesHint: TLabel
           Left = 14
           Top = 354
@@ -452,10 +448,6 @@ object PwaEditForm: TPwaEditForm
       end
       object tabTools: TTabSheet
         Caption = 'Presets and checks'
-        ExplicitLeft = 0
-        ExplicitTop = 0
-        ExplicitWidth = 0
-        ExplicitHeight = 0
         object grpPresets: TGroupBox
           AlignWithMargins = True
           Left = 3
@@ -678,43 +670,52 @@ object PwaEditForm: TPwaEditForm
   object WebsiteBrowser: TMfLWFileBrowser
     FileFilter = fbxPlayList
     Title = 'Choose a website folder - index.html must be present'
-    AutoDiscoverNetwork = True
-    Left = 778
-    Top = 12
+    CustomFilter = 'Website entry (index.html)|index.html|All files (*.*)|*.*'
+    SelectFolder = True
+    RequiredFile = 'index.html'
+    FastNetworkBrowsing = True
+    Left = 746
+    Top = 64
   end
   object ImageBrowser: TMfLWFileBrowser
     FileFilter = fbxGraphics
     Title = 'Choose a replacement image'
-    AutoDiscoverNetwork = True
-    Left = 778
-    Top = 44
+    FastNetworkBrowsing = True
+    Left = 662
+    Top = 64
   end
   object ThemeBrowser: TMfLWFileBrowser
     FileFilter = fbxPlayList
     Title = 'Open a FactoryX theme'
-    AutoDiscoverNetwork = True
-    Left = 818
-    Top = 44
+    CustomFilter = 
+      'FactoryX themes (*.fxpwa.json)|*.fxpwa.json|JSON files (*.json)|' +
+      '*.json'
+    FastNetworkBrowsing = True
+    Left = 912
+    Top = 64
   end
   object OutputBrowser: TMfLWFileBrowser
     FileFilter = fbxPlayList
     Title = 'Choose an empty output folder'
-    AutoDiscoverNetwork = True
-    Left = 858
-    Top = 44
+    CustomFilter = 'All files (*.*)|*.*'
+    SelectFolder = True
+    AllowCreateFolder = True
+    FastNetworkBrowsing = True
+    Left = 828
+    Top = 64
   end
   object PreviewTimer: TTimer
     Enabled = False
     Interval = 200
     OnTimer = PreviewTimerTick
-    Left = 858
+    Left = 812
     Top = 12
   end
   object SaveThemeDialog: TSaveDialog
     DefaultExt = 'fxpwa.json'
     Filter = 'FactoryX PWA theme (*.fxpwa.json)|*.fxpwa.json'
     Options = [ofOverwritePrompt, ofHideReadOnly, ofEnableSizing]
-    Left = 768
-    Top = 62
+    Left = 556
+    Top = 60
   end
 end

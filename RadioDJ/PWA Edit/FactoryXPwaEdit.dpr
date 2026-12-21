@@ -21,7 +21,7 @@ uses
   PwaEdit.Preview in 'Source\PwaEdit.Preview.pas',
   PwaEdit.LivePreview in 'Source\PwaEdit.LivePreview.pas';
 
-{$R 'Resources\FactoryXPwaEdit.res'}
+{$R *.res}
 
 begin
 

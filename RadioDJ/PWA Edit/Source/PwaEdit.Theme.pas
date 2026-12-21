@@ -259,7 +259,7 @@ var
 
 begin
 
-  Name := 'FactoryXradio';
+  Name := 'MyRadioStation';
   FontName := 'Arial';
   Background := '#02070D';
   Panel := '#04121C';

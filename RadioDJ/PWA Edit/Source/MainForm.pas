@@ -191,8 +191,7 @@ type
     FPreviewLaunchAfter: Integer;
 
     procedure SchedulePreview(ForceReload: Boolean = False);
-    function ChooseOutputFolder(const Title: string;
-                                out Folder: string): Boolean;
+    function ChooseOutputFolder(out Folder: string): Boolean;
     procedure OpenRoot(const Root: string);
     procedure ShowTheme();
     procedure ReadTheme();
@@ -261,19 +260,6 @@ end;
 procedure TPwaEditForm.FormCreate(Sender: TObject);
 begin
 
-  // Configure the extended API here so existing design packages can still stream the form.
-  WebsiteBrowser.CustomFilter := 'Website entry (index.html)|index.html|All files (*.*)|*.*';
-  WebsiteBrowser.SelectFolder := True;
-  WebsiteBrowser.RequiredFile := 'index.html';
-  WebsiteBrowser.FastNetworkBrowsing := True;
-  ImageBrowser.CustomFilter := 'Images (*.png;*.jpg;*.jpeg;*.gif;*.bmp)|*.png;*.jpg;*.jpeg;*.gif;*.bmp';
-  ImageBrowser.FastNetworkBrowsing := True;
-  ThemeBrowser.CustomFilter := 'FactoryX themes (*.fxpwa.json)|*.fxpwa.json|JSON files (*.json)|*.json';
-  ThemeBrowser.FastNetworkBrowsing := True;
-  OutputBrowser.SelectFolder := True;
-  OutputBrowser.AllowCreateFolder := True;
-  OutputBrowser.FastNetworkBrowsing := True;
-  OutputBrowser.CustomFilter := 'All files (*.*)|*.*';
   FTheme := TPwaTheme.Create;
   FHistory := TPwaThemeHistory.Create;
   FHistory.Reset(FTheme);
@@ -442,11 +428,10 @@ begin
 end;
 
 
-function TPwaEditForm.ChooseOutputFolder(const Title: string; out Folder: string): Boolean;
+function TPwaEditForm.ChooseOutputFolder(out Folder: string): Boolean;
 begin
 
   Folder := '';
-  OutputBrowser.Title := Title;
   if OutputBrowser.InitialDirectory = '' then
     OutputBrowser.InitialDirectory := ExtractFileDir(FSourceRoot);
   Result := OutputBrowser.Execute();
@@ -463,8 +448,7 @@ var
 
 begin
 
-  if not ChooseOutputFolder('Save portable theme to a new empty folder',
-                            Folder) then
+  if not ChooseOutputFolder(Folder) then
     Exit;
 
   try
@@ -485,15 +469,26 @@ end;
 procedure TPwaEditForm.HelpClick(Sender: TObject);
 var
   FileName: string;
+  DirectoryName: string;
+  ParentDirectory: string;
 
-  begin
+begin
 
-  FileName := TPath.Combine(ExtractFilePath(Application.ExeName),
-                                            'Docs\USER-MANUAL.md');
+  DirectoryName := TPath.GetFullPath(ExtractFilePath(Application.ExeName));
+  repeat
+    FileName := TPath.Combine(DirectoryName,
+                             'Docs\USER-MANUAL.md');
+    if FileExists(FileName) then
+      Break;
 
-  if not FileExists(FileName) then
-    FileName := TPath.GetFullPath(TPath.Combine(ExtractFilePath(Application.ExeName),
-                                                '..\..\..\Docs\USER-MANUAL.md'));
+    ParentDirectory := TPath.GetFullPath(TPath.Combine(DirectoryName,
+                                                     '..'));
+    if SameFileName(DirectoryName, ParentDirectory) then
+      Break;
+
+    DirectoryName := ParentDirectory;
+  until False;
+
   if not FileExists(FileName) then
     begin
       ReportError('The user manual was not found. Keep the Docs folder with the application.');
@@ -678,7 +673,8 @@ end;
 procedure TPwaEditForm.OpenWebsiteClick(Sender: TObject);
 begin
 
-  WebsiteBrowser.InitialDirectory := FSourceRoot;
+  if WebsiteBrowser.InitialDirectory = '' then
+    WebsiteBrowser.InitialDirectory := FSourceRoot;
 
   if WebsiteBrowser.Execute() then
     try
@@ -807,11 +803,14 @@ var
       Exit;
     end;
 
-  if (FTheme.Assets[Kind] <> '') then
-    ImageBrowser.InitialDirectory := ExtractFilePath(FTheme.Assets[Kind])
-  else
-    if (ImageBrowser.InitialDirectory = '') then
-      ImageBrowser.InitialDirectory := FSourceRoot;
+  if ImageBrowser.InitialDirectory = '' then
+    begin
+
+      if FTheme.Assets[Kind] <> '' then
+        ImageBrowser.InitialDirectory := ExtractFilePath(FTheme.Assets[Kind])
+      else
+        ImageBrowser.InitialDirectory := FSourceRoot;
+    end;
 
   if not ImageBrowser.Execute() then
     Exit;
@@ -942,8 +941,7 @@ var
   Folder: string;
 begin
 
-  if not ChooseOutputFolder('Export themed PWA to an empty folder',
-                            Folder) then
+  if not ChooseOutputFolder(Folder) then
     Exit;
 
   Screen.Cursor := crHourGlass;

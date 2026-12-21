@@ -168,6 +168,7 @@ uses
   System.SyncObjs,
   System.IOUtils,
   System.StrUtils,
+  System.AnsiStrings,
   {Application}
   PwaEdit.Export;
 
@@ -892,8 +893,8 @@ begin
 
     if (Length(Request) > 32768) then
       Exit;
-  until Pos(#13#10#13#10,
-            Request) > 0;
+  until System.AnsiStrings.PosEx(#13#10#13#10,
+                                    Request) > 0;
 
   Headers := TStringList.Create;
 
@@ -919,8 +920,8 @@ begin
   ContentType := 'text/plain; charset=utf-8';
   LengthValue := 0;
 
-  P := Pos(' ',
-           Request);
+  P := System.AnsiStrings.PosEx(' ',
+                                   Request);
 
   Method := Copy(Request,
                  1,
@@ -930,15 +931,15 @@ begin
          1,
          P);
 
-  P := Pos(' ',
-           Request);
+  P := System.AnsiStrings.PosEx(' ',
+                                   Request);
 
   Request := Copy(Request,
                   1,
                   P - 1);
 
-  P := Pos('?',
-           Request);
+  P := System.AnsiStrings.PosEx('?',
+                                   Request);
 
   if (P > 0) then
     SetLength(Request,
