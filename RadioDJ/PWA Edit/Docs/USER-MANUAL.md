@@ -1,4 +1,4 @@
-# FactoryX PWA Edit
+# PWA Edit
 
 ## Make your radio station look like your radio station
 
