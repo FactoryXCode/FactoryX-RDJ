@@ -31,10 +31,11 @@ When you finish, it creates a separate themed website folder for you to review a
 11. [Keyboard shortcuts](#keyboard-shortcuts)
 12. [When something does not work](#when-something-does-not-work)
 
-## Your first theme
+## Your first theme example
 
 Allow a few minutes for your first attempt.
 You need the extracted files of a supported FactoryX radio website and any pictures you want to use.
+These files are included [here](https://github.com/FactoryXCode/FactoryX-RDJ/tree/main/RadioDJ/PWA%20Edit/Docs/Sample%20Artwork)
 
 1. **Start the editor.** Open `FactoryXPwaEdit.exe`. The project includes both Win32 and Win64 Release builds. On a 64-bit Windows computer, use the Win64 build.
 2. **Open your website.** Click **Open website...** and select the folder containing its main `index.html`. For an FxServe project this may be its `www` folder. Choose the extracted folder rather than a ZIP archive or the folder containing the RDJ Pro executable. The editor displays the detected template below the source path.
