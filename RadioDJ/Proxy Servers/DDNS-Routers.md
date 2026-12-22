@@ -1,4 +1,4 @@
-# Routers with Integrated DDNS Support
+# Routers with integrated DDNS support
 
 ## Overview
 
