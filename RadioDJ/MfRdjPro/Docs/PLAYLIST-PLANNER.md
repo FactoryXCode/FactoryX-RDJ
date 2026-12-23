@@ -1,12 +1,12 @@
 # RDJ Pro Playlist Planner — User Manual
 
-This guide explains the **Playlist planner** window (`frmPlaylistPlanner`). For the main RDJ Pro controls, audio outputs and broadcasting settings, see the [RDJ Pro User Manual](:/0295bc050c3f479bb6d09e56eb065606).
+This guide explains the **Playlist planner** window (`frmPlaylistPlanner`). For the main RDJ Pro controls, audio outputs and broadcasting settings, see the [RDJ Pro User Manual](<RDJPro User Manual.md>).
 
 The planner lets you arrange existing playlists and timed live shows into a sequence. You can start that sequence immediately, schedule it by the clock, or repeat it on selected weekdays. Each entry can have its own introduction recording, show title, DJ name and artwork.
 
 ## 1. Before you begin
 
-Create and save the playlists you want to use in the Playlist Editor. Check that their audio files are available and playable. If you import an `.m3u8` file, import it into the playlist library first; the planner selects database playlists. See [M3U8 playlists](:/3e081cf748dc420cabaf1cf40537120d).
+Create and save the playlists you want to use in the Playlist Editor. Check that their audio files are available and playable. If you import an `.m3u8` file, import it into the playlist library first; the planner selects database playlists. See [M3U8 playlists](M3U8-PLAYLISTS.md).
 
 Set up the channel, sound output and volume in RDJ Pro as usual. The planner uses those settings. Starting a plan does not start a public broadcast or configure your audio devices.
 

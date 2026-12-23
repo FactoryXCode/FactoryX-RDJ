@@ -13,7 +13,6 @@ uses
   Vcl.Graphics,
   Vcl.Forms,
   Vcl.Controls,
-  Vcl.StdCtrls,
   Vcl.Buttons;
 
 type

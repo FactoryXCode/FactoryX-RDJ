@@ -1,8 +1,16 @@
-# RDJ Pro GUI guide
+ RDJ Pro GUI guide
 
-This guide explains what the controls in RDJ Pro do. It avoids technical details and uses the names shown on screen.
+This guide explains how to use RDJ Pro and what its controls do. It uses the names shown on screen, with worked examples for playlist automation, weekly schedules, live shows and DJ announcements.
 
 > Tip: Move the mouse over a control. Many controls show a short hint.
+
+Start with the section you need:
+
+- [Main window](#main-window) and [Setup](#setup).
+- [Playlist Composer](#playlist-editor) for creating and checking playlists.
+- [Playlist Planner](#playlist-planner) for sequences and scheduled programmes.
+- [Live shows and handover](#scheduled-live-shows-and-handover).
+- [DJ break-in](#dj-break-in-for-an-urgent-announcement) for an announcement during music.
 
 ## FxServe or Caddy
 
@@ -12,7 +20,7 @@ is useful when the server also hosts other websites or needs more proxy options.
 
 The setup page keeps the existing **Caddy / json settings** name for
 compatibility. The same fields accept FxServe paths. See
-[RDJ Web Server Setup](../../../FxServe/RDJ-Web-Server-Setup.md) for the values.
+[RDJ Web Server Setup](RDJ-Web-Server-Setup.md) for the values.
 
 ## Main window
 
@@ -29,6 +37,7 @@ compatibility. The same fields accept FxServe paths. See
 | Maximize/Restore | Switches between a full-size and normal window. |
 | Close | Closes RDJ Pro. |
 | Notes box | A place for temporary notes. It is not sent to listeners. |
+| Planner schedule information | Shows the current programme, its slot end, what is next, live-show countdowns and DJ break-in status. Warnings open the footer when it is hidden. |
 | Clear Notes | Empties the notes box. |
 | DJ Name | The name shown to listeners. |
 | Showtitle | The current content or show name. |
@@ -134,7 +143,7 @@ balance also act in sequence. HEOS buffering delays audible RDJ fader changes.
 The remote also provides zone power, mute, input, balance and bass/treble controls
 where supported by the receiver. The elapsed label shows streaming time. HEOS
 playback is delayed relative to local playback, so use the local PFL output for
-cueing. See the [HEOS integration notes](../HEOS-INTEGRATION.md) for connection troubleshooting.
+cueing. See the [HEOS integration notes](HEOS-INTEGRATION.md) for connection troubleshooting.
 
 ## Channel deck
 
@@ -172,6 +181,7 @@ X Fade uses relative percentage movement across channel, microphone and loopback
 | Control | What it does |
 |---|---|
 | On / Off toggle | Green and checked starts the microphone; red and unchecked stops it. |
+| DJ break-in (Ctrl+Shift+B) | Toggles an announcement: programme music becomes silent while its playlist keeps playing, the microphone takes over, and scheduled handovers wait until release. See [DJ break-in](#dj-break-in-for-an-urgent-announcement). |
 | Volume | Sets the microphone level in the main mix. |
 | Balance | Moves the microphone towards the left or right speaker. |
 | Input Gain | Adjusts the microphone level before effects and volume. |
@@ -256,29 +266,251 @@ A loopback deck captures sound from another application running on the same comp
 
 ## Playlist Editor
 
-| Control | What it does |
-|---|---|
-| Library list | Shows tracks stored in the RDJ Pro library. Double-click a track to add it. |
-| Playlist list | Shows the tracks in the selected playlist. |
-| Search | Finds library tracks using the entered text. |
-| Clear | Removes the search filter. |
-| Playlist choice | Chooses the playlist to view or edit. |
-| New | Creates a playlist. |
-| Delete | Deletes the selected playlist. |
-| Add | Adds the selected library track to the playlist. |
-| Remove | Removes the selected playlist entry. The audio file is not deleted. |
-| Move Up / Move Down | Changes the selected track's place in the playlist. |
-| File | Chooses one audio file to add. |
-| Scan Folder | Adds supported audio files from a folder and it's sub-folders to the library. |
-| Cancel Scan | Stops a folder scan. |
-| Clear Library | Removes all entries from the library database. It does not delete audio files. |
-| Clear Missing Tracks | Removes library entries whose files can no longer be found. |
-| Tag editor | Opens the selected track's tag information. |
-| Playlist Duration and Status | Show the total playing time and current action. |
+The Playlist window is titled **Playlist Composer**. Use it to build saved playlists, inspect their tracks and open the Planner. Playlist contents are saved automatically; Planner entries have their own Apply entry and Save controls.
 
-Notes:
-- Every change in a playlist will be automatically saved.
-- When you need an update for the folders you did scan earlier, select Scan Folder again.  
+| Control | What it does |
+| --- | --- |
+| Library list | Shows tracks stored in the library. Double-click a track to add it to the selected playlist. |
+| Playlist list | Shows the selected playlist's tracks and Audio Status. |
+| Search / Clear | Searches the library or removes the search filter. |
+| Playlist choice | Chooses the saved playlist to view or edit. |
+| New / Delete | Creates a playlist or deletes the selected database playlist. Media files are preserved. |
+| Add / Remove | Adds a library track or removes the selected playlist entry. Removing an entry does not delete its audio file. |
+| Move Up / Move Down | Changes a track's place in the playlist. |
+| Open File | Chooses a media file or local M3U8 playlist for the available add/load actions. |
+| Scan Folder... | Adds supported media from a folder and its subfolders to the library. Scan again to update previously scanned folders. |
+| Cancel Scan | Stops a folder scan. |
+| Clear Library | Removes the library's database entries; it does not delete media files. |
+| Clean Playlist | Removes entries marked missing, no audio or unsupported from the selected playlist only. Wait for audio checks to finish. Library tracks and media files are preserved. |
+| Import from M3U8... | Imports a local/UNC UTF-8 track playlist into a new saved playlist. Nested playlists are expanded into ordinary track entries. |
+| Export to M3U8... | Writes the current playlist to a UTF-8 M3U8 file. |
+| Planner | Shows or hides the separate [Playlist Planner](#playlist-planner). Hiding it does not stop an active plan. |
+| Tag Editor | Opens the selected track's tag information. |
+| Playlist Duration and Status | Show total playing time, progress and current actions. |
+
+Audio checks start automatically when a saved playlist is loaded and run in the background so the editor stays responsive. Entries may show **Checking...** while the work is in progress. Wait for completion before using Clean Playlist or relying on the result for an unattended show. A video file can be usable for audio playback if it contains audio that Windows can decode; a no-audio or unsupported file cannot supply programme audio.
+
+Importing nested M3U8 files copies their expanded track list into the database; it does not retain live links to the original child playlists. Export again if you want your edits saved back to a file. This import is for local/UNC track lists, not HTTP/HLS streaming manifests. See [M3U8 playlists](M3U8-PLAYLISTS.md) for examples and supported limits.
+
+## Playlist Planner
+
+The **Playlist planner** arranges saved playlists and live shows into a running order. Use it for a simple sequence, a daily timetable, or a schedule that repeats on selected weekdays. Each entry can have its own show name, DJ name, artwork and recorded introduction.
+
+A **playlist** contains tracks. A **plan** contains entries that use those playlists, or reserve time for a live DJ. The same playlist can appear more than once in a plan. Removing a plan entry does not delete the playlist or its music files.
+
+For further examples, see the [separate Playlist Planner manual](PLAYLIST-PLANNER.md).
+
+### Open, hide and stop the Planner
+
+Open **Playlist** from the main window, then click **Planner** below **Clean Playlist** in the Playlist Composer's actions panel. The Planner is a separate window that stays on top. You can continue working in the Composer and the main window while it is open.
+
+**Closing the Planner window does not stop the plan.** The close button, Escape and the Planner toggle hide the window while playback, countdowns and weekday scheduling continue. Open it again with the same toggle.
+
+Use **Stop plan** to cancel automation and future scheduled runs. Closing RDJ Pro stops the planner; saved plans remain available, but you must start or arm one again after restarting the application.
+
+### Prepare your playlists
+
+Create the source playlists in the Playlist Composer before adding them to a plan. Imported `.m3u8` files must first become saved library playlists. Wait for the Composer's background audio checks and resolve missing, unsupported or no-audio entries before scheduling playback.
+
+Choose your audio devices, channel volume and master output as usual. Starting a plan does not set up those devices or start the public broadcast. Test the microphone separately before scheduling a live show or using DJ break-in.
+
+The planner uses the selected channel's shuffle setting. Turn shuffle off there when you want the playlist's saved track order.
+
+### The top controls
+
+| Control | How to use it |
+| --- | --- |
+| Plan list | Opens a saved plan for viewing or editing. |
+| Name box beside the plan list | Names the plan being edited. Use a name you will recognise, such as `Weekday radio`. |
+| New | Starts a new plan. Save a draft first if you want to keep it. |
+| Save | Stores the plan, its entries, mixer channel and selected weekdays. |
+| Delete | Deletes the saved plan after confirmation. Source playlists and media files remain. This does not cancel an already running copy. |
+| Check plan | Checks the entry settings, playlist references and the presence of bumper/artwork files. Read the result in the status area. |
+| Mixer Channel | Chooses the channel used for playlist automation and bumpers. |
+| Start now | Joins today's current slot in a timed plan, or starts the first enabled entry in an untimed sequence. |
+| Arm schedule | Watches the local clock and runs the plan at its scheduled times and on its selected weekdays. |
+| Stop plan | Cancels the active plan and future runs. During automation it stops the planned channel. During a live slot it leaves live sources under the DJ's control. |
+| Skip entry | Leaves the current entry and advances. A future timed entry still waits for its own start. Between recurring runs, it skips the pending run. |
+| Refresh playlists | Reloads the saved playlist choices after you have created or changed playlists in the Composer. Reselect the intended playlist afterwards. |
+| Repeat on: Mon–Sun | Selects which weekdays repeat a timed plan. These buttons do not repeat tracks within a playlist. |
+
+**Check plan is not a full audio-playback test.** A successful result does not guarantee that every track can be decoded or that a network file will remain reachable. Check the source playlists' Audio Status and test the audio output as well.
+
+The grid shows the plan's running order and settings. Select a row to edit it in the fields below; the selected row is not necessarily the entry currently playing. Read the status and history to follow playback.
+
+### Entry settings
+
+| Control | What to enter |
+| --- | --- |
+| Entry type | **Playlist** for recorded automation, or **Live show** for a reserved live period. |
+| Saved library playlists | The playlist to use for a Playlist entry. A Live show does not need one. |
+| Start / End | Both clock times, in 24-hour `HH:MM` format, or both blank for an untimed playlist. |
+| End policy | **Finish current track** or **Fade at exact end time**, separately for each Playlist entry. |
+| Fade seconds | A number from 1 to 60. Used by the fade policy; keep a valid value even with the finish-track policy. |
+| Show title | The show name to publish when this entry begins. Blank keeps the existing name. |
+| DJ / host title | The DJ or host name to publish. Blank keeps the existing name. |
+| Introduction bumper | An optional recorded audio file played before this entry's playlist. Use its **Browse...** button. |
+| Artwork | An optional show image. Use its **Browse...** button. Blank keeps the current artwork. |
+| Enabled | Includes this entry in the plan. Turn it off to retain the row without playing it. |
+| Fill | Repeats a playlist if it finishes before its timed slot ends. Its bumper plays once per entry. Fill has no effect on untimed playlists. |
+| Add entry | Appends a new row using the current fields. It does not replace the selected row. |
+| Apply entry | Updates the selected row with your edited fields. |
+| Remove entry | Removes the selected row from this plan only. |
+| Move up / Move down | Changes the row's position in the sequence. |
+
+Use **Apply entry** after changing an existing row, then **Save** to store the plan. Selecting another row or saving also applies pending changes to the selected entry, but applying explicitly makes it easier to check the grid.
+
+Show information changes when the bumper starts, or when the playlist starts if there is no bumper. It uses RDJ Pro's normal metadata publication, including the PWA when broadcasting is configured. These fields do not change music-file tags or generate spoken announcements: the bumper must be an actual audio recording.
+
+### First example: play two playlists in order
+
+1. Prepare saved playlists called `Warm-up` and `Main show` in the Composer.
+2. Open the Planner, click **New**, and name the plan `Evening sequence`.
+3. Select **Mixer Channel**, for example Channel 1.
+4. Choose **Playlist** as the entry type and select `Warm-up`.
+5. Leave Start and End blank. Keep **Enabled** on and click **Add entry**.
+6. Select `Main show`, leave both times blank and click **Add entry** again.
+7. Check the grid order. Use **Move up** or **Move down** if necessary.
+8. Click **Save**, then **Check plan**. Correct any reported problem.
+9. Click **Start now**.
+
+The planner plays Warm-up once, then Main show once, then completes. No weekdays or times are needed for this example. **Fill** does not turn an untimed sequence into an endless loop.
+
+### Time slots and the local clock
+
+Use times such as `01:00`, `14:10` and `23:45`. The equivalent `01.00` format is accepted, but `HH:MM` is easiest to read consistently. Enter both Start and End, or leave both blank for an untimed Playlist entry. Equal start/end times are invalid; use several slots to cover a whole day.
+
+An end earlier than the start means the next day. For example, `23:00`–`01:00` lasts two hours, and `03:00`–`00:00` ends at the coming midnight. Keep the rows in their intended chronological order. Overlapping timed entries are rejected when starting a timed plan.
+
+For predictable clock scheduling, give every enabled entry a time slot. When a plan contains time slots, its first enabled entry must be timed. An untimed playlist otherwise finishes before the next entry begins; a scheduled live-show appointment still takes priority at its fixed start.
+
+### Start now and Arm schedule
+
+| Your intention | What to choose |
+| --- | --- |
+| Play an untimed sequence from its first entry | **Start now**, with both times blank on every enabled entry. |
+| Join the current part of today's timetable immediately | **Start now**, with timed entries. |
+| Follow the timetable and weekday selection from the first run | **Arm schedule**. |
+
+Both buttons save and validate the current plan. Stop an active plan before starting or arming another one.
+
+For a timed plan, **Start now follows today's clock**. It skips slots that have ended and joins the one currently in progress. The selected playlist starts from the beginning of its playable content, including its bumper if set; the planner does not seek to where a track might have been if the show had started earlier. Its scheduled end stays unchanged.
+
+**Start now starts today's run even when today is not checked in Repeat on.** Any later daily runs follow the checked weekdays. **Arm schedule respects the weekday selection from the first run.** If the next entry is in the future, the planner waits; arming does not immediately replace existing channel playback while waiting for that first start.
+
+With no weekdays selected, a timed plan is a single run anchored to today. If all its slots have already ended, it completes rather than automatically waiting until tomorrow.
+
+### Daily schedule example: starting at 19:00
+
+Create these entries in order:
+
+| Order | Playlist | Start | End | Suggested settings |
+| --- | --- | --- | --- | --- |
+| 1 | Nightshow | 00:00 | 01:30 | Enabled, Fill, Fade at exact end time |
+| 2 | Early mix | 01:30 | 03:00 | Enabled, Fill, Fade at exact end time |
+| 3 | Underground | 03:00 | 00:00 | Enabled, Fill, Fade at exact end time |
+
+Apply the entry settings, save the plan and run **Check plan**. At **19:00**, **Start now** starts Underground, not Nightshow. Underground's slot still ends at midnight.
+
+To restart with Nightshow at the coming midnight, check the **next weekday** in Repeat on and leave the plan running. For example, if it is Thursday evening and **Fri** is checked, Friday's Nightshow starts at `00:00`. You do not need to click Arm schedule after Start now.
+
+If Friday is unchecked but a later day is selected, the planner waits for that selected day's first slot. If no weekdays are selected, it completes after today's run. A plan whose first slot starts at `09:00` waits until `09:00`; selecting a day does not move that first slot to midnight.
+
+### End policy, Fill and gaps
+
+**Finish current track** allows the track playing at a slot's end to finish before advancing. The next entry can therefore begin late. Later entries retain their original clock times; an entry whose end has already passed may be skipped.
+
+**Fade at exact end time** fades the planned channel during the configured final seconds, stops it at the slot's end and advances. Use it on the last entry when you need the midnight restart to occur at midnight. The transition follows the application timer rather than sample-accurate synchronisation.
+
+**Fill** repeats a short playlist within its slot. It does not replay the bumper on each repeat and does not select future weekdays. Without Fill, a playlist may finish early; the planned channel can be silent until the next entry's start. A bumper counts against its own entry's slot, and starting late does not extend that slot.
+
+The playlist end policy affects the planned channel. A scheduled live show's fixed start can interrupt it even when **Finish current track** is selected.
+
+### Weekday recurrence and overnight shows
+
+Select any combination of **Mon**, **Tue**, **Wed**, **Thu**, **Fri**, **Sat** and **Sun**, save, then start or arm the timed plan. After one run finishes, the planner waits for the next selected day.
+
+The selected weekday is the day the run starts. A Monday `23:00`–`01:00` show belongs to Monday's run, including its continuation after midnight. Tuesday does not need to be selected just for that continuation.
+
+Keep RDJ Pro running and the computer awake. Recurrence does not launch RDJ Pro, wake the computer, or restore an armed state after an application restart. After restarting, load the saved plan and start or arm it again.
+
+### Scheduled live shows and handover
+
+A **Live show** row reserves time for the DJ while leaving the schedule active. It needs both times, but no playlist. Its playlist, bumper, Fill and end-policy controls are disabled. The live slot always has a fixed deadline.
+
+For example, arrange a playlist before `19:00`, a Live show from `19:00` to `20:00`, and a Playlist entry starting at `20:00`:
+
+1. Choose **Live show**, enter `19:00` and `20:00`, and fill in the show name, DJ name and optional artwork.
+2. Click **Add entry** and put it in the correct grid position.
+3. Add the returning Playlist entry at `20:00`, with its desired end time, Fill and end policy. Give it a bumper if wanted.
+4. Save, check, and start or arm the plan. Prepare the microphone or loopback source using the normal controls.
+
+The main window's **Planner schedule information** box shows the current show, its end time and what is next. During a handover warning, the footer opens automatically if hidden. Read this box even when the Planner window is closed.
+
+| Warning | What it means |
+| --- | --- |
+| DJ TAKEOVER IN 05:00 | A scheduled live show begins in five minutes. Prepare the live sources. |
+| PLANNER TAKEOVER IN 05:00 | The live slot ends in five minutes and automation will take over. Finish the live show by the displayed deadline. |
+| LIVE HANDOVER IN | Another live show follows immediately. Prepare for the next show's identity without cutting the shared live input. |
+| LIVE SLOT ENDS IN | The live slot is ending with no following planned entry. |
+
+The countdowns show minutes and seconds remaining and update as the deadline approaches. Starting the schedule with two minutes remaining shows approximately `02:00`, rather than a new five-minute grace period. They are information displays, not confirmation requests.
+
+At **18:55**, the example warns **DJ TAKEOVER IN 05:00**. At **19:00**, the planner stops its automated channel and publishes the live show's information. The DJ then operates the microphone, loopback and manual channel playback. **The planner does not switch on those live inputs automatically.** A preceding track's finish-track policy does not postpone this live start.
+
+At **19:55**, it warns **PLANNER TAKEOVER IN 05:00** and identifies the next programme. At **20:00**, it automatically stops microphone capture, loopback capture and manually playing RDJ channels, then starts the returning playlist or its bumper. This affects the live audio sources, not just the planned channel. The master output and public broadcast remain running.
+
+If the next entry begins later, live sources still stop at the live deadline and the planner waits. If there is no next entry or recurring run, it stops those sources and completes. An immediately consecutive Live show changes the show identity while keeping the shared live input running.
+
+During a live slot you may operate the planner's channel manually without cancelling its scheduled return. **Stop plan** during that slot cancels the future takeover and leaves live audio under DJ control. **Skip entry** can end the live slot early; leaving live for automation stops the live sources immediately, even when the next timed entry must wait.
+
+If a live source cannot be stopped, the planner reports the problem and stops the plan rather than starting automation over it. Resolve the message before rearming.
+
+### DJ break-in for an urgent announcement
+
+Use **DJ break-in**, rather than stopping the plan, for traffic information or another short announcement during automation. The toggle is beside the microphone deck's On/Off control. The shortcut is **Ctrl+Shift+B** while working in RDJ Pro.
+
+1. Configure and test the microphone in Setup first.
+2. Click **DJ break-in (Ctrl+Shift+B)** or press the shortcut once.
+3. Wait for **BREAK-IN ACTIVE** on the microphone deck and **DJ BREAK-IN ACTIVE** in the main schedule box, then speak.
+4. Click or press it again to finish. It is a toggle, not a hold-to-talk key.
+
+Programme music fades fully silent while the microphone takes over. The current playlist continues playing underneath the mute; it is not paused. Programme faders remain in place and cue/PFL is unaffected. On release, programme audio returns and the microphone's previous running, mute and volume settings are restored. An off or muted microphone is temporarily started or unmuted; a zero volume is temporarily raised so the announcement can be heard. Use the break-in toggle to end the announcement; normal microphone On/Off and Mute are disabled during it.
+
+The plan remains armed, but automatic handovers wait until break-in is released. The schedule clock keeps running:
+
+- If the same slot still applies, the playlist is heard at its current position.
+- If a slot ended during the announcement, release follows the current applicable slot and skips expired ones. A newly selected playlist starts at its beginning, with its configured bumper.
+- If a live deadline passed, release carries out the normal return to automation and stops live sources.
+- Changing the planned channel's transport or loading another source during break-in makes the planner reload its applicable playlist on release. Leave those controls alone to keep its playback position.
+
+**Skip entry** does not advance the plan during break-in; release the announcement first. **Stop plan** cancels the schedule but leaves the announcement active; release the break-in toggle separately to restore normal audio.
+
+The main schedule box shows the announcement's elapsed time and gives it priority over handover warnings. Closing the Planner does not end break-in. Closing the microphone deck releases it. Break-in also works without an armed plan, and it does not start a public broadcast or create a schedule.
+
+### Save changes, monitor playback and handle problems
+
+The status line and recent history explain waits, playing entries, bumpers, skipped slots, completion and errors. The main window's schedule box is useful while the Planner is hidden. Validation and playback errors appear within the application rather than in a separate error dialog; delete/discard confirmations still ask for a decision.
+
+A running plan uses a copy of the settings it started with. Editing and saving a plan does not change that active copy. To use revised entries, times, weekdays, titles or bumpers, stop the plan and start or arm the saved version again. Its source playlists are referenced separately and loaded as playback starts them, so prepare those before unattended use.
+
+During playlist automation, using the planned channel's own transport or loading another source releases planner control and cancels future runs. For an announcement that should preserve the schedule, use DJ break-in instead. Live slots and active break-ins have the exceptions described above.
+
+| Problem | What to check |
+| --- | --- |
+| A playlist is not in the list | Save it in the Composer, click Refresh playlists and select it again. |
+| An entry will not save or start | Supply a plan name, mixer channel, enabled entries and valid times. Resolve the displayed error; stop another active plan first. |
+| Starting at 19:00 skips earlier playlists | This is expected for a timed plan. It joins today's current slot. Use blank times for a sequence that must begin at row 1. |
+| There is silence before the next slot | Check Fill, the playlist's playable content, its duration, and channel/master levels. A future slot waits for its start. |
+| The next show begins late | Check Finish current track and untimed entries. A late start does not move later deadlines. |
+| The first playlist does not return at midnight | Check the next weekday is selected, the first slot starts at 00:00 and the plan is still active. The last track may run over with Finish current track. |
+| Old show names or artwork remain | Blank entry fields retain existing values. Set the intended identity on each relevant row. |
+| A saved edit is not heard | Stop, then start or arm again to use the saved plan settings. |
+| The plan stopped after a deck action | Manual control of its channel during automation cancels the plan. Start or arm it again when ready. |
+| The schedule is inactive after restarting RDJ Pro | Saved plans are retained, but you must start or arm one again. |
+
+Before leaving a plan unattended, check the enabled order, selected channel, slot boundaries, Fill, end policies, weekdays, file availability and audio status. Apply edits, save, run Check plan, test the output and broadcast, then read the status to confirm the intended entry or next start. Keep RDJ Pro running and the computer awake.
+
 
 ## Tag Editor
 
@@ -419,4 +651,4 @@ The public broadcast automatically supplies a separate AAC stream for audio-only
 listeners, with no extra controls. Browser/PWA playback continues using MP4
 fragments. AAC follows broadcast start/stop and Master volume/balance, stays
 independent of private HEOS output and retries failures without stopping MP4.
-See [background AAC setup and technical notes](../AUDIO-RADIO.md).
+See [background AAC setup and technical notes](AUDIO-RADIO.md).
