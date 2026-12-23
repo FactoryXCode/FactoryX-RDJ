@@ -97,7 +97,7 @@ DJSuite applications run on Windows 10 22H2 and above.
 * **Web applications and supporting files** — player, FxAlert, website assets,
   
 The applications include **32-bit and 64-bit releases**. Bundled Caddy and Icecast packages are 64-bit. Users needing 32-bit versions should
-check the [Caddy](https://caddyserver.com/download) and [Icecast](https://www.icecast.org/download/) sites for compatible downloadsand install them separately.
+check the [Caddy](https://caddyserver.com/download) and [Icecast](https://www.icecast.org/download/) sites for compatible downloads and install them separately.
   
   
 Setup lets users choose components, application and data folders, recording locations, network access and optional service registration.  
