@@ -21,7 +21,7 @@
 // CHANGE LOG
 // Date       Person              Reason
 // ---------- ------------------- ----------------------------------------------
-// 15/11/2026 All                 Carmel release  SDK 10.0.28000.2705 (Windows 11)
+// 15/11/2026 All                 Eels release  SDK 10.0.28000.2705 (Windows 11)
 //------------------------------------------------------------------------------
 //
 // Remarks: Requires Windows 10 or later.
@@ -78,6 +78,7 @@ type
     F28: TStringList;
     F36: TStringList;
     FLoadedFileName: string;
+
     function NormalizeMac(const AMac: string): string;
     procedure AddEntry(const ABits: Integer;
                        const APrefix,
@@ -160,6 +161,7 @@ begin
   for I := 1 to Length(AMac) do
     begin
       C := UpCase(AMac[I]);
+
       if CharInSet(C, ['0'..'9', 'A'..'F']) then
         Result := Result + C;
     end;

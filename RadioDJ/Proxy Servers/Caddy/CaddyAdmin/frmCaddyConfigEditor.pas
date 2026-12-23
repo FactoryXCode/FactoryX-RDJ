@@ -21,7 +21,7 @@
 // CHANGE LOG
 // Date       Person              Reason
 // ---------- ------------------- ----------------------------------------------
-// 15/11/2026 All                 Carmel release  SDK 10.0.28000.2705 (Windows 11)
+// 15/11/2026 All                 Eels release  SDK 10.0.28000.2705 (Windows 11)
 //------------------------------------------------------------------------------
 //
 // Remarks: Requires Windows 10 or later.
@@ -98,6 +98,7 @@ type
     btnSave: TButton;
     btnCancel: TButton;
     Bevel1: TBevel;
+
     procedure btnSaveClick(Sender: TObject);
     procedure btnFindProxyHostClick(Sender: TObject);
 
@@ -132,19 +133,21 @@ type
                      const ASetupIniFileName: string): Boolean;
   end;
 
+
 implementation
 
 {$R *.dfm}
 
 uses
-  dlgLanDiscovery;
+  {Application}
+  dlgLanDiscovery;
 
 constructor TfrmCaddyConfigEditor.Create(AOwner: TComponent);
 begin
 
   inherited Create(AOwner);
-  FConfigLines := TStringList.Create();
 
+  FConfigLines := TStringList.Create();
 end;
 
 
@@ -152,6 +155,7 @@ destructor TfrmCaddyConfigEditor.Destroy();
 begin
 
   FConfigLines.Free;
+
   inherited Destroy;
 end;
 
@@ -175,8 +179,10 @@ var
 begin
 
   I := 1;
+
   while (I <= Length(S)) and (S[I] <= ' ') do
     Inc(I);
+
   Result := Copy(S, 1, I - 1);
 end;
 
@@ -192,9 +198,13 @@ begin
   for I := 0 to FConfigLines.Count - 1 do
     begin
       S := Trim(FConfigLines[I]);
+
       if SameText(Copy(S, 1, Length(APrefix)),
                   APrefix) then
-        Exit(Trim(Copy(S, Length(APrefix) + 1, MaxInt)));
+
+        Exit(Trim(Copy(S,
+                       Length(APrefix) + 1,
+                  MaxInt)));
     end;
 end;
 
@@ -213,6 +223,7 @@ begin
   P := LastDelimiter(':',
                      ATarget);
   Result := (P > 0);
+
   if Result then
     begin
       AHost := Trim(Copy(ATarget,
@@ -242,6 +253,7 @@ end;
 function TfrmCaddyConfigEditor.BuildCaddyCommand(): string;
 var
   Root: string;
+
 begin
 
   Root := IncludeTrailingPathDelimiter(Trim(edtCaddyRoot.Text));
@@ -578,8 +590,11 @@ end;
 procedure TfrmCaddyConfigEditor.btnFindProxyHostClick(Sender: TObject);
 var
   Address: string;
+
 begin
+
   Address := Trim(edtProxyHost.Text);
+
   if TLanDiscoveryDialog.Execute(Self,
                                  Address) then
     edtProxyHost.Text := Address;

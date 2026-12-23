@@ -21,7 +21,7 @@
 // CHANGE LOG
 // Date       Person              Reason
 // ---------- ------------------- ----------------------------------------------
-// 15/11/2026 All                 Carmel release  SDK 10.0.28000.2705 (Windows 11)
+// 15/11/2026 All                 Eels release  SDK 10.0.28000.2705 (Windows 11)
 //------------------------------------------------------------------------------
 //
 // Remarks: Requires Windows 10 or later.
@@ -186,6 +186,7 @@ type
   //
   function IcmpCreateFile(): THandle; stdcall;
   function IcmpCloseHandle(const AIcmpHandle: THandle): BOOL; stdcall;
+
   function IcmpSendEcho(const AIcmpHandle: THandle;
                         const ADestinationAddress: ULONG;
                         const ARequestData: Pointer;
@@ -194,9 +195,11 @@ type
                         const AReplyBuffer: Pointer;
                         const AReplySize: DWORD;
                         const ATimeout: DWORD): DWORD; stdcall;
+
   function GetIpNetTable(const ATable: Pointer;
                          var ASize: ULONG;
                          const AOrder: BOOL): DWORD; stdcall;
+
   function GetAdaptersAddresses(const AFamily: ULONG;
                                 const AFlags: ULONG;
                                 const AReserved: Pointer;
@@ -205,14 +208,15 @@ type
 
   function RawSendTo(const ASocket: TSocket;
                      const ABuffer: Pointer;
-                     const ALength,
-                           AFlags: Integer;
+                     const ALength: Integer;
+                     const AFlags: Integer;
                      const AAddress: Pointer;
                      const AAddressLength: Integer): Integer; stdcall;
+
   function RawReceiveFrom(const ASocket: TSocket;
                           const ABuffer: Pointer;
-                          const ALength,
-                                AFlags: Integer;
+                          const ALength: Integer;
+                          const AFlags: Integer;
                           const AAddress: Pointer;
                           const AAddressLength: PInteger): Integer; stdcall;
 
@@ -686,8 +690,8 @@ procedure DiscoverMulticastReverseNames(const AAddresses: TStrings;
                                         const AMulticastAddress: AnsiString;
                                         const APort: Word;
                                         const AWaitMs: Integer;
-                                        const ANames,
-                                              AAliases: TStrings);
+                                        const ANames: TStrings;
+                                        const AAliases: TStrings);
 var
   Sock: TSocket;
   Destination: TSockAddrIn;
@@ -819,8 +823,8 @@ begin
 end;
 
 
-function HeaderValue(const AText,
-                           AHeader: string): string;
+function HeaderValue(const AText: string;
+                     const AHeader: string): string;
 var
   Lines: TStringList;
   I: Integer;
@@ -861,8 +865,8 @@ end;
 
 
 procedure AddAliasValue(const AAliases: TStrings;
-                        const AAddress,
-                              AAlias: string);
+                        const AAddress: string;
+                        const AAlias: string);
 var
   Existing: string;
 
@@ -1135,10 +1139,10 @@ begin
 end;
 
 
-procedure DiscoverGoogleCastDevices(const AAddresses,
-                                    ALocalAddresses: TStrings;
-                                    const ANames,
-                                          AAliases: TStrings);
+procedure DiscoverGoogleCastDevices(const AAddresses: TStrings;
+                                    const ALocalAddresses: TStrings;
+                                    const ANames: TStrings;
+                                    const AAliases: TStrings);
 var
   Discovery: TMfCastMdnsDiscovery;
   Protocol: TMfCastProtocolSettings;
@@ -1444,11 +1448,11 @@ begin
 end;
 
 
-procedure ApplySsdpDeviceDescription(const AAddress,
-                                           AXml: string;
-                                     const ANames,
-                                           AAliases,
-                                           AManufacturers: TStrings);
+procedure ApplySsdpDeviceDescription(const AAddress: string;
+                                     const AXml: string;
+                                     const ANames: TStrings;
+                                     const AAliases: TStrings;
+                                     const AManufacturers: TStrings);
 var
   FriendlyName: string;
   Manufacturer: string;
@@ -1501,9 +1505,9 @@ end;
 
 
 procedure DiscoverSsdpAliases(const AAddresses: TStrings;
-                              const ANames,
-                                    AAliases,
-                                    AManufacturers: TStrings);
+                              const ANames: TStrings;
+                              const AAliases: TStrings;
+                              const AManufacturers: TStrings);
 const
   REQUEST_TEXT: AnsiString = 'M-SEARCH * HTTP/1.1'#13#10 +
                              'HOST: 239.255.255.250:1900'#13#10 +
@@ -1649,8 +1653,8 @@ end;
 
 
 procedure DiscoverNetBiosNames(const AAddresses: TStrings;
-                                const ANames,
-                                      AAliases: TStrings);
+                               const ANames: TStrings;
+                               const AAliases: TStrings);
 const
   NETBIOS_PORT = 137;
   NETBIOS_DISCOVERY_MS = 220;

@@ -21,7 +21,7 @@
 // CHANGE LOG
 // Date       Person              Reason
 // ---------- ------------------- ----------------------------------------------
-// 15/11/2026 All                 Carmel release  SDK 10.0.28000.2705 (Windows 11)
+// 15/11/2026 All                 Eels release  SDK 10.0.28000.2705 (Windows 11)
 //------------------------------------------------------------------------------
 //
 // Remarks: Requires Windows 10 or later.
@@ -193,12 +193,14 @@ type
     function BuildServiceBinaryPath(): string;
     function DeploySourceCaddyRoot(): string;
     function ClientCaddyRoot(): string;
+
     procedure CopyMissingDeploymentFiles(const ASourceRoot: string;
                                          const ADestRoot: string);
     procedure EnsureCaddyDeployment();
 
     function WaitForServiceState(const ATargetState: DWORD;
                                  const ATimeoutMs: Cardinal): Boolean;
+
     procedure AddLog(const S: string);
     procedure BeginOperation(const AMessage: string);
     procedure EndOperation();
@@ -253,6 +255,7 @@ implementation
 {$R *.dfm}
 
 uses
+  {Application}
   dlgPassWord,
   frmCaddyConfigEditor;
 
@@ -286,6 +289,7 @@ var
 begin
 
   S := Trim(AHex);
+
   if Odd(Length(S)) then
     raise Exception.Create('Invalid hex string length');
 
