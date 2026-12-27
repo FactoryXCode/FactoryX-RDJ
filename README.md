@@ -93,6 +93,7 @@ DJSuite applications run on Windows 10 22H2 and above.
 * **FxRecord** — optional broadcast recorder for desktop or Windows service use.
 * **FxRecord Admin** — optional recorder administration tool.
 * **Caddy** — optional web server.
+* **Caddy Admin** — optional Caddy administration tool.
 * **Icecast** — optional streaming server, installed through its own setup wizard.
 * **Web applications and supporting files** — player, FxAlert, website assets,
   
@@ -104,7 +105,7 @@ Setup lets users choose components, application and data folders, recording loca
 Existing settings, customized website files and recordings are preserved.    
 See the user guide for installation instructions.  
   
-# Download the Windows Installer [here](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.0.8-Setup.zip)
+# Download the Windows Installer [here](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.0.9-Setup.zip)
   
 **Copyright (c) FactoryX. All rights reserved.**  
   
