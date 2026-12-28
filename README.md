@@ -5,7 +5,7 @@ DJSuite is the installer for the precompiled binaries with the latest RDJ and RD
   
 ## MfRDJ  
   
-![](https://github.com/FactoryXCode/FactoryX-RDJ/blob/main/RadioDJ/Pic/RDJ_Interface_s.png)
+![](RadioDJ/Pic/RDJ_Interface_s.png)
   
 This application is a multi-channel audio mixer with effects.  
 The Mixer is fully adjustable for audio endpoint assignments, mixer decks and loopback decks.  
@@ -18,7 +18,7 @@ Before opening the project in the IDE, make sure you have all needed components 
 ## MfRDJ Pro  
 MfRDJPro is the extended version of MfRDJ.  
   
-![](https://github.com/FactoryXCode/FactoryX-RDJ/blob/main/RadioDJ/Pic/RDJPro_Interface_s.png)
+![](RadioDJ/Pic/RDJPro_Interface_s.png)
   
 Where MfRDJ mainly demonstrates DJ-style audio playback and mixing with MfPack,
 MfRDJ Pro adds a complete live broadcast layer around the mixer.  
@@ -48,12 +48,17 @@ FxRecord is designed to run on a local pc or server as a Windows service.
 FxRecordAdmin is a tool that is able to control FxRecord within the local network.  
 An FxAlert App running on smartphones or pc's is provided to watch FxRecord and alert admins of the recording/server status.  
 
-**Live Sample**  
-For a live sample, listen and watch [FactoryXradio](https://factoryxradio.asuscomm.com)  
+**Browser/PWA**  
+
+
+![](RadioDJ/Pic/FactoryXradio.png)
+
+
+**For live broadcasting example, listen and watch [FactoryXradio](https://factoryxradio.asuscomm.com)**  
 The camera is off and an artwork picture is shown, the audio is served by a playlist, FxServe is the proxy server being used.  
   
 **What brings RDJ Pro**
-Read the [features and comparison](https://github.com/FactoryXCode/FactoryX-RDJ/blob/main/RadioDJ/MfRdjPro/Docs/RDJPRO-FEATURES-AND-COMPARISON.md)
+Read the [features and comparison](RadioDJ/MfRdjPro/Docs/RDJPRO-FEATURES-AND-COMPARISON.md)
   
 **Important note:**  
 Before opening the project in the IDE, make sure you have all needed components installed (see instructions).
@@ -72,7 +77,7 @@ When using Delphi XE7 and above there is no need to use the SQLite dll's alongsi
   
 **DDNS \& routers**  
   
-A brief explanation and a list of routers that supports DDNS is available [here](https://github.com/FactoryXCode/FactoryX-RDJ/blob/main/RadioDJ/Proxy%20Servers/DDNS-Routers.md)  
+A brief explanation and a list of routers that supports DDNS is available [here](RadioDJ/Proxy%20Servers/DDNS-Routers.md)  
   
   
 # Binaries  
