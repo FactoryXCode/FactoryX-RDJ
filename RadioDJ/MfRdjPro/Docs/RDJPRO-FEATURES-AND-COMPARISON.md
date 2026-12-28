@@ -30,7 +30,7 @@ In the studio or listening room, send the mix to compatible Chromecast devices, 
 | Chromecast and HEOS output | Reach compatible network receivers. |
 | WAV, FLAC and MP4 recording paths | Preserve audio programmes and supported video sessions. |
 
-## 1. A working studio on your desktop
+## 1. A working studio on your desktop or laptop.
 
 RDJ Pro's deck-based workspace keeps the main programme, microphone and captured application audio within reach.
 Choose the deck count your workflow needs, then use individual source controls and a separate master section to shape the mix.
