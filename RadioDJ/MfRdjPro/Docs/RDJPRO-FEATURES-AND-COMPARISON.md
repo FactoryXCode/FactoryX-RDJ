@@ -423,7 +423,7 @@ Use the separate Delphi or FPC distribution to study and adapt the application. 
 
 **RDJ Pro brings your radio studio together: multi-deck playback, microphone processing, playlist planning, live-show countdowns,
 urgent DJ break-in, recording and browser-based audio/video broadcasting.
-Prepare your programme, take control live and share your station with listeners online or through compatible HEOS and Cast receivers.**
+Prepare your programme, take control live and share your station with listeners online and/or through compatible HEOS and Cast receivers.**
 
 ### Website introduction
 
