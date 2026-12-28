@@ -4,8 +4,7 @@
 Build your music library, prepare your shows, welcome a live presenter and take your programme to the web.
 **RDJ Pro brings playback, mixing, microphone processing, scheduling, recording and live audio/video broadcasting together in one Windows application.**
 
-Run an ordered playlist sequence or a recurring weekly programme. Give each show its own introduction, presenter name and artwork.
-See the countdown before a live handover.
+Run an ordered playlist sequence or a recurring weekly programme. Give each show its own introduction, presenter name and artwork (See the countdown before a live handover).
 When an urgent announcement cannot wait, use **DJ break-in** to put the microphone in charge while the music continues silently underneath.
 
 Your audience can follow the broadcast through the companion browser/PWA experience.
