@@ -87,7 +87,9 @@ A brief explanation and a list of routers that supports DDNS is available [here]
 DJSuite is a Windows setup application for installing RDJ or RDJ Pro and the optional tools needed to broadcast, serve and record a radio station.  
 It can be used on a studio PC, server or another recording PC.  
 An installation includes either RDJ or RDJ Pro.  
-DJSuite applications run on Windows 10 22H2 and above.  
+DJSuite applications run on Windows 10 22H2 and above.
+
+## Latest DJSuite version: 4.0.1.0
   
 ## What's included  
   
@@ -110,7 +112,7 @@ Setup lets users choose components, application and data folders, recording loca
 Existing settings, customized website files and recordings are preserved.    
 See the user guide for installation instructions.  
   
-# Download the Windows Installer [here](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.0.9-Setup.zip)
+# Download the Windows Installer [here](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.1.0-Setup.zip)
   
 **Copyright (c) FactoryX. All rights reserved.**  
   
