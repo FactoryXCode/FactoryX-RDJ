@@ -8,9 +8,10 @@ Important: install the required Delphi components before opening the RDJPro proj
 
 - Windows 10 22H2 or later.
 - Delphi XE7 or later.
-- MfPack source tree available locally.
+- [MfPack](https://github.com/FactoryXCode/MfPack) source tree available locally.
 - Media Foundation available on the system.
-- FxServe or Caddy, if you want to use the browser broadcast page.
+- FxServe (MfPack) or Caddy, if you want to use the browser broadcast page.
+- [Denon and Marantz HEOS-CLI API](https://github.com/FactoryXCode/FactoryX-Denon-HEOS)
 
 FxServe is the normal choice for a small RDJ Pro server. Caddy is also supported.
 See [RDJ Web Server Setup](RDJ-Web-Server-Setup.md) for a short comparison and the current server paths.
@@ -23,19 +24,19 @@ Before opening `MfRdjJ.dproj`, install these packages in Delphi:
 2. Open and build/install:
   
 ```text
-MfPack\Samples\MfComponents\MfComponents.dpk
+..\MfPack\Samples\MfComponents\MfComponents.dpk
 ```
   
 3. Open and build/install:
   
 ```text
-RDJ\RDJ Pro\Controls\RDJControls.dpk
+..\RDJ\RDJ Pro\Controls\RDJControls.dpk
 ```
   
 4. Build/install the TDn controls used by the HEOS Remote window:
 
 ```text
-D:\PROJECTS\FactoryX-HEOS-CLI\AVR\Samples\HEOSRemote\Controls\HEOSControls.dpk
+..\FactoryX-HEOS-CLI\AVR\Samples\HEOSRemote\Controls\HEOSControls.dpk
 ```
   
 If these TDn controls are already installed from the standalone HEOS Remote,
@@ -61,7 +62,7 @@ The current sample uses FireDAC's built-in SQLite support, so no external `sqlit
 For the recommended first build, that is normally:
   
 ```text
-MfRdjPro\Win32\Debug\Data\RDJLibrary.db
+..\MfRdjPro\Win32\Debug\Data\RDJLibrary.db
 ```
   
 After the first run, open **Playlist Composer** and choose **Scan Folder** to fill the library.  
@@ -93,7 +94,7 @@ and do not allow two application instances to write to the same database.
 Open:
 
 ```text
-RDJ\RDJ Pro\MfRdjJ.dproj
+..\RDJ\RDJ Pro\MfRdjJ.dproj
 ```
   
 ## 5. Set The Delphi Search Paths
@@ -117,12 +118,11 @@ D:\PROJECTS\RDJ\RDJ Pro\Controls
 For the integrated HEOS sender, the project also includes:
   
 ```text
-$(HeosCliRoot)\Source
-$(HeosCliRoot)\AVR\Source
-$(HeosCliRoot)\AVR\Samples\HEOSRemote\Controls
+HeosCliRoot\Source
+HeosCliRoot\AVR\Source
+HeosCliRoot\AVR\Samples\HEOSRemote\Controls
 ```
   
-`HeosCliRoot` is configured as `D:\PROJECTS\FactoryX-HEOS-CLI`.
 This project uses the API source from that repository.  
 Change the project property only if you move the API checkout.  
 Keep the paths in the project so both Win32 and Win64 find the matching source; do not copy DCUs between platforms.  
@@ -137,6 +137,7 @@ In Project Options, set:
 Output directory: .\$(Platform)\$(Config)
 Unit output directory: .\$(Platform)\$(Config)
 ```
+Add Search Paths, see [Project Search Paths](RadioDJ/MfRdjPro/Docs/PROJECT-SEARCH-PATHS.md)
   
 These settings keep the executable and generated DCU files in the matching platform/configuration folder, for example `.\Win32\Debug`.
   
@@ -292,7 +293,7 @@ caddy.exe run --config "C:\Caddy\caddy.cff" --adapter caddyfile
 ```
   
 If Caddy runs on another machine, start it on that machine.  
-Note that a Caddy Admin (CaddyAdmin.dpr) project is included, using this tool makes installing Caddy a lot easier, see the [readme](https://github.com/FactoryXCode/FactoryX-RDJ/blob/main/RadioDJ/Proxy%20Servers/Caddy/CaddyAdmin/README.md)
+Note that a Caddy Admin (CaddyAdmin.dpr) project is included, using this tool makes installing Caddy a lot easier, see the [readme](RadioDJ/Proxy%20Servers/Caddy/CaddyAdmin/README.md)
   
 ## 15. Router And HTTPS Setup
   
