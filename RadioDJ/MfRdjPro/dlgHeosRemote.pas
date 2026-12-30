@@ -86,8 +86,7 @@ uses
   AVR.Discovery,
   RDJ.HeosOutput,
   // Controls
-  HEOSButton,
-  HEOSTrackBar,
+  MfTrackBar,
   MPxpButton;
 
 type
@@ -123,29 +122,29 @@ type
     pnlPlay: TPanel;
     lblStreamInfo: TLabel;
     Panel3: TPanel;
-    btnSettings: TDnButton;
-    btnPlayer: TDnButton;
-    btnStreamRdjAudio: TDnButton;
+    btnSettings: TMPxpButton;
+    btnPlayer: TMPxpButton;
+    btnStreamRdjAudio: TMPxpButton;
     lblElapsed: TLabel;
     PcAddressLabel: TLabel;
     PcAddressEdit: TEdit;
     PortLabel: TLabel;
     StreamPortEdit: TEdit;
-    btnFindHEOSDevice: TDnButton;
-    tbVolume: TDnTrackBar;
-    tbBalance: TDnTrackBar;
+    btnFindHEOSDevice: TMPxpButton;
+    tbVolume: TMfTrackBar;
+    tbBalance: TMfTrackBar;
     lblBalance: TLabel;
     lblVolumePerc: TLabel;
     lblVol: TLabel;
-    btnMainZone: TDnButton;
-    btnZone2: TDnButton;
+    btnMainZone: TMPxpButton;
+    btnZone2: TMPxpButton;
     Bevel2: TBevel;
     lblZones: TLabel;
     Bevel3: TBevel;
-    btnMute: TDnButton;
-    btnTone: TDnButton;
-    tbBass: TDnTrackBar;
-    tbTreble: TDnTrackBar;
+    btnMute: TMPxpButton;
+    btnTone: TMPxpButton;
+    tbBass: TMfTrackBar;
+    tbTreble: TMfTrackBar;
     lblBass: TLabel;
     lblTreble: TLabel;
     lblToneStatus: TLabel;
@@ -154,9 +153,9 @@ type
     Label2: TLabel;
     Label3: TLabel;
     Bevel5: TBevel;
-    btnSelectInput: TDnButton;
-    btnWebInterface: TDnButton;
-    btnReadStatus: TDnButton;
+    btnSelectInput: TMPxpButton;
+    btnWebInterface: TMPxpButton;
+    btnReadStatus: TMPxpButton;
     Label1: TLabel;
     Bevel7: TBevel;
     Label4: TLabel;
@@ -173,7 +172,7 @@ type
     Bevel4: TBevel;
     Label8: TLabel;
     Bevel6: TBevel;
-    btnDynamicEQ: TDnButton;
+    btnDynamicEQ: TMPxpButton;
     Label9: TLabel;
     Bevel8: TBevel;
 

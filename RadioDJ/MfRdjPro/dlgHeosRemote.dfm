@@ -260,7 +260,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       TabOrder = 3
       Text = '8890'
     end
-    object btnFindHEOSDevice: TDnButton
+    object btnFindHEOSDevice: TMPxpButton
       Left = 453
       Top = 58
       Width = 122
@@ -339,7 +339,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       ScrollBars = ssVertical
       TabOrder = 5
     end
-    object btnSelectInput: TDnButton
+    object btnSelectInput: TMPxpButton
       Tag = 7
       Left = 157
       Top = 140
@@ -373,7 +373,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       Transparent = True
       OnClick = ActionClick
     end
-    object btnWebInterface: TDnButton
+    object btnWebInterface: TMPxpButton
       Left = 267
       Top = 140
       Width = 104
@@ -406,7 +406,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       Transparent = True
       OnClick = BrowserClick
     end
-    object btnReadStatus: TDnButton
+    object btnReadStatus: TMPxpButton
       Left = 377
       Top = 140
       Width = 104
@@ -802,7 +802,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       Transparent = False
       Layout = tlCenter
     end
-    object tbBalance: TDnTrackBar
+    object tbBalance: TMfTrackBar
       Left = 144
       Top = 409
       Width = 271
@@ -838,7 +838,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       OnChange = BalanceChange
       OnDblClick = BalanceDblClick
     end
-    object tbBass: TDnTrackBar
+    object tbBass: TMfTrackBar
       Left = 202
       Top = 65
       Width = 47
@@ -875,7 +875,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       OnChange = ToneChange
       OnDblClick = ToneDblClick
     end
-    object tbTreble: TDnTrackBar
+    object tbTreble: TMfTrackBar
       Left = 300
       Top = 63
       Width = 47
@@ -911,7 +911,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       OnChange = ToneChange
       OnDblClick = ToneDblClick
     end
-    object btnTone: TDnButton
+    object btnTone: TMPxpButton
       Left = 442
       Top = 225
       Width = 64
@@ -1025,7 +1025,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       WordWrap = True
       OnClick = ToneClick
     end
-    object btnStreamRdjAudio: TDnButton
+    object btnStreamRdjAudio: TMPxpButton
       Left = 439
       Top = 40
       Width = 140
@@ -1139,7 +1139,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       Style = bsModern
       OnClick = btnStreamRdjAudioClick
     end
-    object tbVolume: TDnTrackBar
+    object tbVolume: TMfTrackBar
       Left = 45
       Top = 65
       Width = 47
@@ -1182,13 +1182,14 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       OnChange = VolumeChange
       OnDblClick = tbVolumeDblClick
     end
-    object btnMainZone: TDnButton
+    object btnMainZone: TMPxpButton
       Left = 439
       Top = 134
       Width = 67
       Height = 50
+      Hint = 'Main Zone'
       Alignment = taCenter
-      Caption = 'Main zone'
+      Caption = 'M-Zone'
       Color = 6899524
       ColorWhenDown = 10045252
       ColorWhenUp = 6899524
@@ -1289,11 +1290,13 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       LightColor = clSkyBlue
       ParentColor = False
       ParentFont = False
+      ParentShowHint = False
       ShadowColor = clAqua
+      ShowHint = True
       WordWrap = True
       OnClick = ZoneClick
     end
-    object btnZone2: TDnButton
+    object btnZone2: TMPxpButton
       Left = 512
       Top = 134
       Width = 67
@@ -1404,7 +1407,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       WordWrap = True
       OnClick = ZoneClick
     end
-    object btnMute: TDnButton
+    object btnMute: TMPxpButton
       Tag = 5
       Left = 36
       Top = 417
@@ -1515,14 +1518,14 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       ShadowColor = clAqua
       OnClick = ActionClick
     end
-    object btnDynamicEQ: TDnButton
+    object btnDynamicEQ: TMPxpButton
       Left = 512
       Top = 225
       Width = 64
       Height = 50
-      Hint = 'Enable Dynamic EQ'
+      Hint = 'Dynamic EQ'
       Alignment = taCenter
-      Caption = 'Dynamic EQ'
+      Caption = 'DEQ'
       Color = 6899524
       ColorWhenDown = 10045252
       ColorWhenUp = 6899524
@@ -1674,7 +1677,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       OnMouseDown = lblAppTitleMouseDown
       ExplicitTop = 1
     end
-    object btnSettings: TDnButton
+    object btnSettings: TMPxpButton
       Left = 216
       Top = 0
       Width = 111
@@ -1709,7 +1712,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       Transparent = True
       OnClick = SettingsClick
     end
-    object btnPlayer: TDnButton
+    object btnPlayer: TMPxpButton
       Left = 105
       Top = 0
       Width = 111
@@ -1800,13 +1803,13 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
     Enabled = False
     Interval = 150
     OnTimer = VolumeTick
-    Left = 350
-    Top = 12
+    Left = 366
+    Top = 98
   end
   object StreamTimer: TTimer
     Interval = 500
     OnTimer = StreamTick
-    Left = 422
-    Top = 12
+    Left = 366
+    Top = 158
   end
 end
