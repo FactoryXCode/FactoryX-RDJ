@@ -131,7 +131,7 @@ uses
   dlgHeosRemote,
   RDJ.HeosOutput,
   RDJ.BackgroundAudio,
-  RDJ.PlaylistPlannerPlayback;
+  RDJ.PlaylistPlannerPlayback, Vcl.Imaging.pngimage;
 
 const
 
@@ -180,17 +180,14 @@ type
     pnlCaption: TPanel;
     btnExit: TMPxpButton;
     btnSetup: TMPxpButton;
-    btnPlaylist: TMPxpButton;
+    chkPlaylist: TMPxpButton;
     btnMinimize: TMPxpButton;
     btnMaxNormal: TMPxpButton;
     lblLocalTime: TLabel;
     imgLogo: TImage;
-    lblAppTitle: TLabel;
     pnlFooter: TPanel;
     btnEffects: TMPxpButton;
-    Panel1: TPanel;
-    mmoTextNotes: TMemo;
-    btnClearMemo: TMPxpButton;
+    pnlProgramme: TPanel;
     btnFooterPnl: TMPxpButton;
     lblDjName: TLabel;
     lblShow: TLabel;
@@ -208,6 +205,9 @@ type
     pnlPlanner: TPanel;
     mmoPlannerScheduleInfo: TMemo;
     lblPlannerSchedule: TLabel;
+    pnlDjNotes: TPanel;
+    btnClearDjNotes: TMPxpButton;
+    mmoDjNotes: TMemo;
 
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
@@ -218,12 +218,12 @@ type
     procedure btnExitClick(Sender: TObject);
     procedure btnMaxNormalClick(Sender: TObject);
     procedure btnSetupClick(Sender: TObject);
-    procedure btnPlaylistClick(Sender: TObject);
+    procedure chkPlaylistClick(Sender: TObject);
     procedure btnMinimizeClick(Sender: TObject);
     procedure pnlCaptionMouseDown(Sender: TObject; Button: TMouseButton;
       Shift: TShiftState; X, Y: Integer);
     procedure btnEffectsClick(Sender: TObject);
-    procedure btnClearMemoClick(Sender: TObject);
+    procedure btnClearDjNotesClick(Sender: TObject);
     procedure btnFooterPnlClick(Sender: TObject);
     procedure btnSetDjNameAndShowTitleClick(Sender: TObject);
     procedure imgDjShowLogoDblClick(Sender: TObject);
@@ -1601,6 +1601,7 @@ procedure TMainMDIFrm.RefreshMainButtonStates();
 var
   MediaServerShown: Boolean;
   Broadcasting: Boolean;
+
 begin
 
   Broadcasting := IsMediaServerBroadcasting();
@@ -2469,6 +2470,7 @@ begin
           FHeosForm.LoadAudioSettings(FSetupFileName);
           FHeosForm.OnVisibilityChanged := HeosVisibilityChanged;
         end;
+
       FHeosForm.Show;
       FHeosForm.WindowState := wsNormal;
       FHeosForm.BringToFront;
@@ -2505,7 +2507,7 @@ begin
   else
     begin
       if Assigned(FMediaServer) then
-        FMediaServer.WindowState := wsMinimized;
+        FMediaServer.Hide();
 
       RefreshMainButtonStates();
     end;
@@ -2866,16 +2868,23 @@ begin
 end;
 
 
-procedure TMainMDIFrm.btnPlaylistClick(Sender: TObject);
+procedure TMainMDIFrm.chkPlaylistClick(Sender: TObject);
 begin
 
-  if (FPlayListEditor = nil) then
-    FPlayListEditor := TfrmPlaylistEditor.Create(Self);
+  if chkPlaylist.Checked then
+    begin
+      if (FPlayListEditor = nil) then
+        FPlayListEditor := TfrmPlaylistEditor.Create(Self);
 
-  FPlayListEditor.Show;
-  FPlayListEditor.Visible := True;
-  FPlayListEditor.WindowState := wsNormal;
-  FPlayListEditor.BringToFront;
+      FPlayListEditor.Show;
+      FPlayListEditor.Visible := True;
+      FPlayListEditor.WindowState := wsNormal;
+      FPlayListEditor.BringToFront;
+    end
+  else
+    begin
+      FPlayListEditor.Hide();
+    end;
 end;
 
 
@@ -3797,10 +3806,11 @@ begin
 end;
 
 
-procedure TMainMDIFrm.btnClearMemoClick(Sender: TObject);
+procedure TMainMDIFrm.btnClearDjNotesClick(Sender: TObject);
 begin
 
-  mmoTextNotes.Clear;
+  // Clear the Dj notes memo, the contents of the memo are not stored to file.
+  mmoDjNotes.Clear;
 end;
 
 
@@ -3824,6 +3834,7 @@ begin
     Exit(E_FAIL);
 
   Frames := Integer(ByteCount div DWORD(pwfx.nBlockAlign));
+
   if (Frames <= 0) then
     Exit(E_FAIL);
 
@@ -3833,7 +3844,6 @@ begin
 
   if not Assigned(FCueOut) then
     begin
-
       Flags := AUDCLNT_BUFFERFLAGS_SILENT;
       Exit(S_OK);
     end;

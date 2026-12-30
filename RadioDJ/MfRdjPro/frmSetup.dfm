@@ -3,6 +3,7 @@ object frmSetup: TfrmSetup
   Top = 0
   VertScrollBar.ButtonSize = 8
   VertScrollBar.ThumbSize = 6
+  BorderIcons = []
   BorderStyle = bsDialog
   Caption = 'RDJ Pro Setup'
   ClientHeight = 808
@@ -13,6 +14,7 @@ object frmSetup: TfrmSetup
   Font.Height = -13
   Font.Name = 'Tahoma'
   Font.Style = []
+  FormStyle = fsStayOnTop
   KeyPreview = True
   OldCreateOrder = True
   Position = poScreenCenter
@@ -36,7 +38,6 @@ object frmSetup: TfrmSetup
     ParentBackground = False
     ShowCaption = False
     TabOrder = 3
-    ExplicitHeight = 718
     DesignSize = (
       687
       710)
@@ -934,7 +935,6 @@ object frmSetup: TfrmSetup
     Color = 5850948
     ParentBackground = False
     TabOrder = 4
-    ExplicitHeight = 718
     object Bevel3: TBevel
       Left = 12
       Top = 22
@@ -1627,7 +1627,6 @@ object frmSetup: TfrmSetup
     ParentBackground = False
     ShowCaption = False
     TabOrder = 0
-    ExplicitHeight = 718
     object Bevel7: TBevel
       Left = 7
       Top = 393
@@ -2691,7 +2690,6 @@ object frmSetup: TfrmSetup
     Padding.Bottom = 8
     ParentBackground = False
     TabOrder = 1
-    ExplicitTop = 759
     object btnOk: TMPxpButton
       Left = 445
       Top = 7

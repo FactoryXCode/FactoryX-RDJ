@@ -29,7 +29,6 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
     Color = 5850948
     ParentBackground = False
     TabOrder = 0
-    ExplicitHeight = 518
     object Bevel4: TBevel
       Left = 20
       Top = 242
@@ -339,7 +338,6 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       ReadOnly = True
       ScrollBars = ssVertical
       TabOrder = 5
-      ExplicitTop = 351
     end
     object btnSelectInput: TDnButton
       Tag = 7
@@ -451,7 +449,6 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
     Color = 4865081
     ParentBackground = False
     TabOrder = 1
-    ExplicitHeight = 518
     object Bevel7: TBevel
       Left = 136
       Top = 24
@@ -1646,67 +1643,17 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
     ShowHint = True
     TabOrder = 2
     OnMouseDown = Panel3MouseDown
-    object imgLogo: TImage
-      Left = 0
-      Top = 0
-      Width = 105
-      Height = 39
-      Margins.Left = 2
-      Margins.Top = 2
-      Margins.Right = 2
-      Margins.Bottom = 2
-      Align = alLeft
-      Picture.Data = {
-        0A544A504547496D6167651C040000FFD8FFE000104A46494600010101012C01
-        2C0000FFDB0043000A07070807060A0808080B0A0A0B0E18100E0D0D0E1D1516
-        1118231F2524221F2221262B372F26293429212230413134393B3E3E3E252E44
-        49433C48373D3E3BFFDB0043010A0B0B0E0D0E1C10101C3B2822283B3B3B3B3B
-        3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B3B
-        3B3B3B3B3B3B3B3B3B3B3B3B3BFFC00011080020007803012200021101031101
-        FFC4001F0000010501010101010100000000000000000102030405060708090A
-        0BFFC400B5100002010303020403050504040000017D01020300041105122131
-        410613516107227114328191A1082342B1C11552D1F02433627282090A161718
-        191A25262728292A3435363738393A434445464748494A535455565758595A63
-        6465666768696A737475767778797A838485868788898A92939495969798999A
-        A2A3A4A5A6A7A8A9AAB2B3B4B5B6B7B8B9BAC2C3C4C5C6C7C8C9CAD2D3D4D5D6
-        D7D8D9DAE1E2E3E4E5E6E7E8E9EAF1F2F3F4F5F6F7F8F9FAFFC4001F01000301
-        01010101010101010000000000000102030405060708090A0BFFC400B5110002
-        0102040403040705040400010277000102031104052131061241510761711322
-        328108144291A1B1C109233352F0156272D10A162434E125F11718191A262728
-        292A35363738393A434445464748494A535455565758595A636465666768696A
-        737475767778797A82838485868788898A92939495969798999AA2A3A4A5A6A7
-        A8A9AAB2B3B4B5B6B7B8B9BAC2C3C4C5C6C7C8C9CAD2D3D4D5D6D7D8D9DAE2E3
-        E4E5E6E7E8E9EAF2F3F4F5F6F7F8F9FAFFDA000C03010002110311003F00F30A
-        2AD7D89BD68FB0B7A9AC7991DBECA7D8AB456C2E8B07960BCF267BED0294E8F6
-        A7A4D28FA8151ED62752CBB10FA7E263515A371A5792E02CBBC119E98A87EC0D
-        EA6A94E2CC2586A917668A9455BFB037A9A3EC0DEA68E644FB09F62A5156CD8B
-        0EE693EC4DEA68E642F633EC55A2ADFD81BD4D1F606F5347321FB19F62A5156F
-        EC2DEA693EC2DEA68E642F633EC564FBEBF5A2ACFD89BD4D149B4CD69A9C15AC
-        6E2DBA93CF4A25F2225E1413EF59EDAA6785C7D335035DB48D96E9FEF0AE6B33
-        DE8FB28EC8B8D72D9EBF85396EBD4567194F6FFD0850B29CF38C7FBC28E53555
-        8DA4293E31C9A90DB606702B1A3BA68DC329008FF6AAFA6AC98F9BAFA022A754
-        3B529BBB2CFD9D7D29CD3C4871B47E554A4D4908F93BFB8AA8D72492723FEFA1
-        459BDC69D3A7F09AE6486552BF283F4A6790BE95942E718391FF007D0AB09A82
-        8032C3F31459AD8997B39BBC8D0DD1C29820139A05C4478217F2ACA96F779CEE
-        1FF7D0A8C5C7B8FF00BE851CA5FB48AD11AE614624AE08A416E0939200AA115F
-        0418247FDF429EFA8C7B701C7E629FBC62E14B7B16CDBAFF000F345678D45579
-        DFFAD155EF19B8D267FFD9}
-      Stretch = True
-      Transparent = True
-      OnMouseDown = imgLogoMouseDown
-      ExplicitLeft = 2
-      ExplicitHeight = 51
-    end
     object lblAppTitle: TLabel
       Left = 0
       Top = 0
       Width = 105
-      Height = 15
+      Height = 39
       Margins.Left = 0
       Margins.Top = 0
       Margins.Right = 0
       Margins.Bottom = 0
       ParentCustomHint = False
+      Align = alLeft
       Alignment = taCenter
       AutoSize = False
       BiDiMode = bdLeftToRight
@@ -1714,7 +1661,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       Color = clBlack
       Font.Charset = DEFAULT_CHARSET
       Font.Color = 9891585
-      Font.Height = -12
+      Font.Height = -13
       Font.Name = 'Segoe UI'
       Font.Style = [fsBold, fsItalic]
       ParentBiDiMode = False
@@ -1722,8 +1669,10 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       ParentFont = False
       ParentShowHint = False
       ShowHint = False
+      Layout = tlCenter
       WordWrap = True
       OnMouseDown = lblAppTitleMouseDown
+      ExplicitTop = 1
     end
     object btnSettings: TDnButton
       Left = 216
@@ -1794,59 +1743,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       Transparent = True
       OnClick = PlayerClick
     end
-    object btnMinimize: TMPxpButton
-      Left = 473
-      Top = 0
-      Width = 57
-      Height = 39
-      Margins.Left = 2
-      Margins.Top = 2
-      Margins.Right = 2
-      Margins.Bottom = 2
-      Align = alRight
-      Alignment = taCenter
-      AllowAllUp = True
-      Caption = ''
-      Color = 5914932
-      ColorWhenDown = 11363625
-      ColorWhenUp = 5914932
-      Behavior = bbPushButton
-      Font.Charset = DEFAULT_CHARSET
-      Font.Color = clWhite
-      Font.Height = -13
-      Font.Name = 'Segoe UI'
-      Font.Style = [fsBold]
-      Glyph.Data = {
-        42010000424D4201000000000000760000002800000011000000110000000100
-        040000000000CC000000C40E0000C40E00001000000000000000000000000000
-        8000008000000080800080000000800080008080000080808000C0C0C0000000
-        FF0000FF000000FFFF00FF000000FF00FF00FFFF0000FFFFFF00000000000000
-        0000000000000000000000000000000000000000000000000000000000000000
-        0000000000000000000000000000000000000000000000000000000000000000
-        0000777777777777777770000000FFFFFFFFFFFFFFFFF0000000FFFFFFFFFFFF
-        FFFFF0000000FFFFFFFFFFFFFFFFF00000007777777777777777700000000000
-        0000000000000000000000000000000000000000000000000000000000000000
-        0000000000000000000000000000000000000000000000000000000000000000
-        000000000000}
-      GlyphTransparentColor = clFuchsia
-      GlyphTransparent = True
-      HotTrackColor = clWhite
-      HotTrackFont.Charset = DEFAULT_CHARSET
-      HotTrackFont.Color = clWindowText
-      HotTrackFont.Height = -18
-      HotTrackFont.Name = 'Segoe UI'
-      HotTrackFont.Style = []
-      Layout = blGlyphRight
-      LightColor = 12348265
-      NumGlyphs = 1
-      ParentColor = False
-      ParentFont = False
-      ShadowColor = clSkyBlue
-      Style = bsModern
-      Transparent = True
-      OnClick = btnMinimizeClick
-    end
-    object btnExit: TMPxpButton
+    object btnHide: TMPxpButton
       Left = 530
       Top = 0
       Width = 66
@@ -1896,7 +1793,7 @@ object RdjHeosRemoteForm: TRdjHeosRemoteForm
       ShadowColor = clSkyBlue
       Style = bsModern
       Transparent = True
-      OnClick = btnExitClick
+      OnClick = btnHideClick
     end
   end
   object VolumeTimer: TTimer

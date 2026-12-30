@@ -167,7 +167,6 @@ object frmMediaServer: TfrmMediaServer
         ParentBackground = False
         ShowCaption = False
         TabOrder = 2
-        ExplicitTop = 48
         object Bevel1: TBevel
           Left = 11
           Top = 16
@@ -427,7 +426,6 @@ object frmMediaServer: TfrmMediaServer
         Color = 4865081
         ParentBackground = False
         TabOrder = 3
-        ExplicitTop = 48
         object Bevel4: TBevel
           Left = 4
           Top = 5
@@ -787,9 +785,6 @@ object frmMediaServer: TfrmMediaServer
         ParentBackground = False
         ShowCaption = False
         TabOrder = 0
-        ExplicitLeft = -1
-        ExplicitTop = 43
-        ExplicitHeight = 120
         object Bevel3: TBevel
           Left = 12
           Top = 24
@@ -1223,7 +1218,6 @@ object frmMediaServer: TfrmMediaServer
         ParentBackground = False
         ShowCaption = False
         TabOrder = 1
-        ExplicitTop = 1
         object chkServerCtrl: TMPxpButton
           Left = 8
           Top = 4
@@ -1598,22 +1592,24 @@ object frmMediaServer: TfrmMediaServer
       OnMouseDown = pnlCaptionMouseDown
     end
     object lblCaption: TLabel
-      Left = 4
-      Top = 10
-      Width = 137
-      Height = 16
+      Left = 1
+      Top = 1
+      Width = 161
+      Height = 35
       Hint = 'Master deck'
       Margins.Left = 2
       Margins.Top = 2
       Margins.Right = 2
       Margins.Bottom = 2
+      Align = alLeft
       Alignment = taCenter
+      AutoSize = False
       Caption = 'Media Server Control'
       Font.Charset = DEFAULT_CHARSET
-      Font.Color = clWhite
+      Font.Color = 9891585
       Font.Height = -13
       Font.Name = 'Tahoma'
-      Font.Style = [fsBold]
+      Font.Style = [fsBold, fsItalic]
       ParentFont = False
       ParentShowHint = False
       ShowHint = True
@@ -1743,11 +1739,12 @@ object frmMediaServer: TfrmMediaServer
       Transparent = True
       OnMouseDown = pnlCaptionMouseDown
     end
-    object btnMinimize: TMPxpButton
+    object btnHide: TMPxpButton
       Left = 788
       Top = 1
       Width = 56
       Height = 35
+      Hint = 'Hide this window.'
       Margins.Left = 2
       Margins.Top = 2
       Margins.Right = 2
@@ -1769,14 +1766,14 @@ object frmMediaServer: TfrmMediaServer
         42010000424D4201000000000000760000002800000011000000110000000100
         040000000000CC000000C40E0000C40E00001000000000000000000000000000
         8000008000000080800080000000800080008080000080808000C0C0C0000000
-        FF0000FF000000FFFF00FF000000FF00FF00FFFF0000FFFFFF00000000000000
-        0000000000000000000000000000000000000000000000000000000000000000
-        0000000000000000000000000000000000000000000000000000000000000000
-        0000777777777777777770000000FFFFFFFFFFFFFFFFF0000000FFFFFFFFFFFF
-        FFFFF0000000FFFFFFFFFFFFFFFFF00000007777777777777777700000000000
-        0000000000000000000000000000000000000000000000000000000000000000
-        0000000000000000000000000000000000000000000000000000000000000000
-        000000000000}
+        FF0000FF000000FFFF00FF000000FF00FF00FFFF0000FFFFFF00099900000000
+        0999000000009999900000009999900000009999990000099999900000009999
+        9990009999999000000009999999099999990000000000999999999999900000
+        0000000999999999990000000000000099999999900000000000000009999999
+        0000000000000000999999999000000000000009999999999900000000000099
+        9999999999900000000009999999099999990000000099999990009999999000
+        0000999999000009999990000000999990000000999990000000099900000000
+        099900000000}
       GlyphTransparentColor = clFuchsia
       GlyphTransparent = True
       HotTrackColor = clWhite
@@ -1790,10 +1787,14 @@ object frmMediaServer: TfrmMediaServer
       NumGlyphs = 1
       ParentColor = False
       ParentFont = False
+      ParentShowHint = False
       ShadowColor = clSkyBlue
+      ShowHint = True
       Style = bsModern
       Transparent = True
-      OnClick = btnMinimizeClick
+      OnClick = btnHideClick
+      ExplicitLeft = 787
+      ExplicitTop = 0
     end
   end
   object tmrTime: TTimer
@@ -1806,7 +1807,7 @@ object frmMediaServer: TfrmMediaServer
   object FileBrowser: TMfLWFileBrowser
     FileFilter = fbxGraphics
     Title = 'Select an artwork image'
-    Left = 588
-    Top = 218
+    Left = 288
+    Top = 180
   end
 end

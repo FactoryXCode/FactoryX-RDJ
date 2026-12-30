@@ -306,7 +306,7 @@ type
     lblCaption: TLabel;
     shpOnAir: TShape;
     lblOnAir: TLabel;
-    btnMinimize: TMPxpButton;
+    btnHide: TMPxpButton;
     tmrTime: TTimer;
     shpRecordingCap: TShape;
     shpRecording: TShape;
@@ -361,7 +361,7 @@ type
     procedure chkBroadcastClick(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
-    procedure btnMinimizeClick(Sender: TObject);
+    procedure btnHideClick(Sender: TObject);
     procedure chkRdjProCameraClick(Sender: TObject);
     procedure tmrTimeTimer(Sender: TObject);
     procedure btnRdjProRecordClick(Sender: TObject);
@@ -2101,10 +2101,10 @@ begin
 end;
 
 
-procedure TfrmMediaServer.btnMinimizeClick(Sender: TObject);
+procedure TfrmMediaServer.btnHideClick(Sender: TObject);
 begin
 
-  WindowState := wsMinimized;
+  Hide();
   if Assigned(MainMDIFrm) then
     MainMDIFrm.SetMediaServerButtonChecked(False);
 end;

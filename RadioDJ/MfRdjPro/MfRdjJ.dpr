@@ -1,6 +1,33 @@
-program MfRdjJ;
+﻿program MfRdjJ;
+
+{$APPTYPE GUI}
+
+// Direct compiler defaults. Project Options supplies these when using the DPROJ.
+{$IFNDEF MF_PROJECT_OPTIONS}
+  {$ALIGN 8}
+  {$EXTENDEDSYNTAX ON}
+  {$LONGSTRINGS ON}
+  {$TYPEDADDRESS OFF}
+  {$WRITEABLECONST OFF}
+  {$RANGECHECKS OFF}
+  {$OVERFLOWCHECKS OFF}
+  {$IFDEF DEBUG}
+    {$ASSERTIONS ON}
+    {$DEBUGINFO ON}
+    {$LOCALSYMBOLS ON}
+    {$OPTIMIZATION OFF}
+    {$STACKFRAMES ON}
+  {$ELSE}
+    {$ASSERTIONS ON}
+    {$DEBUGINFO OFF}
+    {$LOCALSYMBOLS OFF}
+    {$OPTIMIZATION ON}
+    {$STACKFRAMES OFF}
+  {$ENDIF}
+{$ENDIF}
 
 uses
+
   WinApi.ActiveX.ObjBase,
   WinApi.ComBaseApi,
   System.Win.ComObj,
@@ -9,6 +36,7 @@ uses
   Vcl.Forms,
   Vcl.Themes,
   Vcl.Styles,
+
   frmMasterDeck in 'frmMasterDeck.pas' {MasterDeckFrm},
   frmSetup in 'frmSetup.pas' {frmSetup},
   RDJ.LibraryScanner in 'RDJ.LibraryScanner.pas',
@@ -21,6 +49,7 @@ uses
   MfChannelDeckEngine in 'MfChannelDeckEngine.pas',
   frmMasterFxRack in 'frmMasterFxRack.pas' {frmMasterFxRack},
   frmTagEditor in 'frmTagEditor.pas' {frmTagEditor},
+  RDJ.TagMetadata in 'RDJ.TagMetadata.pas',
   RDJ.TagWriter in 'RDJ.TagWriter.pas',
   MfLoopbackDeckEngine in 'MfLoopbackDeckEngine.pas',
   frmLoopbackDeck in 'frmLoopbackDeck.pas' {LoopbackDeckfrm},
@@ -75,20 +104,21 @@ uses
 {$R *.res}
 
 var
-  SavedMask:TFPUExceptionMask;
+  SavedMask: TFPUExceptionMask;
 
 begin
 
  try
- SavedMask:= GetExceptionMask;
- SetExceptionMask([exInvalidOp, exDenormalized, exZeroDivide, exOverflow, exUnderflow, exPrecision]);
- OleCheck(CoInitializeEx(nil,
-                         COINIT_APARTMENTTHREADED));
+   SavedMask:= GetExceptionMask;
+   SetExceptionMask([exInvalidOp, exDenormalized, exZeroDivide, exOverflow, exUnderflow, exPrecision]);
+   OleCheck(CoInitializeEx(nil,
+                           COINIT_APARTMENTTHREADED));
+
  try
   RDJLogFmt('Application',
             'Process starting. Executable=%s Log=%s',
-            [ParamStr(0),
-             RDJLogFileName()]);
+            [ParamStr(0), RDJLogFileName()]);
+
   try
     try
       Application.Initialize;
@@ -130,7 +160,8 @@ begin
  finally
    FreeAndNil(fMediaServer);
    FreeAndNil(MainMDIFrm);
-   CoUninitialize;ClearExceptions(False);
+   CoUninitialize;
+   ClearExceptions(False);
    SetExceptionMask(SavedMask);
  end;
 

@@ -1,7 +1,7 @@
 object AudioDevicesDlg: TAudioDevicesDlg
   Left = 0
   Top = 0
-  BorderIcons = [biSystemMenu, biMinimize]
+  BorderIcons = []
   BorderStyle = bsDialog
   Caption = 'Audio Endpoint Devices'
   ClientHeight = 341

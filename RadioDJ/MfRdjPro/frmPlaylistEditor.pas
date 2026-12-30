@@ -147,12 +147,12 @@ type
     pnlCaption: TPanel;
     lblCaption: TLabel;
     lblPlayListDuration: TLabel;
-    btnMinimize: TMPxpButton;
     btnMaxNormal: TMPxpButton;
     btnExit: TMPxpButton;
     Label1: TLabel;
     btnImportM3u8: TMPxpButton;
     btnExportM3u8: TMPxpButton;
+    shpPlanner: TShape;
 
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
@@ -203,7 +203,6 @@ type
     procedure pnlCaptionMouseDown(Sender: TObject; Button: TMouseButton;
       Shift: TShiftState; X, Y: Integer);
     procedure btnExitClick(Sender: TObject);
-    procedure btnMinimizeClick(Sender: TObject);
     procedure btnMaxNormalClick(Sender: TObject);
 
   private
@@ -379,7 +378,7 @@ procedure TfrmPlaylistEditor.btnPlaylistPlannerClick(Sender: TObject);
 begin
 
   if Assigned(FPlannerDialog) then
-    if FPlannerDialog.Visible then
+    if FPlannerDialog.Visible and (FPlannerDialog.WindowState <> wsMinimized) then
       begin
 
         FPlannerDialog.Hide;
@@ -397,8 +396,13 @@ begin
                                     MainMDIFrm.GetChannelDeckCount());
       end;
 
+    // Show alone does not restore a retained, minimized planner window.
+    if (FPlannerDialog.WindowState = wsMinimized) then
+      FPlannerDialog.WindowState := wsNormal;
+
     FPlannerDialog.Show;
     FPlannerDialog.BringToFront;
+    PlannerVisibilityChanged(FPlannerDialog);
   except
 
     on E: Exception do
@@ -408,7 +412,7 @@ begin
           FPlannerDialog.OnVisibilityChanged := nil;
         FreeAndNil(FPlannerDialog);
         btnPlaylistPlanner.Checked := False;
-        MessageDlg(E.Message, mtError, [mbOK], 0);
+        SetStatus('Error - Open Planner: ' + E.Message);
       end;
   end;
 end;
@@ -1264,7 +1268,10 @@ end;
 procedure TfrmPlaylistEditor.btnExitClick(Sender: TObject);
 begin
 
-  Close();
+  // Do not close the form, to keep edited playlists as is.
+  Hide();
+  if Assigned(MainMDIFrm) then
+    MainMDIFrm.chkPlaylist.Checked := False;
 end;
 
 
@@ -1387,13 +1394,6 @@ begin
     if (WindowState = wsNormal) then
       WindowState := wsMaximized;
   Invalidate;
-end;
-
-
-procedure TfrmPlaylistEditor.btnMinimizeClick(Sender: TObject);
-begin
-
-   WindowState := wsMinimized;
 end;
 
 

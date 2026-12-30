@@ -1,6 +1,7 @@
 object dlgProcessPicker: TdlgProcessPicker
   Left = 0
   Top = 0
+  BorderIcons = []
   BorderStyle = bsDialog
   Caption = 'Process Picker for Loopback / Capture'
   ClientHeight = 660
@@ -73,7 +74,6 @@ object dlgProcessPicker: TdlgProcessPicker
       ColorWhenDown = 10045252
       ColorWhenUp = 6899524
       Behavior = bbCheckBox
-      Checked = False
       GlyphUnchecked.Data = {
         C6040000424DC60400000000000036040000280000000C0000000C0000000100
         08000000000090000000230B0000230B00000001000000010000000000000000
@@ -189,7 +189,6 @@ object dlgProcessPicker: TdlgProcessPicker
       ColorWhenDown = 10045252
       ColorWhenUp = 6899524
       Behavior = bbCheckBox
-      Checked = False
       GlyphUnchecked.Data = {
         C6040000424DC60400000000000036040000280000000C0000000C0000000100
         08000000000090000000230B0000230B00000001000000010000000000000000
@@ -306,7 +305,6 @@ object dlgProcessPicker: TdlgProcessPicker
       ColorWhenDown = 10045252
       ColorWhenUp = 6899524
       Behavior = bbCheckBox
-      Checked = False
       GlyphUnchecked.Data = {
         C6040000424DC60400000000000036040000280000000C0000000C0000000100
         08000000000090000000230B0000230B00000001000000010000000000000000
@@ -428,7 +426,6 @@ object dlgProcessPicker: TdlgProcessPicker
       Color = 5914932
       ColorWhenDown = 11363625
       ColorWhenUp = 5914932
-      Checked = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWhite
       Font.Height = -16
@@ -513,7 +510,6 @@ object dlgProcessPicker: TdlgProcessPicker
       Color = 5914932
       ColorWhenDown = 11363625
       ColorWhenUp = 5914932
-      Checked = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWhite
       Font.Height = -16
@@ -550,7 +546,6 @@ object dlgProcessPicker: TdlgProcessPicker
       Color = 5914932
       ColorWhenDown = 11363625
       ColorWhenUp = 5914932
-      Checked = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWhite
       Font.Height = -16
@@ -583,7 +578,6 @@ object dlgProcessPicker: TdlgProcessPicker
       ColorWhenDown = 10045252
       ColorWhenUp = 6899524
       Behavior = bbCheckBox
-      Checked = False
       GlyphUnchecked.Data = {
         C6040000424DC60400000000000036040000280000000C0000000C0000000100
         08000000000090000000230B0000230B00000001000000010000000000000000
@@ -699,7 +693,6 @@ object dlgProcessPicker: TdlgProcessPicker
       ColorWhenDown = 10045252
       ColorWhenUp = 6899524
       Behavior = bbCheckBox
-      Checked = False
       GlyphUnchecked.Data = {
         C6040000424DC60400000000000036040000280000000C0000000C0000000100
         08000000000090000000230B0000230B00000001000000010000000000000000

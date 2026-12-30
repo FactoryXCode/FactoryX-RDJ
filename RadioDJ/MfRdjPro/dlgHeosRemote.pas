@@ -123,7 +123,6 @@ type
     pnlPlay: TPanel;
     lblStreamInfo: TLabel;
     Panel3: TPanel;
-    imgLogo: TImage;
     btnSettings: TDnButton;
     btnPlayer: TDnButton;
     btnStreamRdjAudio: TDnButton;
@@ -162,8 +161,7 @@ type
     Bevel7: TBevel;
     Label4: TLabel;
     Label5: TLabel;
-    btnMinimize: TMPxpButton;
-    btnExit: TMPxpButton;
+    btnHide: TMPxpButton;
     lblAppTitle: TLabel;
     Bevel1: TBevel;
     Label6: TLabel;
@@ -203,8 +201,7 @@ type
     procedure ToneChange(Sender: TObject);
     procedure ToneDblClick(Sender: TObject);
     procedure MainCloseQuery(Sender: TObject; var CanClose: Boolean);
-    procedure btnMinimizeClick(Sender: TObject);
-    procedure btnExitClick(Sender: TObject);
+    procedure btnHideClick(Sender: TObject);
     procedure Panel3MouseDown(Sender: TObject; Button: TMouseButton;
       Shift: TShiftState; X, Y: Integer);
     procedure lblAppTitleMouseDown(Sender: TObject; Button: TMouseButton;
@@ -355,6 +352,7 @@ uses
   {System}
   System.StrUtils,
   {Application}
+  frmMainMDI,
   Heos.Sockets;
 
 const
@@ -2188,7 +2186,8 @@ begin
 end;
 
 
-procedure TRdjHeosRemoteForm.MainCloseQuery(Sender: TObject; var CanClose: Boolean);
+procedure TRdjHeosRemoteForm.MainCloseQuery(Sender: TObject;
+                                            var CanClose: Boolean);
 begin
 
   CanClose := False;
@@ -2196,17 +2195,12 @@ begin
 end;
 
 
-procedure TRdjHeosRemoteForm.btnExitClick(Sender: TObject);
+procedure TRdjHeosRemoteForm.btnHideClick(Sender: TObject);
 begin
 
-  Close();
-end;
-
-
-procedure TRdjHeosRemoteForm.btnMinimizeClick(Sender: TObject);
-begin
-
-  WindowState := wsMinimized;
+  Hide();
+  if Assigned(MainMDIFrm) then
+    MainMDIFrm.chkHeosRemote.Checked := False;
 end;
 
 
@@ -2229,17 +2223,20 @@ begin
 end;
 
 
-procedure TRdjHeosRemoteForm.SendHeos(Action: THeosAction; const Url: string);
+procedure TRdjHeosRemoteForm.SendHeos(Action: THeosAction;
+                                      const Url: string);
 begin
 
   FLastHeosAction := Action;
-  FHeos := Heos.Playback.THeosRequest.Create(FStreamReceiver, Action, Url);
+  FHeos := Heos.Playback.THeosRequest.Create(FStreamReceiver,
+                                             Action,
+                                             Url);
 
   if (Action = haPlayUrl) then
     FMasterIssued := True;
 
   // Poll completion from StreamTimer; no callback destroys its own request.
-  FHeos.Start;
+  FHeos.Start();
 end;
 
 
@@ -2252,7 +2249,6 @@ var
 
   procedure FailStream(const Text: string);
     begin
-
       FMasterDesired := False;
       FMasterWaiting := False;
       FMasterConfirmed := False;
