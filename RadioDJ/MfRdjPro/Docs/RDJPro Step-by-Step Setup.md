@@ -122,7 +122,7 @@ HeosCliRoot\Source
 HeosCliRoot\AVR\Source
 HeosCliRoot\AVR\Samples\HEOSRemote\Controls
 ```
-Read [Project Search Paths](FactoryX-RDJ/RadioDJ/MfRdjPro/Docs/PROJECT-SEARCH-PATHS.md) for detailed instructions.  
+## Read [Project Search Paths](https://github.com/FactoryXCode/FactoryX-RDJ/blob/main/RadioDJ/MfRdjPro/Docs/PROJECT-SEARCH-PATHS.md) for detailed instructions.  
   
 This project uses the API source from that repository.  
 Change the project property only if you move the API checkout.  
