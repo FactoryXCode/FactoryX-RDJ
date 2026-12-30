@@ -231,7 +231,7 @@ Once it has a matching `moof` and `mdat`, it builds a complete fMP4 fragment for
 ## Fragment Patching  
   
 Media Foundation produces valid fMP4, but the browser live path needs fragments to appear as a clean rolling sequence.  
-RDJPro therefore patches selected fragment metadata before publishing the fragment to Caddy.  
+RDJPro therefore patches selected fragment metadata before publishing the fragment to FxServe or Caddy.  
 In particular, it tracks decode times per track and rewrites the relevant sequence/timing information so the browser can append fragments consistently.  
 This patching is done inside `TRdjProFmp4CaptureByteStream.PatchFragmentForMse`.  
 The original Media Foundation bytes are treated as the source.  
