@@ -57,7 +57,10 @@ For the recommended first build, that is normally:
 ```
   
 After the first run, open **Playlist Composer** and choose **Scan Folder** to fill the library.  
-Use **Scan Folder** again after copying new music into that folder; existing playlists remain intact.  
+Use **Scan Folder** again after copying new music into that folder; existing playlists remain intact.
+Scan Folder will itterate through the whole folderstructure to find playable audio files and determinate and extract the filename's Artist and Title.
+This is a more practical way than reading its meta data, that in many cases do not contain usefull metadata (tags). 
+  
 Do not use **Clear Library** as a refresh command because it removes the library tracks and their playlist entries.
   
 The common redistribution folder also contains SQLite 3.53.0 DLL packages for a build that is deliberately configured to use an external SQLite library:
@@ -156,14 +159,14 @@ On first start, RDJ Pro creates its setup `.ini` file and opens the setup dialog
 In the General setup page:
   
 1. Select the main output device. This is the master/PA output.
-2. Enable headphone/PFL output if needed.
+2. Enable headphone/PFL output if needed. PFL means Pre Fader Listening.
 3. Select the headphone output device.
-4. Choose the number of channel decks.
-5. Choose the number of loopback decks.
-6. Set the capture buffer size.
+4. Choose the number of channel decks, maximum 16.
+5. Choose the number of loopback decks, maximum 4.
+6. Set the capture buffer size. This depends on latency and device capabillities. If you don't know, leave it at default and change later if you have issues with sound distortions.
 7. Enable and select the microphone input if needed.
   
-### Optional: Stream the Masterdeck to HEOS
+### Optional: Stream the Masterdeck to HEOS.
   
 1. Put the PC and HEOS receiver on a network where they can reach each other.
 2. Open **HEOS** from RDJ's main window. In **Settings**, use **Find HEOS Device**
@@ -330,7 +333,7 @@ nowplaying.json
 For long broadcasts:
   
 1. Disable Windows sleep or enable the RDJ Pro sleep override option.
-2. When RDJ Pro sleep override option is enabled closing the laptop lid when RDJ pro is running on a laptop, will not affect the system settings.
+2. When RDJ Pro sleep override option is enabled closing a laptop lid when RDJ pro is running on a laptop, will not affect the system settings. Actually, it will overide any attempt of Windows going to sleep or shutdown.
 3. Keep FxServe or Caddy running.
 4. Make sure the selected stream folder is writable.
 5. Watch RDJPro debug/memory heartbeat messages during testing.
