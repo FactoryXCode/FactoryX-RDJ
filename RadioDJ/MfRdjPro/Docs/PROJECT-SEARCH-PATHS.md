@@ -23,7 +23,6 @@ For the form designer, install these component packages once:
   
 ```text
 E:\PROJECTS\RDJ\Controls\RDJControls.dpk
-E:\PROJECTS\FactoryX-HEOS-CLI\AVR\Samples\HEOSRemote\Controls\HEOSControls.dpk
 ```
   
 After changing dependencies or updating the API, use **Project > Build**.
