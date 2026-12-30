@@ -122,6 +122,7 @@ HeosCliRoot\Source
 HeosCliRoot\AVR\Source
 HeosCliRoot\AVR\Samples\HEOSRemote\Controls
 ```
+Read [Project Search Paths](FactoryX-RDJ/RadioDJ/MfRdjPro/Docs/PROJECT-SEARCH-PATHS.md) for detailed instructions.  
   
 This project uses the API source from that repository.  
 Change the project property only if you move the API checkout.  
@@ -137,7 +138,6 @@ In Project Options, set:
 Output directory: .\$(Platform)\$(Config)
 Unit output directory: .\$(Platform)\$(Config)
 ```
-Add Search Paths, see [Project Search Paths](RadioDJ/MfRdjPro/Docs/PROJECT-SEARCH-PATHS.md)
   
 These settings keep the executable and generated DCU files in the matching platform/configuration folder, for example `.\Win32\Debug`.
   
