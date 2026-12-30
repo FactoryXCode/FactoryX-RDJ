@@ -110,7 +110,7 @@ Setup lets users choose components, application and data folders, recording loca
 Existing settings, customized website files and recordings are preserved.    
 See the user guide for installation instructions.  
   
-# Download the Windows Installer [here](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.0.9-Setup.zip)
+# Download the Windows Installer [here](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.1.0-Setup.zip)
   
 **Copyright (c) FactoryX. All rights reserved.**  
   
