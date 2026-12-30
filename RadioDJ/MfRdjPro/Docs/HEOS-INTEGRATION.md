@@ -65,10 +65,6 @@ RDJ Pro manages the music and playlists; the HEOS window sends the resulting Mas
 Its embedded HEOS request worker only starts the live URL or ends that stream.  
 The standalone HEOS Remote sample is maintained separately.  
   
-The integration was checked with Delphi XE7 Win32/Win64, a local mock HEOS receiver and the actual Windows AAC encoder/HTTP stream.  
-Validation covers gain application without altering the local PCM buffer, bounded queues, format-change reporting, device selection, close-to-hide behavior, normal HTTP disconnects and shutdown.  
-Final listening/latency verification should be done with your receiver and normal RDJ audio setup.  
-  
 ## Connection and troubleshooting  
   
 - Start the RDJ audio engine and play music through its decks, then enable **Stream RDJ**. Files and playlists are selected in RDJ.
