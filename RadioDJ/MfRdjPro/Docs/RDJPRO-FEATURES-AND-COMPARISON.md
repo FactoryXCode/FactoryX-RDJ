@@ -4,8 +4,7 @@
 Build your music library, prepare your shows, welcome a live presenter and take your programme to the web.
 **RDJ Pro brings playback, mixing, microphone processing, scheduling, recording and live audio/video broadcasting together in one Windows application.**
 
-Run an ordered playlist sequence or a recurring weekly programme. Give each show its own introduction, presenter name and artwork.
-See the countdown before a live handover.
+Run an ordered playlist sequence or a recurring weekly programme. Give each show its own introduction, presenter name and artwork (See the countdown before a live handover).
 When an urgent announcement cannot wait, use **DJ break-in** to put the microphone in charge while the music continues silently underneath.
 
 Your audience can follow the broadcast through the companion browser/PWA experience.
@@ -31,7 +30,7 @@ In the studio or listening room, send the mix to compatible Chromecast devices, 
 | Chromecast and HEOS output | Reach compatible network receivers. |
 | WAV, FLAC and MP4 recording paths | Preserve audio programmes and supported video sessions. |
 
-## 1. A working studio on your desktop
+## 1. A working studio on your desktop or laptop.
 
 RDJ Pro's deck-based workspace keeps the main programme, microphone and captured application audio within reach.
 Choose the deck count your workflow needs, then use individual source controls and a separate master section to shape the mix.
@@ -424,7 +423,7 @@ Use the separate Delphi or FPC distribution to study and adapt the application. 
 
 **RDJ Pro brings your radio studio together: multi-deck playback, microphone processing, playlist planning, live-show countdowns,
 urgent DJ break-in, recording and browser-based audio/video broadcasting.
-Prepare your programme, take control live and share your station with listeners online or through compatible HEOS and Cast receivers.**
+Prepare your programme, take control live and share your station with listeners online and/or through compatible HEOS and Cast receivers.**
 
 ### Website introduction
 
