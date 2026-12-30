@@ -33,17 +33,8 @@ Before opening `MfRdjJ.dproj`, install these packages in Delphi:
 ..\RDJ\RDJ Pro\Controls\RDJControls.dpk
 ```
   
-4. Build/install the TDn controls used by the HEOS Remote window:
-
-```text
-..\FactoryX-HEOS-CLI\AVR\Samples\HEOSRemote\Controls\HEOSControls.dpk
-```
-  
-If these TDn controls are already installed from the standalone HEOS Remote,
-keep one compatible installed package; avoid registering duplicate control classes from two packages.  
-  
-5. Close Delphi after installing the packages.
-6. Start Delphi again so the installed controls are loaded cleanly.
+4. Close Delphi after installing the packages.
+5. Start Delphi again so the installed controls are loaded cleanly.
   
 ## 3. Install FireDAC and Understand SQLite
   
