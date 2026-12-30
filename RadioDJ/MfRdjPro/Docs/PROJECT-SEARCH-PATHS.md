@@ -6,14 +6,14 @@ Select **All configurations / All platforms** so the paths apply to Win32 and Wi
 Enter these absolute paths, one entry per line, in this order, for example:
 
 ```text
-E:\PROJECTS\FactoryX-HEOS-CLI\Source
-E:\PROJECTS\FactoryX-HEOS-CLI\AVR\Source
-E:\PROJECTS\FactoryX-HEOS-CLI\AVR\Samples\HEOSRemote\Controls
-E:\PROJECTS\MfPack\src
-E:\PROJECTS\MfPack\Cast
-E:\PROJECTS\MfPack\Cast\Media
-E:\PROJECTS\MfPack\Samples\MfComponents
-E:\PROJECTS\FactoryX-RDJ\FactoryX-RDJ\RDJ\Controls
+D:\PROJECTS\MfPack\src;
+D:\PROJECTS\MfPack\Samples\MfComponents;
+D:\PROJECTS\MfPack\Samples\MFRDJ Samples\Controls;
+D:\PROJECTS\MfPack\Cast;
+D:\PROJECTS\MfPack\Cast\Media;
+D:\PROJECTS\MfPack\Proxy Servers\FxServe;
+D:\PROJECTS\FactoryX-HEOS-CLI\Source;
+D:\PROJECTS\FactoryX-HEOS-CLI\AVR\Source;
 ```
 
 These provide the HEOS API, AVR API, TDn controls, MfPack units, Cast units and RDJ controls. Adjust the absolute paths if your checkouts are elsewhere.
@@ -25,4 +25,4 @@ E:\PROJECTS\RDJ\Controls\RDJControls.dpk
 E:\PROJECTS\FactoryX-HEOS-CLI\AVR\Samples\HEOSRemote\Controls\HEOSControls.dpk
 ```
 
-Keep Delphi's inherited library paths. After changing dependencies or updating the API, use **Project > Build**.
+After changing dependencies or updating the API, use **Project > Build**.
