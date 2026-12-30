@@ -43,7 +43,7 @@ FireDAC is part of the Delphi installation; it is not one of the RDJ Pro compone
 
 If Delphi cannot find units such as `FireDAC.Comp.Client` or `FireDAC.Phys.SQLite`, close Delphi and add FireDAC using the Delphi installer or feature manager.  
 Do not copy FireDAC DCU files from another Delphi version.  
-  
+Note that Delphi XE7 and above, supports FireDac. Other versions need the SQLite libraries.
 The current sample uses FireDAC's built-in SQLite support, so no external `sqlite3.dll` is normally needed. RDJ Pro automatically creates its schema in:
   
 ```text
