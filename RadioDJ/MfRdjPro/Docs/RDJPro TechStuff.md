@@ -423,8 +423,8 @@ The needed hardware as the best configuration is:
 - Laptop/PC running RDJ
 - 1 wide (touch) screen that displays the application
 - 1 normal screen which has a build-in audio device, or a second soundcard in your PC or laptop.
-- Headphone
-- Studio microphone 
+- Headphone (for PFL)
+- Studio microphone
 - Studio camera
 - Internet connection
 - Remote server that has as minimum Windows 10 running on it, running FxServe or Caddy.
