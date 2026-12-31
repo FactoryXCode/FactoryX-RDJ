@@ -1,4 +1,4 @@
-﻿# Radio DJ \& DJSuite  
+﻿# RDJ \& DJSuite  
   
 RDJ and RDJ Pro are projects to build digital multi-channel mixers for Live music and/or broadcast studio's.  
 DJSuite is the installer for the precompiled binaries with the latest RDJ and RDJPro sourcecode versions.  
@@ -112,7 +112,9 @@ Setup lets users choose components, application and data folders, recording loca
 Existing settings, customized website files and recordings are preserved.    
 See the user guide for installation instructions.  
   
-# Download the Windows Installer [here](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.1.0-Setup.zip)
+### [Download the Windows Installer](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.1.0-Setup.zip)
+### [Download this version of RDJ and RDJ Pro sourcecode]()
+  
   
 **Copyright (c) FactoryX. All rights reserved.**  
   
