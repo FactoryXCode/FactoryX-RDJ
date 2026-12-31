@@ -113,7 +113,7 @@ Existing settings, customized website files and recordings are preserved.
 See the user guide for installation instructions.  
   
 ### [Download the Windows Installer](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.1.0-Setup.zip)
-### [Download this version of RDJ and RDJ Pro sourcecode]()
+### [Download this version of RDJ and RDJ Pro sourcecode](https://github.com/FactoryXCode/FactoryX-RDJ/archive/refs/heads/main.zip)
   
   
 **Copyright (c) FactoryX. All rights reserved.**  
