@@ -112,7 +112,7 @@ Setup lets users choose components, application and data folders, recording loca
 Existing settings, customized website files and recordings are preserved.    
 See the user guide for installation instructions.  
   
-### [Download the Windows Installer](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.1.0-Setup.zip)
+### [Download the Windows Installer](https://github.com/FactoryXCode/FactoryX-RDJ/releases/download/DJSuite/FactoryX-DJSuite-4.0.1.0-Setup.exe)
 ### [Download this version of RDJ and RDJ Pro sourcecode](https://github.com/FactoryXCode/FactoryX-RDJ/archive/refs/heads/main.zip)
   
   
