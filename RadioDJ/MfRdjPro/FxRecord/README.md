@@ -295,9 +295,9 @@ The available-update scan runs in a separate helper process.
   
 ## Building and source layout
   
-Open `FxRecord.dproj` in Delphi and build Win32 or Win64.  
+Open `FxRecord.dpr` in Delphi and build Win32 or Win64.  
 Clean builds have been verified with Delphi XE7 (compiler 28.0).  
-The project uses its own units and the MfPack core units in `../../src`; no RDJ Pro source search paths or old recovery DCUs are needed.  
+The project uses its own units and the MfPack core units in `../MfPack/src`; no RDJ Pro source search paths are needed.  
 Normal outputs are `Win32\Release` / `Win64\Release` (or the selected Debug directories).  
 FxRecord Admin has its own project under `FxRecordAdmin`.  
   
@@ -321,7 +321,6 @@ FFmpeg used by test fixtures/output checks is not required by deployed FxRecord.
 - [HTTP/HLS recording details](Docs/HTTP-HLS-Recording.md)
 - [FxRecord Admin](FxRecordAdmin/README.md)
 - [MfPack on GitHub](https://github.com/FactoryXCode/MfPack)
-- [FactoryX Radio DJ](https://github.com/FactoryXCode/FactoryX-Radio-DJ)
 - [MfPack on SourceForge](https://sourceforge.net/projects/MFPack)
 
 Copyright © FactoryX. All rights reserved.
