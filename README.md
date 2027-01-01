@@ -7,7 +7,7 @@ DJSuite is the installer for the precompiled binaries with the latest RDJ and RD
   
 ![](RadioDJ/Pic/RDJ_Interface_s.png)
   
-This application is a multi-channel audio mixer with effects.  
+This application is a multi-channel audio mixer, having 16 channel decks, 4 loopback channel decks, a microphone deck with effects, main effects deck and a main output deck and PFL.  
 The Mixer is fully adjustable for audio endpoint assignments, mixer decks and loopback decks.  
 This mixer is primarily intended for live music, but it's capable of internet broadcasting with Caddy/IceCast.  
   
